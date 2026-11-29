@@ -915,5 +915,23 @@ export const EN = {
   "nur auf dem Drucker · Drucker aus": "only on the printer · printer off",
   "nur auf dem Drucker": "only on the printer",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Printer"
+  "Drucker": "Printer",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Now {now} {unit}, limit {limit} per kWh. Starts once the price stays below for 5 minutes.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Starts once the energy price stays below {limit} per kWh for 5 minutes.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Now {now} W surplus, {need} W needed. Starts once that holds for 5 minutes.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Starts once the PV surplus covers {need} W for 5 minutes.",
+  "Starten, wenn …": "Start when …",
+  "Zur Startzeit bzw. von Hand": "At the start time or by hand",
+  "Strom günstig ist": "power is cheap",
+  "PV-Überschuss reicht": "PV surplus is enough",
+  "Spätestens um (optional)": "Latest start (optional)",
+  "PV-Überschuss": "PV surplus",
+  "Strom günstig": "Power cheap",
+  "Jetzt": "Now",
+  "wartet auf PV-Überschuss": "waits for PV surplus",
+  "wartet auf günstigen Strom": "waits for cheap power",
+  "spätestens {at}": "latest {at}",
+  "Gesamt": "All",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Printer off – the paxx12 settings once it is switched on."
 };

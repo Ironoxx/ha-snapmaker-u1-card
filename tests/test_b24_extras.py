@@ -282,6 +282,59 @@ async def test_right_after_previous_job(hass: HomeAssistant, mock_client, transf
     mock_client["start_print"].assert_not_called()
 
 
+async def test_start_when_power_is_cheap(hass: HomeAssistant, mock_client, transfer, notifications) -> None:
+    """2.5: waits for the price, held for 5 min, then the bed question as with a start time."""
+    entry = await _setup(hass, price_cheap=0.25)
+    coord = entry.runtime_data
+    assert coord.start_conditions()["cheap"]["limit"] == 0.25
+    res = await hass.services.async_call(DOMAIN, "queue_add", {"filename": "old.gcode", "start_when": "cheap"},
+                                         blocking=True, return_response=True)
+    assert res["job"]["start_when"] == "cheap" and coord.queue.jobs[0].get("sched") is None
+    hass.states.async_set("sensor.strompreis", "20", {"unit_of_measurement": "ct/kWh"})
+    await hass.async_block_till_done()
+    assert coord.queue.jobs[0].get("sched") is None, "must hold for a while first"
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=400))
+    await hass.async_block_till_done()
+    job = coord.queue.jobs[0]
+    assert job["sched"] == "confirm" and job["cond_hit"] == "cheap"
+    mock_client["start_print"].assert_not_called()
+
+
+async def test_start_when_price_rises_again(hass: HomeAssistant, mock_client, transfer, notifications) -> None:
+    entry = await _setup(hass, price_cheap=0.25)
+    coord = entry.runtime_data
+    await hass.services.async_call(DOMAIN, "queue_add", {"filename": "old.gcode", "start_when": "cheap"}, blocking=True)
+    hass.states.async_set("sensor.strompreis", "20", {"unit_of_measurement": "ct/kWh"})
+    await hass.async_block_till_done()
+    hass.states.async_set("sensor.strompreis", "31", {"unit_of_measurement": "ct/kWh"})
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=400))
+    await hass.async_block_till_done()
+    assert coord.queue.jobs[0].get("sched") is None, "a short dip does not start"
+
+
+async def test_start_on_pv_surplus(hass: HomeAssistant, mock_client, transfer, notifications) -> None:
+    hass.states.async_set("sensor.pv_ueberschuss", "0.1", {"unit_of_measurement": "kW", "device_class": "power"})
+    entry = await _setup(hass, pv_surplus_sensor="sensor.pv_ueberschuss", pv_min_w=300)
+    coord = entry.runtime_data
+    assert coord.start_conditions()["pv"]["need_w"] == 300
+    await hass.services.async_call(DOMAIN, "queue_add", {"filename": "old.gcode", "start_when": "pv",
+                                                         "confirm_bed": False}, blocking=True)
+    hass.states.async_set("sensor.pv_ueberschuss", "0.45", {"unit_of_measurement": "kW", "device_class": "power"})
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=400))
+    await hass.async_block_till_done()
+    assert not coord.queue.jobs, "untouched printer, no bed question: started and left the queue"
+    st = hass.states.get("sensor.snapmaker_u1_card_queue")
+    assert st is None or "start_when" in st.attributes
+
+
+async def test_start_when_not_set_up(hass: HomeAssistant, mock_client, transfer, notifications) -> None:
+    await _setup(hass)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "queue_add", {"filename": "old.gcode", "start_when": "pv"}, blocking=True)
+
+
 async def test_scheduled_job_missed_while_ha_was_off(hass: HomeAssistant, mock_client, transfer, notifications) -> None:
     entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"])
     at = dt_util.utcnow() + timedelta(minutes=10)

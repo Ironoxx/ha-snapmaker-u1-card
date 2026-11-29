@@ -91,6 +91,24 @@ def test_material_stats() -> None:
     assert st["colors"][0] == {"type": "PLA", "color": "#000000", "grams": 35.0}
 
 
+def test_material_years_and_long_term_merge() -> None:
+    """2.5: material table per year; a year the printer forgot (cleared history) stays as stored."""
+    from custom_components.snapmaker_u1_card.stats import merge_material_years
+    meta = {"filament_type": "PLA", "filament_colour": "#000000", "filament_weight": [10.0]}
+    jobs = [{"status": "completed", "start_time": 1.70e9, "print_duration": 60, "filename": "a", "metadata": meta},
+            {"status": "completed", "start_time": 1.74e9, "print_duration": 60, "filename": "b", "metadata": meta}]
+    st = build_stats(jobs, [], 1.74e9)
+    assert sorted(st["material_years"]) == ["2023", "2025"]
+    assert st["material_years"]["2025"][0]["grams"] == 10.0
+    stored = {"2023": [{"type": "PLA", "prints": 40, "grams": 400.0}]}
+    merged = merge_material_years({"2025": st["material_years"]["2025"]}, stored)
+    assert list(merged) == ["2023", "2025"] and merged["2023"][0]["prints"] == 40, "forgotten year kept"
+    again = merge_material_years({"2023": [{"type": "PLA", "prints": 41, "grams": 410.0}]}, merged)
+    assert again["2023"][0]["prints"] == 41, "more prints: the newer table wins"
+    from custom_components.snapmaker_u1_card.parsing import migrate_print_state
+    assert migrate_print_state({"material_years": merged})["material_years"] == merged, "survives a restart"
+
+
 def test_downsample() -> None:
     store = {"extruder": {"temperatures": [1, 2, 3, 4, 5, 6], "targets": [0] * 6}, "fan": {}}
     out = downsample(store, step=5)

@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "yalnızca yazıcıda · yazıcı kapalı",
   "nur auf dem Drucker": "yalnızca yazıcıda",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Yazıcı"
+  "Drucker": "Yazıcı",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Şu an {now} {unit}, sınır kWh başına {limit}. Fiyat 5 dakika altında kalınca başlar.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Elektrik fiyatı 5 dakika boyunca kWh başına {limit} altında kalınca başlar.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Şu an {now} W fazla, gereken {need} W. 5 dakika yeterli olunca başlar.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "GES fazlası 5 dakika boyunca {need} W karşılayınca başlar.",
+  "Starten, wenn …": "Şu durumda başlat …",
+  "Zur Startzeit bzw. von Hand": "Başlangıç saatinde veya elle",
+  "Strom günstig ist": "elektrik ucuz olduğunda",
+  "PV-Überschuss reicht": "GES fazlası yettiğinde",
+  "Spätestens um (optional)": "En geç (isteğe bağlı)",
+  "PV-Überschuss": "GES fazlası",
+  "Strom günstig": "Elektrik ucuz",
+  "Jetzt": "Şimdi",
+  "wartet auf PV-Überschuss": "GES fazlasını bekliyor",
+  "wartet auf günstigen Strom": "ucuz elektriği bekliyor",
+  "spätestens {at}": "en geç {at}",
+  "Gesamt": "Toplam",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Yazıcı kapalı – paxx12 ayarları açıldıktan sonra."
 };

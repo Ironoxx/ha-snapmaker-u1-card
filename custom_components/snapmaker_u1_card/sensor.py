@@ -536,7 +536,7 @@ class QueueSensor(OfflineEntity, SensorEntity):
 
     _attr_translation_key = "queue"
     _attr_icon = "mdi:tray-full"
-    _unrecorded_attributes = frozenset({"jobs", "entry_id"})
+    _unrecorded_attributes = frozenset({"jobs", "entry_id", "start_when"})
 
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "queue")
@@ -548,7 +548,10 @@ class QueueSensor(OfflineEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         jobs = [{**j, "added": _iso(j.get("added"))} for j in self.coordinator.data.queue]
-        return {"jobs": jobs, "entry_id": self.coordinator.config_entry.entry_id}
+        # 2.5: which start conditions are set up (price limit / PV sensor and its need);
+        # the card reads the live values from those entities itself
+        return {"jobs": jobs, "entry_id": self.coordinator.config_entry.entry_id,
+                "start_when": self.coordinator.start_conditions()}
 
 
 class StatisticsSensor(OfflineEntity, SensorEntity):
@@ -558,7 +561,7 @@ class StatisticsSensor(OfflineEntity, SensorEntity):
     _attr_icon = "mdi:chart-bar"
     _attr_native_unit_of_measurement = "h"
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
-    _unrecorded_attributes = frozenset({"months", "totals", "top_files", "materials", "colors", "entry_id"})
+    _unrecorded_attributes = frozenset({"months", "totals", "top_files", "materials", "colors", "material_years", "entry_id"})
 
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "statistics")
@@ -576,6 +579,8 @@ class StatisticsSensor(OfflineEntity, SensorEntity):
             "top_files": stats.get("top_files") or [],
             "materials": stats.get("materials") or [],
             "colors": stats.get("colors") or [],
+            # 2.5: material table per year (kept when the printer's history is cleared)
+            "material_years": stats.get("material_years") or {},
             "entry_id": self.coordinator.config_entry.entry_id,
         }
 

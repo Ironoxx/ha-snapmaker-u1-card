@@ -230,6 +230,28 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const qa = calls.pop();
   assert.strictEqual(qa[2].after_prev, true);
   assert.ok(!("start_at" in qa[2]), "after_prev ohne Startzeit");
+  // 2.5: start when power is cheap – only offered when set up, the live price from its entity
+  R().querySelector('[data-print="box.gcode"]').click();
+  assert.ok(!D().querySelector("[data-startwhen]"), "ohne Einrichtung keine Startbedingung");
+  D().querySelector('[data-dlg="cancel"]').click();
+  states["sensor.snapmaker_u1_card_warteschlange"].attributes.start_when = { cheap: { limit: 0.25, entity: "sensor.preis" } };
+  states["sensor.preis"] = { entity_id: "sensor.preis", state: "0.312", attributes: { unit_of_measurement: "€/kWh" } };
+  card.hass = hass();
+  R().querySelector('[data-print="box.gcode"]').click();
+  const sw = D().querySelector("[data-startwhen]");
+  assert.ok(sw && !sw.querySelector('option[value="pv"]'), "nur eingerichtete Bedingungen");
+  sw.value = "cheap"; sw.dispatchEvent(new w.Event("change"));
+  assert.match(text(D().querySelector("[data-condnow]")), /Jetzt 0,312 €\/kWh, Grenze 0,25/);
+  assert.match(text(D()), /Spätestens um \(optional\)/);
+  D().querySelector('[data-dlg="queue"]').click();
+  await tick(); await tick();
+  const qc = calls.pop();
+  assert.strictEqual(qc[2].start_when, "cheap");
+  assert.ok(!("start_at" in qc[2]), "ohne spätesten Start keine Zeit");
+  jq[0] = { ...jq[0], start_when: "cheap", sched: null };
+  card.hass = hass();
+  assert.match(text(R().querySelector(".q-list")), /wartet auf günstigen Strom/);
+  delete jq[0].start_when;
   // queue display of the states
   jq[0] = { ...jq[0], start_at: null, after_prev: true, sched: "wait" };
   card.hass = hass();

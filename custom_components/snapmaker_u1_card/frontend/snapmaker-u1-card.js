@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.4.2b1";
+  var CARD_VERSION = "2.5.0b1";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -71,13 +71,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.e1b0adcf.json",
-    "fr": "fr.215d668e.json",
-    "it": "it.c151de61.json",
-    "nl": "nl.d26cf941.json",
-    "pt": "pt.114073f6.json",
-    "tr": "tr.341b7e21.json",
-    "zh": "zh.9dc498b4.json"
+    "es": "es.5cebec3b.json",
+    "fr": "fr.5bb6ec89.json",
+    "it": "it.939ad011.json",
+    "nl": "nl.99e18257.json",
+    "pt": "pt.171b2246.json",
+    "tr": "tr.cc07ab33.json",
+    "zh": "zh.eb617c91.json"
   };
 
   // frontend/src/i18n.js
@@ -1007,7 +1007,25 @@
     "nur auf dem Drucker · Drucker aus": "only on the printer · printer off",
     "nur auf dem Drucker": "only on the printer",
     // 2.4.1 (#19): printer choice in the card editor
-    "Drucker": "Printer"
+    "Drucker": "Printer",
+    // 2.5: start conditions, long-term material table, settings with the printer off
+    "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Now {now} {unit}, limit {limit} per kWh. Starts once the price stays below for 5 minutes.",
+    "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Starts once the energy price stays below {limit} per kWh for 5 minutes.",
+    "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Now {now} W surplus, {need} W needed. Starts once that holds for 5 minutes.",
+    "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Starts once the PV surplus covers {need} W for 5 minutes.",
+    "Starten, wenn …": "Start when …",
+    "Zur Startzeit bzw. von Hand": "At the start time or by hand",
+    "Strom günstig ist": "power is cheap",
+    "PV-Überschuss reicht": "PV surplus is enough",
+    "Spätestens um (optional)": "Latest start (optional)",
+    "PV-Überschuss": "PV surplus",
+    "Strom günstig": "Power cheap",
+    "Jetzt": "Now",
+    "wartet auf PV-Überschuss": "waits for PV surplus",
+    "wartet auf günstigen Strom": "waits for cheap power",
+    "spätestens {at}": "latest {at}",
+    "Gesamt": "All",
+    "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Printer off – the paxx12 settings once it is switched on."
   };
 
   // frontend/src/accent.js
@@ -1754,7 +1772,9 @@
         top: a.top_files || [],
         hours: parseFloat(st.state),
         materials: a.materials || [],
-        colors: a.colors || []
+        colors: a.colors || [],
+        // 2.5: per year, kept by the integration when the printer's history is cleared
+        materialYears: a.material_years && typeof a.material_years === "object" ? a.material_years : {}
       };
     }
     _errText(e) {
@@ -2902,7 +2922,7 @@
           j.bed_leveling ? `<ha-icon icon="mdi:grid" title="${tr("Bettnivellierung")}"></ha-icon>` : "",
           Array.isArray(j.pause_layers) && j.pause_layers.length ? `<span>${tr("Pause vor {l}", { l: j.pause_layers.join(", ") })}</span>` : "",
           // 2.4: start time and where the scheduled job stands (2.4.0b4: also "right after")
-          j.start_at || j.after_prev ? `<span class="q-sched" data-sched="${esc(j.sched || "plan")}"><ha-icon icon="${j.after_prev ? "mdi:transfer-right" : "mdi:calendar-clock"}"></ha-icon>${esc(this._schedText(j))}</span>` : ""
+          j.start_at || j.after_prev || j.start_when ? `<span class="q-sched" data-sched="${esc(j.sched || "plan")}"><ha-icon icon="${j.after_prev ? "mdi:transfer-right" : j.start_when === "pv" ? "mdi:solar-power-variant-outline" : j.start_when === "cheap" ? "mdi:currency-eur" : "mdi:calendar-clock"}"></ha-icon>${esc(this._schedText(j))}</span>` : ""
         ].join("");
         const startable = i === 0 || ["confirm", "missed", "error"].includes(j.sched);
         return `
@@ -2937,7 +2957,7 @@
      * ``bed_used``: a print ended since the job was planned, so the bed needs clearing first.
      */
     _schedText(j) {
-      const at = j.after_prev ? tr("Direkt danach") : fmtStart(j.start_at);
+      const at = j.after_prev ? tr("Direkt danach") : j.cond_hit === "pv" ? tr("PV-Überschuss") : j.cond_hit === "cheap" ? tr("Strom günstig") : j.start_at ? fmtStart(j.start_at) : tr("Jetzt");
       switch (j.sched) {
         case "confirm":
           return j.bed_used ? tr("{at}: Druckbett benutzt – räumen, dann starten", { at }) : tr("{at}: Druckbett frei? Bitte starten", { at });
@@ -2951,6 +2971,9 @@
         case "starting":
           return tr("{at}: startet, sobald der Drucker frei ist", { at });
         default:
+          if (j.start_when) {
+            return (j.start_when === "pv" ? tr("wartet auf PV-Überschuss") : tr("wartet auf günstigen Strom")) + (j.start_at ? ` · ${tr("spätestens {at}", { at: fmtStart(j.start_at) })}` : "") + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
+          }
           return tr("Start {at}", { at }) + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
       }
     }
@@ -3589,6 +3612,22 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   };
 
   // frontend/src/card/history.js
+  var sumYears = (lists) => {
+    const by = /* @__PURE__ */ new Map();
+    lists.flat().forEach((m) => {
+      const t = by.get(m.type) || { type: m.type, grams: 0, prints: 0, ok: 0, failed: 0, cost: 0 };
+      t.grams += m.grams || 0;
+      t.prints += m.prints || 0;
+      t.ok += m.ok || 0;
+      t.failed += m.failed || 0;
+      t.cost = t.cost === null || m.cost === null || m.cost === void 0 ? null : t.cost + m.cost;
+      by.set(m.type, t);
+    });
+    return [...by.values()].map((m) => ({
+      ...m,
+      success_rate: m.ok + m.failed ? m.ok / (m.ok + m.failed) * 100 : null
+    })).sort((a, b) => b.grams - a.grams);
+  };
   var HistoryMixin = (Base) => class extends Base {
     _sectionHistory() {
       const list = this._d.history;
@@ -3816,16 +3855,27 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         ${this._materialsHtml(st)}
       </section>`;
     }
-    /** Consumption per material and colour from Moonraker's print history. */
+    /**
+     * Consumption per material and colour from Moonraker's print history.
+     * 2.5: chips for every year plus "all"; "all" adds up the years the integration keeps
+     * (so a cleared printer history does not shrink it), else the printer's own table.
+     */
     _materialsHtml(st) {
-      const mats = st && st.materials || [];
+      const years = st && st.materialYears || {};
+      const keys = Object.keys(years).sort().reverse();
+      const year = keys.includes(this._matYear) ? this._matYear : "";
+      const mats = year ? years[year] : keys.length ? sumYears(keys.map((k) => years[k])) : st && st.materials || [];
       if (!mats.length) return "";
+      const chips = keys.length > 1 || keys.length === 1 && year ? `<span class="chart-chips mat-years">
+        <button type="button" class="chip sm" data-matyear="" aria-pressed="${!year}">${tr("Gesamt")}</button>
+        ${keys.map((k) => `<button type="button" class="chip sm" data-matyear="${esc(k)}" aria-pressed="${k === year}">${esc(k)}</button>`).join("")}
+      </span>` : "";
       const rows = mats.map((m) => `<tr><td>${esc(m.type)}</td><td>${m.prints}</td>
         <td>${m.grams >= 1e3 ? num(m.grams / 1e3, 2, "kg") : num(m.grams, 0, "g")}</td>
         <td>${m.cost !== null && m.cost !== void 0 ? fmtMoney(m.cost) : "—"}</td>
         <td>${m.success_rate !== null && m.success_rate !== void 0 ? num(m.success_rate, 0, "%") : "—"}</td></tr>`).join("");
       const colors = (st && st.colors || []).map((c) => `<span title="${esc(c.type)}"><i style="background:${esc(c.color)}"></i>${esc(c.type)} ${num(c.grams, 0, "g")}</span>`).join("");
-      return `<div class="panel-sub"><div class="t-label" style="margin:8px 0 4px">${tr("Nach Material")}</div>
+      return `<div class="panel-sub"><div class="mat-head"><span class="t-label">${tr("Nach Material")}</span>${chips}</div>
       <table class="mat-table"><thead><tr><th>${tr("Material")}</th><th>${tr("Drucke")}</th><th>${tr("Verbrauch")}</th><th>${tr("Kosten")}</th><th>${tr("Erfolg")}</th></tr></thead>
       <tbody>${rows}</tbody></table>
       ${colors ? `<div class="t-label" style="margin:10px 0 4px">${tr("Meistgenutzte Farben")}</div><div class="colors">${colors}</div>` : ""}</div>`;
@@ -4674,6 +4724,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           p.autoOn ? tr("Zum Drucken einfach eine Datei wählen, er schaltet sich selbst ein.") : ""
         ] : ["mdi:lan-disconnect", tr("Drucker nicht erreichbar"), tr("Der Drucker antwortet nicht im Netzwerk.")];
         const btn = off ? `<button class="filled" data-act="power"><ha-icon icon="mdi:power"></ha-icon>${tr("Einschalten")}</button>` : "";
+        const acts = [btn, this._settingsButtonHtml()].filter(Boolean).join("");
         const avail = OFFLINE_SECTIONS.filter((s) => this._cfg.show.includes(s) && (s !== "files" || p && p.autoOn));
         const extra = this._layout(avail);
         return `${this._head()}
@@ -4681,7 +4732,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           <ha-icon icon="${msg[0]}" class="${p && (p.shuttingDown || p.poweringOn) ? "spin-slow" : ""}"></ha-icon>
           <div class="t-title">${msg[1]}</div>
           ${msg[2] ? `<div class="t-body">${msg[2]}</div>` : ""}
-          ${btn}
+          ${acts ? `<div class="offline-acts">${acts}</div>` : ""}
         </div>
         ${extra}`;
       }
@@ -5506,6 +5557,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .hist-photo { width: 44px; height: 44px; border-radius: var(--u1-r-s); object-fit: cover; flex-shrink: 0; display: block; }
   /* 2.4.0b4: history rows open the print details – chevron and a small magnifier on the photo */
   .hist[data-hist] { cursor: pointer; }
+  /* 2.5: material table title with the year chips */
+  .mat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 4px; }
+  .mat-years { margin-left: auto; }
   .hist[data-hist]:focus-visible { outline: 2px solid var(--u1-primary); outline-offset: 2px; border-radius: var(--u1-r-s); }
   .hist-photo-wrap { position: relative; flex-shrink: 0; }
   .hist-zoom { position: absolute; right: -4px; bottom: -4px; --mdc-icon-size: 16px; padding: 2px; border-radius: 50%;
@@ -6197,6 +6251,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     padding: 48px 16px; color: var(--u1-on-variant); text-align: center;
   }
   .offline ha-icon { --mdc-icon-size: 48px; }
+  /* 2.5: Switch on + Settings side by side, wrapping on narrow cards */
+  .offline-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .offline-acts ha-icon { --mdc-icon-size: 18px; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -6231,7 +6288,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         // 2.4.0b4: printer-only timelapses are greyed while the printer is off
         d.timelapses ? `${d.timelapses.videos.map((v) => v.path).join(",")}${d.timelapses.playable}` : "not",
         d.files ? d.files.map((f) => f.path + f.modified + (f.thumb || "")).join(",") : "none",
-        d.queue ? d.queue.map((j) => `${j.id}:${j.start_at || ""}:${j.sched || ""}`).join(",") : "noq",
+        // 2.4/2.5: start time, state, "right after", start condition and what triggered it
+        d.queue ? d.queue.map((j) => `${j.id}:${j.start_at || ""}:${j.sched || ""}:${j.after_prev ? 1 : 0}:${j.start_when || ""}:${j.cond_hit || ""}:${j.bed_used ? 1 : 0}`).join(",") : "noq",
         d.errors.map((e) => e.key).join(","),
         // 2.4: own buttons depend on the print phase
         (this._cfg.buttons || []).length ? this._phase() : "",
@@ -6246,7 +6304,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           return f ? `${f.error}${f.in_head}${f.at_feeder}${f.state}${f.auto}` : "-";
         }).join(","),
         d.maint ? d.maint.map((m) => `${m.key}${m.due}${m.progress}${m.done_at || ""}`).join(",") : "nom",
-        d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}` : "nos",
+        d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}|${JSON.stringify(d.stats.materialYears)}|${this._matYear || ""}` : "nos",
         d.timelapses && d.timelapses.archive ? `${d.timelapses.archive.count}${d.timelapses.archive.busy}${d.timelapses.archive.cleanup}${d.timelapses.archive.last_backup}` : "noa",
         this._up ? `up${!!this._up.error}${this._up.done}` : "",
         JSON.stringify(this._prefs()),
@@ -6561,6 +6619,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       r.querySelectorAll(".hist-thumb img").forEach((img) => img.addEventListener("error", () => {
         img.replaceWith(Object.assign(document.createElement("ha-icon"), { icon: "mdi:printer-3d" }));
       }, { once: true }));
+      r.querySelectorAll("[data-matyear]").forEach((b) => b.addEventListener("click", () => {
+        this._matYear = b.dataset.matyear;
+        this._renderKey = null;
+        this._render();
+      }));
       r.querySelectorAll("[data-hist]").forEach((el) => {
         const open = () => this._historyDetail(Number(el.dataset.hist));
         el.addEventListener("click", (e) => {
@@ -6985,6 +7048,26 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       }
       return null;
     }
+    /** 2.5: start conditions set up in the integration ({cheap: {limit, entity}, pv: {entity, need_w}}). */
+    _queueConds() {
+      const st = this._ents && this._ents.queue && this._st(this._ents.queue);
+      const c = st && st.attributes && st.attributes.start_when;
+      return c && typeof c === "object" && !Array.isArray(c) ? c : {};
+    }
+    /**
+     * 2.5: one line on how the start condition stands right now, from the entity Home Assistant
+     * already has (price or PV surplus) – read when the dialog renders, no polling.
+     */
+    _condNow(kind, cond) {
+      const st = cond && cond.entity && this._hass && this._hass.states[cond.entity];
+      const v = st ? Number(st.state) : NaN;
+      if (kind === "cheap") {
+        const unit = st && st.attributes.unit_of_measurement || "";
+        return Number.isFinite(v) ? tr("Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.", { now: fixed(v, 3), unit, limit: fmtMoney(cond.limit) }) : tr("Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.", { limit: fmtMoney(cond.limit) });
+      }
+      const w = Number.isFinite(v) ? /^kw$/i.test(st.attributes.unit_of_measurement || "") ? v * 1e3 : v : NaN;
+      return Number.isFinite(w) ? tr("Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.", { now: Math.round(w), need: cond.need_w }) : tr("Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.", { need: cond.need_w });
+    }
     /** Result photo enlarged in a dialog; tap, Esc or the backdrop closes it. */
     _showPhoto(url) {
       let dlg = this.shadowRoot.querySelector("dialog.u1photo");
@@ -7059,6 +7142,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         confirmBed: true,
         // 2.4.0b4: "right after" the running/previous print (queue_add after_prev), always with the bed question
         afterPrev: false,
+        // 2.5: "" | "cheap" | "pv" – start when power is cheap / on PV surplus (start time = latest start)
+        startWhen: "",
         busy: false,
         error: null,
         slotsKey: JSON.stringify(slots),
@@ -7276,7 +7361,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const maintDue = (this._d && this._d.maint || []).filter((m) => m.due);
       const hasQueue = !!(this._ents && this._ents.queue);
       const afterPrev = hasQueue && !!g.afterPrev;
-      const planned = hasQueue && (!!g.startAt || afterPrev);
+      const conds = hasQueue ? this._queueConds() : {};
+      const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
+      const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
       const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1e3, f.time) : null;
       const meta = [];
       if (f.time) meta.push(fmtMin(f.time / 60));
@@ -7372,9 +7459,19 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         ${hasQueue && (busyPrinter || (this._d.queue || []).length) ? `<label class="chk"><input type="checkbox" data-afterprev ${afterPrev ? "checked" : ""} ${g.busy ? "disabled" : ""} />
           <span>${tr("Direkt danach drucken")}</span></label>
           ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}` : ""}
+        ${hasQueue && !afterPrev && Object.keys(conds).length ? `<label class="pause-in">
+          <ha-icon icon="mdi:solar-power-variant-outline"></ha-icon>
+          <span>${tr("Starten, wenn …")}</span>
+          <select data-startwhen ${g.busy ? "disabled" : ""}>
+            <option value="">${tr("Zur Startzeit bzw. von Hand")}</option>
+            ${conds.cheap ? `<option value="cheap" ${when === "cheap" ? "selected" : ""}>${tr("Strom günstig ist")}</option>` : ""}
+            ${conds.pv ? `<option value="pv" ${when === "pv" ? "selected" : ""}>${tr("PV-Überschuss reicht")}</option>` : ""}
+          </select>
+        </label>
+        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>` : ""}` : ""}
         ${hasQueue && !afterPrev ? `<label class="pause-in">
           <ha-icon icon="mdi:clock-outline"></ha-icon>
-          <span>${tr("Startzeit (Warteschlange)")}</span>
+          <span>${when ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span>
           <input type="datetime-local" data-startat value="${esc(g.startAt)}" min="${localNow()}" ${g.busy ? "disabled" : ""} />
         </label>
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name ? tr("Überschneidet sich mit „{name}“ (bis {until}). Der Auftrag wartet dann, bis der Drucker frei ist, und fragt nach dem Druckbett.", overlap) : tr("Der laufende Druck ist erst gegen {until} fertig. Der Auftrag wartet dann und fragt nach dem Druckbett.", overlap))}</div>` : ""}
@@ -7441,6 +7538,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         g.startAt = sat.value;
         this._renderDialog();
       });
+      const swhen = el.querySelector("[data-startwhen]");
+      if (swhen) swhen.addEventListener("change", () => {
+        g.startWhen = swhen.value;
+        this._renderDialog();
+      });
       const aprev = el.querySelector("[data-afterprev]");
       if (aprev) aprev.addEventListener("change", () => {
         g.afterPrev = aprev.checked;
@@ -7491,12 +7593,19 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       if (g.used.length) data.mapping = mapping;
       const pause = this._parsePause(g.pause, g.file.layers).layers;
       if (pause.length) data.pause_layers = pause;
+      const conds = this._queueConds();
       if (toQueue && g.afterPrev) data.after_prev = true;
-      else if (toQueue && g.startAt) {
-        const at = new Date(g.startAt);
-        if (!Number.isNaN(at.getTime())) {
-          data.start_at = at.toISOString();
+      else if (toQueue) {
+        if (g.startWhen && conds[g.startWhen]) {
+          data.start_when = g.startWhen;
           data.confirm_bed = !!g.confirmBed;
+        }
+        if (g.startAt) {
+          const at = new Date(g.startAt);
+          if (!Number.isNaN(at.getTime())) {
+            data.start_at = at.toISOString();
+            data.confirm_bed = !!g.confirmBed;
+          }
         }
       }
       try {
@@ -8985,7 +9094,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     _paxxSecHtml() {
       const p = this._set && this._set.meta.paxx;
       if (!p) return "";
-      const note = p.status === "login" ? tr("Die paxx12-Seite verlangt eine Anmeldung – Werte nicht lesbar.") : p.status === "off" ? tr("Der Konfigurationsdienst von paxx12 ist aus (Advanced Mode).") : p.status !== "ok" ? tr("paxx12-Einstellungen nicht lesbar.") : "";
+      const note = p.status === "offline" ? tr("Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.") : p.status === "login" ? tr("Die paxx12-Seite verlangt eine Anmeldung – Werte nicht lesbar.") : p.status === "off" ? tr("Der Konfigurationsdienst von paxx12 ist aus (Advanced Mode).") : p.status !== "ok" ? tr("paxx12-Einstellungen nicht lesbar.") : "";
       const groups = (p.groups || []).map((g) => `<div class="t-label cfg-paxx-group">${esc(g.label)}</div>${g.items.map((i) => `<div class="row"${i.description ? ` title="${esc(i.description)}"` : ""}><span class="k">${esc(i.label)}</span><span class="v">${esc(i.value || "—")}</span></div>`).join("")}`).join("");
       return `<details class="cfg-sec" data-sec="paxx">
         <summary><ha-icon icon="mdi:chip"></ha-icon>

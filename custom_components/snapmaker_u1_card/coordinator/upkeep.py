@@ -38,7 +38,12 @@ from ..const import (
     PAXX_REPO,
 )
 from ..i18n import tr
-from ..stats import MAINTENANCE_ITEMS, build_stats, maintenance_label
+from ..stats import (
+    MAINTENANCE_ITEMS,
+    build_stats,
+    maintenance_label,
+    merge_material_years,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +77,13 @@ class UpkeepMixin:
         hist = [{**h, "ended": h.get("ended")} for h in self._history()]
         self._stats = build_stats(jobs, hist, time.time(), dt_util.get_default_time_zone(),
                                   prices=self.filament_prices)
+        # 2.5: yearly material tables survive a cleared printer history (stored with the state)
+        stored = self._print_state.get("material_years")
+        merged = merge_material_years(self._stats.get("material_years") or {}, stored)
+        self._stats["material_years"] = merged
+        if merged != stored:
+            self._print_state = {**self._print_state, "material_years": merged}
+            self._save()
         seconds = totals.get("total_print_time")
         if isinstance(seconds, (int, float)):
             self._print_hours = round(float(seconds) / 3600, 2)

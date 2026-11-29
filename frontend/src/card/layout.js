@@ -87,6 +87,8 @@ export const LayoutMixin = (Base) => class extends Base {
               p.autoOn ? tr("Zum Drucken einfach eine Datei wählen, er schaltet sich selbst ein.") : ""]
             : ["mdi:lan-disconnect", tr("Drucker nicht erreichbar"), tr("Der Drucker antwortet nicht im Netzwerk.")];
       const btn = off ? `<button class="filled" data-act="power"><ha-icon icon="mdi:power"></ha-icon>${tr("Einschalten")}</button>` : "";
+      // 2.5: the integration's settings do not need the printer (admins only, like in the System tab)
+      const acts = [btn, this._settingsButtonHtml()].filter(Boolean).join("");
       const avail = OFFLINE_SECTIONS.filter((s) => this._cfg.show.includes(s)
         && (s !== "files" || (p && p.autoOn)));
       const extra = this._layout(avail);
@@ -95,7 +97,7 @@ export const LayoutMixin = (Base) => class extends Base {
           <ha-icon icon="${msg[0]}" class="${p && (p.shuttingDown || p.poweringOn) ? "spin-slow" : ""}"></ha-icon>
           <div class="t-title">${msg[1]}</div>
           ${msg[2] ? `<div class="t-body">${msg[2]}</div>` : ""}
-          ${btn}
+          ${acts ? `<div class="offline-acts">${acts}</div>` : ""}
         </div>
         ${extra}`;
     }

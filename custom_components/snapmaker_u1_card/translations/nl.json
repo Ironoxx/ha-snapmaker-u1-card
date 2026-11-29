@@ -36,6 +36,9 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_hours": "Uitschakelen na inactiviteit",
+              "price_cheap": "‘Goedkope stroom’ onder",
+              "pv_surplus_sensor": "PV-overschotsensor (W)",
+              "pv_min_w": "Benodigd PV-overschot",
               "energy_price_fixed": "Vaste energieprijs"
             },
             "data_description": {
@@ -49,6 +52,9 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
+              "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+              "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+              "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
               "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
             }
           },
@@ -108,10 +114,12 @@
             "name": "Bestanden",
             "data": {
               "files_limit": "Aantal nieuwste bestanden",
-              "config_backup": "Printerconfiguratie back-uppen"
+              "config_backup": "Printerconfiguratie back-uppen",
+              "calendar": "Prints als agenda"
             },
             "data_description": {
-              "config_backup": "Dagelijkse kopie van printer.cfg enz. naar /config/snapmaker_u1_backup (alleen bij wijziging, 10 versies)."
+              "config_backup": "Dagelijkse kopie van printer.cfg enz. naar /config/snapmaker_u1_backup (alleen bij wijziging, 10 versies).",
+              "calendar": "Eerdere, lopende en geplande prints in een HA-agenda. Uit = geen agenda."
             }
           },
           "spoolman": {
@@ -188,6 +196,9 @@
           "auto_off_temp": "Automatisch uit onder temperatuur",
           "auto_off_delay": "Vertraging automatisch uit na de print",
           "idle_off_hours": "Uitschakelen na inactiviteit",
+          "price_cheap": "‘Goedkope stroom’ onder",
+          "pv_surplus_sensor": "PV-overschotsensor (W)",
+          "pv_min_w": "Benodigd PV-overschot",
           "energy_price_fixed": "Vaste energieprijs"
         },
         "data_description": {
@@ -201,6 +212,9 @@
           "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
           "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
           "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
+          "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+          "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+          "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
           "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
         }
       },
@@ -287,6 +301,9 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_hours": "Uitschakelen na inactiviteit",
+              "price_cheap": "‘Goedkope stroom’ onder",
+              "pv_surplus_sensor": "PV-overschotsensor (W)",
+              "pv_min_w": "Benodigd PV-overschot",
               "energy_price_fixed": "Vaste energieprijs"
             },
             "data_description": {
@@ -300,6 +317,9 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
+              "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+              "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+              "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
               "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
             }
           },
@@ -359,10 +379,12 @@
             "name": "Bestanden",
             "data": {
               "files_limit": "Aantal nieuwste bestanden",
-              "config_backup": "Printerconfiguratie back-uppen"
+              "config_backup": "Printerconfiguratie back-uppen",
+              "calendar": "Prints als agenda"
             },
             "data_description": {
-              "config_backup": "Dagelijkse kopie van printer.cfg enz. naar /config/snapmaker_u1_backup (alleen bij wijziging, 10 versies)."
+              "config_backup": "Dagelijkse kopie van printer.cfg enz. naar /config/snapmaker_u1_backup (alleen bij wijziging, 10 versies).",
+              "calendar": "Eerdere, lopende en geplande prints in een HA-agenda. Uit = geen agenda."
             }
           },
           "spoolman": {
@@ -733,6 +755,11 @@
       "shopping_todo": {
         "name": "Filament-boodschappenlijst"
       }
+    },
+    "calendar": {
+      "print_calendar": {
+        "name": "Prints"
+      }
     }
   },
   "services": {
@@ -877,6 +904,10 @@
         "after_prev": {
           "name": "Direct na de vorige taak",
           "description": "Start wanneer de lopende of vorige taak klaar is, altijd met de vraag „bed vrij?”. Vervangt de starttijd."
+        },
+        "start_when": {
+          "name": "Starten als",
+          "description": "Start zodra stroom goedkoop is (cheap) of het PV-overschot de print dekt (pv), 5 minuten lang. Een starttijd is dan de laatste start."
         }
       }
     },
@@ -1480,6 +1511,12 @@
         "bed_cool": "Onderdeel klaar om te verwijderen (bed afgekoeld)",
         "maintenance": "Onderhoud nodig",
         "chamber_ready": "Kamer heeft het doel bereikt (top cover of kamerverwarming)"
+      }
+    },
+    "start_when": {
+      "options": {
+        "cheap": "Stroom goedkoop",
+        "pv": "PV-overschot"
       }
     },
     "maintenance_item": {

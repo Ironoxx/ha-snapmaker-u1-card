@@ -233,6 +233,20 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   const cells = [...mt.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()).join("|"));
   assert.deepEqual(cells, ["PLA|60|3,20 kg|64,00\u00a0€|95 %", "PETG|10|450 g|—|90 %"]);
   assert.match(text(R().querySelector(".colors")), /PLA 1800 g/);
+  assert.ok(!R().querySelector("[data-matyear]"), "ohne Jahreswerte keine Jahres-Chips");
+  // 2.5: long-term per year – "all" adds the years up, a chip shows one year
+  states["sensor.snapmaker_u1_card_druckstunden"].attributes.material_years = {
+    2025: [{ type: "PETG", grams: 1000, prints: 5, ok: 5, failed: 0, cost: 20, success_rate: 100 }],
+    2026: [{ type: "PLA", grams: 3200, prints: 60, ok: 57, failed: 3, cost: 64, success_rate: 95 },
+      { type: "PETG", grams: 450, prints: 10, ok: 9, failed: 1, cost: null, success_rate: 90 }] };
+  card.hass = hass();
+  const rows = () => [...R().querySelectorAll(".mat-table tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()).join("|"));
+  assert.deepEqual([...R().querySelectorAll("[data-matyear]")].map((b) => b.textContent.trim()), ["Gesamt", "2026", "2025"]);
+  assert.deepEqual(rows(), ["PLA|60|3,20 kg|64,00\u00a0€|95 %", "PETG|15|1,45 kg|—|93 %"], "Summe der Jahre");
+  R().querySelector('[data-matyear="2025"]').click();
+  assert.deepEqual(rows(), ["PETG|5|1,00 kg|20,00\u00a0€|100 %"]);
+  assert.strictEqual(R().querySelector('[data-matyear="2025"]').getAttribute("aria-pressed"), "true");
+  R().querySelector('[data-matyear=""]').click();
 
   // 8. System: firmware and self test
   tab("system");

@@ -69,7 +69,7 @@ from .webrtc_view import WebrtcView
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CAMERA, Platform.EVENT, Platform.LIGHT, Platform.NUMBER, Platform.SELECT,
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CALENDAR, Platform.CAMERA, Platform.EVENT, Platform.LIGHT, Platform.NUMBER, Platform.SELECT,
              Platform.SENSOR, Platform.SWITCH, Platform.TODO, Platform.UPDATE]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -99,6 +99,8 @@ QUEUE_ADD_SCHEMA = vol.Schema({
     vol.Optional("confirm_bed", default=True): cv.boolean,
     # 2.4.0b4: start right after the running/earlier job (always with the bed question)
     vol.Optional("after_prev", default=False): cv.boolean,
+    # 2.5: start when power is cheap / PV surplus is enough; start_at is then the latest start
+    vol.Optional("start_when"): vol.In(["cheap", "pv"]),
     vol.Optional(ATTR_ENTRY): cv.string,
 })
 JOB_SCHEMA = vol.Schema({vol.Required("job_id"): cv.string, vol.Optional(ATTR_ENTRY): cv.string})
@@ -398,10 +400,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             job.pop("after_prev", None)
         if job.get("after_prev"):
             job.pop("start_at", None)
+            job.pop("start_when", None)
         elif job.get("start_at") is not None:
             job["start_at"] = dt_util.as_utc(job["start_at"]).timestamp()
-        else:
-            job.pop("confirm_bed", None)  # only means something with a start time
+        elif not job.get("start_when"):
+            job.pop("confirm_bed", None)  # only means something with a start time or condition
         return {"job": coordinator.queue_add(job)}
 
     async def queue_remove(call: ServiceCall) -> None:

@@ -310,7 +310,9 @@ export const StateMixin = (Base) => class extends Base {
     const a = st && st.attributes;
     if (!a || !Array.isArray(a.months) || !a.months.length) return null;
     return { months: a.months, totals: a.totals || {}, top: a.top_files || [], hours: parseFloat(st.state),
-      materials: a.materials || [], colors: a.colors || [] };
+      materials: a.materials || [], colors: a.colors || [],
+      // 2.5: per year, kept by the integration when the printer's history is cleared
+      materialYears: a.material_years && typeof a.material_years === "object" ? a.material_years : {} };
   }
 
   _errText(e) {

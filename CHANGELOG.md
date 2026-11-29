@@ -4,6 +4,66 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.5.0b1
+
+Beta. Queued jobs that start on cheap power or PV surplus, Assist that knows more and speaks more languages, prints as a calendar, material statistics per year and settings with the printer off. Includes 2.4.2b1 (last layers notification, a name per printer) and everything from 2.4.1. Every new option is off by default and none of it adds requests to the printer.
+
+**Start on cheap power or PV surplus**
+- In the print dialog: *Start when … power is cheap / PV surplus is enough*. The job starts once the energy price is at or below your limit, or the PV surplus covers a print – each for 5 minutes, so a short dip or a gap in the clouds does not start it. An optional *latest start* starts it anyway. Then the same bed rules as for a start time (question with camera image; never onto a part left on the bed).
+- Set up under Settings → Power: *“Cheap power” below* (against the price the integration already uses: price entity or energy dashboard) and/or *PV surplus sensor* with *PV surplus needed* (empty = the average power of your past prints). The card offers only what is set up and shows the current price/surplus.
+- Only the state changes of these two entities are followed, and only while such a job waits – no polling. Service `queue_add`: `start_when: cheap | pv`.
+
+**Assist**
+- New: "Which filament is in head 2?" (material, vendor, Spoolman spool and rest), "What is in the queue?", "Is maintenance due?", "How hot is the bed / chamber / nozzle?"; the status also says when the print will be done.
+- Sentences and answers now also in **Spanish, French, Italian, Dutch, Portuguese and Turkish** (before: German, English).
+- With several printers every printer answers with its name. Answers come from data the integration has; cancelling, starting and switching off stay off-limits by voice.
+
+**Calendar**
+- Option *Prints as a calendar* (Files section): past prints (result, filament, cost), the running print and planned jobs in a Home Assistant calendar.
+
+**Statistics**
+- **Material table per year** (chips *All · 2026 · 2025 …*). The integration keeps each year's table, so past years survive a cleared printer history; *All* adds them up.
+
+**Card**
+- **Settings with the printer off**: *Settings* next to *Switch on* on the "printer is off" screen (admins). paxx12's own settings show "printer off" instead of waiting for the printer.
+
+**From 2.4.2b1**
+- **Last layers** notification (#20, thanks bemble): option *“Last layers” notification*, 1 = the final layer, its own event next to *Almost done*.
+- **A name per printer**: with several printers or a renamed entry the device is named after its entry; entity IDs never change; notifications name the printer.
+
+Please check: a job with *Start when power is cheap* (set the limit just above/below the current price) and one with PV surplus; Assist in your language (filament, queue, temperature); the calendar; the material chips in the history; *Settings* with the printer off.
+
+### Deutsch
+
+Beta. Aufträge, die bei günstigem Strom oder PV-Überschuss starten, Assist weiß mehr und spricht mehr Sprachen, Drucke als Kalender, Materialstatistik je Jahr und Einstellungen bei ausgeschaltetem Drucker. Enthält 2.4.2b1 (Benachrichtigung „Letzte Schichten“, ein Name je Drucker) und alles aus 2.4.1. Jede neue Option ist standardmäßig aus, und nichts davon fragt den Drucker zusätzlich ab.
+
+**Starten bei günstigem Strom oder PV-Überschuss**
+- Im Druckdialog: *Starten, wenn … Strom günstig ist / PV-Überschuss reicht*. Der Auftrag startet, sobald der Strompreis bei oder unter deiner Grenze liegt oder der PV-Überschuss einen Druck deckt – jeweils 5 Minuten lang, damit ein kurzer Ausreißer oder eine Wolkenlücke nicht startet. Ein optionaler *spätester Start* startet ihn trotzdem. Danach dieselben Bett-Regeln wie bei einer Startzeit (Rückfrage mit Kamerabild; nie auf ein liegengebliebenes Teil).
+- Einrichten unter Einstellungen → Strom: *„Günstiger Strom“ unter* (gegen den Preis, den die Integration ohnehin nutzt: Preis-Entität oder Energie-Dashboard) und/oder *PV-Überschuss-Sensor* mit *Nötiger PV-Überschuss* (leer = mittlere Leistung deiner bisherigen Drucke). Die Karte bietet nur an, was eingerichtet ist, und zeigt den aktuellen Preis bzw. Überschuss.
+- Verfolgt werden nur Zustandsänderungen dieser beiden Entitäten, und nur, solange so ein Auftrag wartet – kein Abfragen im Takt. Dienst `queue_add`: `start_when: cheap | pv`.
+
+**Assist**
+- Neu: „Welches Filament ist in Kopf 2?“ (Material, Hersteller, Spoolman-Spule und Rest), „Was steht in der Warteschlange?“, „Ist Wartung fällig?“, „Wie warm ist das Bett / die Kammer / die Düse?“; der Status sagt auch, wann der Druck fertig ist.
+- Sätze und Antworten jetzt auch auf **Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch und Türkisch** (bisher Deutsch, Englisch).
+- Bei mehreren Druckern antwortet jeder mit seinem Namen. Die Antworten kommen aus Daten der Integration; Abbrechen, Starten und Ausschalten bleiben per Sprache tabu.
+
+**Kalender**
+- Option *Drucke als Kalender* (Abschnitt Dateien): vergangene Drucke (Ergebnis, Filament, Kosten), der laufende Druck und geplante Aufträge in einem Home-Assistant-Kalender.
+
+**Statistik**
+- **Materialtabelle je Jahr** (Chips *Gesamt · 2026 · 2025 …*). Die Integration hebt die Tabelle jedes Jahres auf, vergangene Jahre überstehen also eine gelöschte Druckhistorie am Drucker; *Gesamt* zählt sie zusammen.
+
+**Karte**
+- **Einstellungen bei ausgeschaltetem Drucker**: *Einstellungen* neben *Einschalten* in der Ansicht „Drucker ist aus“ (Admins). Die paxx12-Einstellungen zeigen „Drucker aus“, statt auf den Drucker zu warten.
+
+**Aus 2.4.2b1**
+- Benachrichtigung **Letzte Schichten** (#20, danke bemble): Option *Benachrichtigung „Letzte Schichten“*, 1 = die letzte Schicht, eigener Anlass neben *Gleich fertig*.
+- **Ein Name je Drucker**: Mit mehreren Druckern oder umbenanntem Eintrag heißt das Gerät wie sein Eintrag; Entitäts-IDs ändern sich nie; Benachrichtigungen nennen den Drucker.
+
+Bitte prüfen: ein Auftrag mit *Starten, wenn Strom günstig ist* (Grenze knapp über/unter den aktuellen Preis setzen) und einer mit PV-Überschuss; Assist in deiner Sprache (Filament, Warteschlange, Temperatur); der Kalender; die Material-Chips in der Historie; *Einstellungen* bei ausgeschaltetem Drucker.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.4.2b1
 
 Beta. A notification for the last layers and a name per printer. Includes everything from 2.4.1.

@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "alleen op de printer · printer uit",
   "nur auf dem Drucker": "alleen op de printer",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Printer"
+  "Drucker": "Printer",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Nu {now} {unit}, grens {limit} per kWh. Start zodra de prijs 5 minuten eronder blijft.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Start zodra de stroomprijs 5 minuten onder {limit} per kWh ligt.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Nu {now} W overschot, {need} W nodig. Start zodra dat 5 minuten genoeg is.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Start zodra het PV-overschot 5 minuten {need} W dekt.",
+  "Starten, wenn …": "Starten als …",
+  "Zur Startzeit bzw. von Hand": "Op de starttijd of handmatig",
+  "Strom günstig ist": "stroom goedkoop is",
+  "PV-Überschuss reicht": "PV-overschot genoeg is",
+  "Spätestens um (optional)": "Uiterlijk om (optioneel)",
+  "PV-Überschuss": "PV-overschot",
+  "Strom günstig": "Stroom goedkoop",
+  "Jetzt": "Nu",
+  "wartet auf PV-Überschuss": "wacht op PV-overschot",
+  "wartet auf günstigen Strom": "wacht op goedkope stroom",
+  "spätestens {at}": "uiterlijk {at}",
+  "Gesamt": "Totaal",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Printer uit – de paxx12-instellingen pas na het inschakelen."
 };

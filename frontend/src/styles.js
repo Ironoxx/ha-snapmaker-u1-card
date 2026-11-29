@@ -608,6 +608,9 @@ export const STYLES = `
   .hist-photo { width: 44px; height: 44px; border-radius: var(--u1-r-s); object-fit: cover; flex-shrink: 0; display: block; }
   /* 2.4.0b4: history rows open the print details – chevron and a small magnifier on the photo */
   .hist[data-hist] { cursor: pointer; }
+  /* 2.5: material table title with the year chips */
+  .mat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 4px; }
+  .mat-years { margin-left: auto; }
   .hist[data-hist]:focus-visible { outline: 2px solid var(--u1-primary); outline-offset: 2px; border-radius: var(--u1-r-s); }
   .hist-photo-wrap { position: relative; flex-shrink: 0; }
   .hist-zoom { position: absolute; right: -4px; bottom: -4px; --mdc-icon-size: 16px; padding: 2px; border-radius: 50%;
@@ -1299,6 +1302,9 @@ export const STYLES = `
     padding: 48px 16px; color: var(--u1-on-variant); text-align: center;
   }
   .offline ha-icon { --mdc-icon-size: 48px; }
+  /* 2.5: Switch on + Settings side by side, wrapping on narrow cards */
+  .offline-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .offline-acts ha-icon { --mdc-icon-size: 18px; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }

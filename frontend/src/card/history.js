@@ -4,6 +4,19 @@ import { METRICS, RESULT } from "../const.js";
 import { esc, fmtDate, fmtInt, fmtMin, fmtMoney, num } from "../format.js";
 import { LANG, LOCALE, tr } from "../i18n.js";
 
+/** 2.5: material rows of several years added up (success rate from the summed ok/failed). */
+const sumYears = (lists) => {
+  const by = new Map();
+  lists.flat().forEach((m) => {
+    const t = by.get(m.type) || { type: m.type, grams: 0, prints: 0, ok: 0, failed: 0, cost: 0 };
+    t.grams += m.grams || 0; t.prints += m.prints || 0; t.ok += m.ok || 0; t.failed += m.failed || 0;
+    t.cost = t.cost === null || m.cost === null || m.cost === undefined ? null : t.cost + m.cost;
+    by.set(m.type, t);
+  });
+  return [...by.values()].map((m) => ({ ...m,
+    success_rate: m.ok + m.failed ? (m.ok / (m.ok + m.failed)) * 100 : null })).sort((a, b) => b.grams - a.grams);
+};
+
 export const HistoryMixin = (Base) => class extends Base {
   _sectionHistory() {
     const list = this._d.history;
@@ -229,17 +242,28 @@ export const HistoryMixin = (Base) => class extends Base {
       </section>`;
   }
 
-  /** Consumption per material and colour from Moonraker's print history. */
+  /**
+   * Consumption per material and colour from Moonraker's print history.
+   * 2.5: chips for every year plus "all"; "all" adds up the years the integration keeps
+   * (so a cleared printer history does not shrink it), else the printer's own table.
+   */
   _materialsHtml(st) {
-    const mats = (st && st.materials) || [];
+    const years = (st && st.materialYears) || {};
+    const keys = Object.keys(years).sort().reverse();
+    const year = keys.includes(this._matYear) ? this._matYear : "";
+    const mats = year ? years[year] : keys.length ? sumYears(keys.map((k) => years[k])) : (st && st.materials) || [];
     if (!mats.length) return "";
+    const chips = keys.length > 1 || (keys.length === 1 && year) ? `<span class="chart-chips mat-years">
+        <button type="button" class="chip sm" data-matyear="" aria-pressed="${!year}">${tr("Gesamt")}</button>
+        ${keys.map((k) => `<button type="button" class="chip sm" data-matyear="${esc(k)}" aria-pressed="${k === year}">${esc(k)}</button>`).join("")}
+      </span>` : "";
     const rows = mats.map((m) => `<tr><td>${esc(m.type)}</td><td>${m.prints}</td>
         <td>${m.grams >= 1000 ? num(m.grams / 1000, 2, "kg") : num(m.grams, 0, "g")}</td>
         <td>${m.cost !== null && m.cost !== undefined ? fmtMoney(m.cost) : "—"}</td>
         <td>${m.success_rate !== null && m.success_rate !== undefined ? num(m.success_rate, 0, "%") : "—"}</td></tr>`).join("");
     const colors = ((st && st.colors) || []).map((c) =>
       `<span title="${esc(c.type)}"><i style="background:${esc(c.color)}"></i>${esc(c.type)} ${num(c.grams, 0, "g")}</span>`).join("");
-    return `<div class="panel-sub"><div class="t-label" style="margin:8px 0 4px">${tr("Nach Material")}</div>
+    return `<div class="panel-sub"><div class="mat-head"><span class="t-label">${tr("Nach Material")}</span>${chips}</div>
       <table class="mat-table"><thead><tr><th>${tr("Material")}</th><th>${tr("Drucke")}</th><th>${tr("Verbrauch")}</th><th>${tr("Kosten")}</th><th>${tr("Erfolg")}</th></tr></thead>
       <tbody>${rows}</tbody></table>
       ${colors ? `<div class="t-label" style="margin:10px 0 4px">${tr("Meistgenutzte Farben")}</div><div class="colors">${colors}</div>` : ""}</div>`;

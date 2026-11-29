@@ -43,6 +43,8 @@ Die Slot-Sensoren tragen zusätzlich das Attribut `rfid` mit den Daten des Spule
 
 2.4: **`todo.…_wartung`** und **`todo.…_filament_einkaufsliste`** – nur wenn in den Optionen eingeschaltet (standardmäßig aus). Wartung: fällige Punkte, Abhaken = `maintenance_done` (der Werkzeugwechsel-Zähler der Firmware wird am Drucker zurückgesetzt). Einkaufsliste: Spulen unter der Warnschwelle, Abhaken/Entfernen bleibt gemerkt, bis die Spule nicht mehr knapp ist. Mit *In diese Aufgabenliste eintragen* landen die Einträge stattdessen dort und die eigene Liste gibt es nicht.
 
+2.5: **`calendar.…_drucke`** (Option *Drucke als Kalender*, Abschnitt Dateien, standardmäßig aus): vergangene Drucke aus der Historie (Start → Ende, Ergebnis, Filament, Kosten), der laufende Druck (Start → erwartetes Ende) und geplante Aufträge mit Startzeit (Start + Zeit der Datei). Aus Daten der Integration; keine zusätzlichen Abfragen.
+
 2.4: **`event.…_druckereignis`** feuert bei jedem Anlass, den die Benachrichtigungen kennen – `complete`, `cancelled`, `error`, `paused`, `alert`, `first_layer`, `almost_done`, `last_layers` (2.4.2), `spool_low`, `spool_runout`, `bed_cool`, `maintenance`, `chamber_ready` – mit `name`, `file`, `message`, unabhängig davon, ob Benachrichtigungen eingerichtet sind. In einer Automation: Auslöser *Entität → Druckereignis*, Bedingung auf den Ereignistyp (oder Zustands-Auslöser mit Attribut `event_type`).
 
 Ereignis `snapmaker_u1_card_print_finished` bei jedem Druckende, mit `file`, `name`, `result`, `duration_s`, `tool_changes`, `energy_kwh`, `energy_cost`, `filament_g`, `filament_cost`, `total_cost` – für eigene Automationen.
@@ -85,6 +87,7 @@ Moonrakers eigene Warteschlange (`[job_queue]`) ist auf dem U1 nicht geladen und
 - 2.4.0b4: **Dazwischen ein Druck zu Ende gegangen** (auf dem Bett liegt ein Teil): Die Rückfrage kommt immer, auch mit `confirm_bed: false`. Nur ein Auftrag, dessen Drucker seit dem Planen unberührt blieb, startet selbst. Fällig, während ein anderer Druck läuft: Der Auftrag wartet auf dessen Ende (`wait`) und fragt dann. Nie zwei Aufträge gleichzeitig – einer nach dem anderen.
 - 2.4.0b4: **Direkt danach** (`after_prev: true`, Druckdialog: *Direkt danach drucken*): ohne Startzeit; der Auftrag wartet auf den laufenden Druck bzw. den Auftrag davor und fragt dann immer nach dem Druckbett (mit Kamerabild, wenn eine Kamera eingerichtet ist).
 - Der Druckdialog warnt, wenn sich eine Startzeit mit dem laufenden Druck oder einem anderen geplanten Auftrag (Start + Dateizeit) überschneidet.
+- 2.5: **Starten, wenn …** (`start_when: cheap | pv`, Druckdialog: *Starten, wenn …*): Der Auftrag startet, sobald der Strompreis bei oder unter *„Günstiger Strom“ unter* liegt bzw. der PV-Überschuss-Sensor den Druck deckt (*Nötiger PV-Überschuss*, sonst die mittlere Leistung bisheriger Drucke) – jeweils 5 Minuten lang. Ein `start_at` ist dann der späteste Start. Danach dieselben Bett-Regeln wie oben. Verfolgt werden nur Zustandsänderungen der beiden Entitäten und nur, solange so ein Auftrag wartet; ein Festpreis ist nie „günstig“. In der Karte nur angeboten, wenn eingerichtet (Einstellungen → Strom).
 
 ```yaml
 action: snapmaker_u1_card.queue_add

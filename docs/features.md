@@ -127,15 +127,20 @@ Option *Switch off after idle* (hours, 0 = off): when no print is running, no he
 
 Below the monthly charts: prints, consumption, cost and success rate per material plus the most used colours, from Moonraker's print history, so retroactive. Cancelled prints count pro rata.
 
+**Long-term per year** (2.5): chips *All · 2026 · 2025 …* above the table. The integration keeps every year's table with its own data; if the printer's history is cleared (reset, firmware), past years stay. *All* adds the years up. Computed with the regular statistics (every 15 min), no extra request.
+
 ## Voice control (Assist)
 
-The integration registers three intents and writes the sentences to `/config/custom_sentences/en/snapmaker_u1_card.yaml` (and `de/`):
+The integration registers its intents and writes the sentences to `/config/custom_sentences/<language>/snapmaker_u1_card.yaml` – 2.5: German, English, Spanish, French, Italian, Dutch, Portuguese and Turkish, answers in the same language:
 
-- "How far is the printer?", "How long until the print is done?", "What is the printer doing?", "Printer status" → e.g. "benchy is at 40 percent, layer 121 of 300, about 6 minutes left."
-- "Pause the printer", "Pause the print"
-- "Resume the print", "Continue the printer"
+- "How far is the printer?", "When will the printer be done?", "What is the printer printing?", "Printer status" → e.g. "benchy is at 40 percent, layer 121 of 300, about 6 minutes left, done around 14:30."
+- "Pause the printer", "Pause the print" · "Resume the print", "Continue the printer"
+- 2.5: "Which filament is in head 2?" (material, vendor, Spoolman spool and its rest; without a head: all loaded heads)
+- 2.5: "What is in the queue?" (count, the next three with start time or "right after")
+- 2.5: "Is maintenance due?"
+- 2.5: "How hot is the bed / the chamber / the nozzle?" (with the target; without a choice: bed, chamber and the heads that are warm)
 
-German: "Wie weit ist der Drucker?", "Pausiere den Drucker", "Drucker fortsetzen". The integration updates the files on every start. To maintain your own sentences, delete the first line (`# snapmaker_u1_card: automatisch erzeugt`) and the file is left alone. Cancelling by voice is deliberately not offered.
+With several printers every printer answers, starting with its name. The chamber light is Home Assistant's own light entity, so "turn on …" works natively. All answers come from data the integration has; nothing asks the printer. German: "Wie weit ist der Drucker?", "Welches Filament ist in Kopf 2?", "Ist Wartung fällig?". The integration updates the files on every start. To maintain your own sentences, delete the first line (`# snapmaker_u1_card: automatisch erzeugt`) and the file is left alone. Cancelling by voice is deliberately not offered.
 
 ## Printer configuration backup
 

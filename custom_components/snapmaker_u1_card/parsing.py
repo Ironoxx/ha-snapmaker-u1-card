@@ -559,6 +559,8 @@ def migrate_print_state(state: dict[str, Any] | None) -> dict[str, Any]:
         "history": history,
         "files": [f for f in state.get("files") or [] if isinstance(f, dict)],
         "timelapses": [v for v in state.get("timelapses") or [] if isinstance(v, dict)],
+        # 2.5: yearly material tables (long-term statistics, stats.merge_material_years)
+        "material_years": state["material_years"] if isinstance(state.get("material_years"), dict) else {},
     }
 
 

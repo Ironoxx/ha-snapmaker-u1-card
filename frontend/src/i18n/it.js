@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "solo sulla stampante · stampante spenta",
   "nur auf dem Drucker": "solo sulla stampante",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Stampante"
+  "Drucker": "Stampante",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Ora {now} {unit}, limite {limit} per kWh. Parte quando il prezzo resta sotto per 5 minuti.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Parte quando il prezzo dell'energia resta 5 minuti sotto {limit} per kWh.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Ora {now} W di surplus, servono {need} W. Parte quando basta per 5 minuti.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Parte quando il surplus FV copre {need} W per 5 minuti.",
+  "Starten, wenn …": "Avvia quando …",
+  "Zur Startzeit bzw. von Hand": "All'orario di avvio o a mano",
+  "Strom günstig ist": "l'energia costa poco",
+  "PV-Überschuss reicht": "il surplus FV basta",
+  "Spätestens um (optional)": "Al più tardi (facoltativo)",
+  "PV-Überschuss": "Surplus FV",
+  "Strom günstig": "Energia conveniente",
+  "Jetzt": "Ora",
+  "wartet auf PV-Überschuss": "attende il surplus FV",
+  "wartet auf günstigen Strom": "attende energia conveniente",
+  "spätestens {at}": "al più tardi {at}",
+  "Gesamt": "Totale",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Stampante spenta – le impostazioni paxx12 dopo l'accensione."
 };

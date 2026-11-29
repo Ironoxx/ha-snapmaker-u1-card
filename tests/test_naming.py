@@ -74,3 +74,16 @@ async def test_notification_title_names_the_printer(hass: HomeAssistant, mock_cl
         coord._notify("first_layer", {"name": "Box"})
         await hass.async_block_till_done()
     assert calls and calls[0].data["title"].startswith("Werkstatt:")
+
+
+async def test_assist_answers_name_each_printer(hass: HomeAssistant, mock_client) -> None:
+    """2.5: with several printers every Assist answer starts with the printer's name."""
+    from homeassistant.helpers import intent
+
+    from custom_components.snapmaker_u1_card import voice
+
+    await _add(hass, "192.0.2.10", title="Links")
+    await _add(hass, "192.0.2.11", title="Rechts")
+    resp = await intent.async_handle(hass, "test", voice.INTENT_STATUS, {}, language="de")
+    text = resp.speech["plain"]["speech"]
+    assert text.startswith("Links: ") and " Rechts: " in text, text

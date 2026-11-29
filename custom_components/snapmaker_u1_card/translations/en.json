@@ -36,6 +36,9 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_hours": "Switch off after idle",
+              "price_cheap": "“Cheap power” below",
+              "pv_surplus_sensor": "PV surplus sensor (W)",
+              "pv_min_w": "PV surplus needed",
               "energy_price_fixed": "Fixed energy price"
             },
             "data_description": {
@@ -49,6 +52,9 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
+              "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+              "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+              "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
               "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
             }
           },
@@ -108,10 +114,12 @@
             "name": "Files",
             "data": {
               "files_limit": "Number of newest files",
-              "config_backup": "Back up printer configuration"
+              "config_backup": "Back up printer configuration",
+              "calendar": "Prints as a calendar"
             },
             "data_description": {
-              "config_backup": "Daily copy of printer.cfg etc. to /config/snapmaker_u1_backup (only when changed, 10 versions)."
+              "config_backup": "Daily copy of printer.cfg etc. to /config/snapmaker_u1_backup (only when changed, 10 versions).",
+              "calendar": "Past, running and planned prints in an HA calendar. Off = no calendar."
             }
           },
           "spoolman": {
@@ -188,6 +196,9 @@
           "auto_off_temp": "Auto-off below temperature",
           "auto_off_delay": "Auto-off delay after the print",
           "idle_off_hours": "Switch off after idle",
+          "price_cheap": "“Cheap power” below",
+          "pv_surplus_sensor": "PV surplus sensor (W)",
+          "pv_min_w": "PV surplus needed",
           "energy_price_fixed": "Fixed energy price"
         },
         "data_description": {
@@ -201,6 +212,9 @@
           "auto_off_temp": "Nozzles and bed must be below this temperature.",
           "auto_off_delay": "Minimum time between the end of the print and switching off.",
           "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
+          "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+          "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+          "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
           "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
         }
       },
@@ -287,6 +301,9 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_hours": "Switch off after idle",
+              "price_cheap": "“Cheap power” below",
+              "pv_surplus_sensor": "PV surplus sensor (W)",
+              "pv_min_w": "PV surplus needed",
               "energy_price_fixed": "Fixed energy price"
             },
             "data_description": {
@@ -300,6 +317,9 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
+              "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+              "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+              "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
               "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
             }
           },
@@ -359,10 +379,12 @@
             "name": "Files",
             "data": {
               "files_limit": "Number of newest files",
-              "config_backup": "Back up printer configuration"
+              "config_backup": "Back up printer configuration",
+              "calendar": "Prints as a calendar"
             },
             "data_description": {
-              "config_backup": "Daily copy of printer.cfg etc. to /config/snapmaker_u1_backup (only when changed, 10 versions)."
+              "config_backup": "Daily copy of printer.cfg etc. to /config/snapmaker_u1_backup (only when changed, 10 versions).",
+              "calendar": "Past, running and planned prints in an HA calendar. Off = no calendar."
             }
           },
           "spoolman": {
@@ -733,6 +755,11 @@
       "shopping_todo": {
         "name": "Filament shopping list"
       }
+    },
+    "calendar": {
+      "print_calendar": {
+        "name": "Prints"
+      }
     }
   },
   "services": {
@@ -877,6 +904,10 @@
         "after_prev": {
           "name": "Right after the previous job",
           "description": "Start after the running/earlier job has finished, always with the “bed clear?” question. Replaces the start time."
+        },
+        "start_when": {
+          "name": "Start when",
+          "description": "Start once power is cheap (cheap) or the PV surplus covers the print (pv), held for 5 minutes. A start time is then the latest start."
         }
       }
     },
@@ -1480,6 +1511,12 @@
         "bed_cool": "Part ready to remove (bed cooled)",
         "maintenance": "Maintenance due",
         "chamber_ready": "Chamber reached its target (top cover or chamber heater)"
+      }
+    },
+    "start_when": {
+      "options": {
+        "cheap": "Power is cheap",
+        "pv": "PV surplus"
       }
     },
     "maintenance_item": {

@@ -117,6 +117,19 @@ def test_sentences_parse() -> None:
         ("en", "how far is the printer", voice.INTENT_STATUS),
         ("en", "pause the printer", voice.INTENT_PAUSE),
         ("en", "resume the print", voice.INTENT_RESUME),
+        # 2.5: new intents and languages
+        ("de", "welches Filament ist in Kopf 2", voice.INTENT_FILAMENT),
+        ("de", "was steht in der Warteschlange", voice.INTENT_QUEUE),
+        ("de", "ist Wartung fällig", voice.INTENT_MAINTENANCE),
+        ("de", "wie warm ist das Bett", voice.INTENT_TEMPERATURE),
+        ("en", "which filament is in head 3", voice.INTENT_FILAMENT),
+        ("en", "how hot is the chamber", voice.INTENT_TEMPERATURE),
+        ("es", "cómo va la impresora", voice.INTENT_STATUS),
+        ("fr", "quel filament est dans la tête 2", voice.INTENT_FILAMENT),
+        ("it", "cosa c'è in coda", voice.INTENT_QUEUE),
+        ("nl", "is er onderhoud nodig", voice.INTENT_MAINTENANCE),
+        ("pt", "qual é a temperatura da base", voice.INTENT_TEMPERATURE),
+        ("tr", "baskıyı duraklat", voice.INTENT_PAUSE),
     ):
         intents = Intents.from_yaml(io.StringIO(voice.SENTENCES[lang]))
         result = recognize(sample, intents)
@@ -135,9 +148,9 @@ def test_sentence_files_respect_user(tmp_path) -> None:
     de.write_text(voice.SENTENCES["de"] + "\n# mein Zusatz\n")
     assert voice._write_sentences(str(tmp_path)) is False
     assert "mein Zusatz" in de.read_text()
-    # an untouched earlier version is replaced: the 2.1.1 text
-    old = voice.SENTENCES["de"].replace("eigene Aenderungen bleiben erhalten.", "Kopfzeile loeschen, um die Datei selbst zu pflegen.")
-    de.write_text(old)
+    # an untouched earlier version is replaced: the 2.4 text (three intents)
+    old = (Path(__file__).parent / "data" / "voice_de_2_4.yaml").read_text(encoding="utf-8")
+    de.write_text(old, encoding="utf-8")
     assert voice._write_sentences(str(tmp_path)) is True and de.read_text() == voice.SENTENCES["de"]
 
 
@@ -174,6 +187,38 @@ async def test_intents(hass: HomeAssistant, mock_client, notifications) -> None:
         assert "pausiert" in await _ask(hass, voice.INTENT_PAUSE)
         act.assert_awaited_with("pause")
         assert "läuft bereits" in await _ask(hass, voice.INTENT_RESUME)
+    # 2.5: other languages answer in their language
+    assert "por ciento" in await _ask(hass, voice.INTENT_STATUS, "es")
+    assert "pour cent" in await _ask(hass, voice.INTENT_STATUS, "fr")
+
+
+async def _ask_slots(hass, name, slots, lang="de"):
+    resp = await intent.async_handle(hass, "test", name, {k: {"value": v} for k, v in slots.items()}, language=lang)
+    return resp.speech["plain"]["speech"]
+
+
+async def test_intents_25(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.5: filament, queue, maintenance and temperature – answers from data the integration has."""
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    text = await _ask_slots(hass, voice.INTENT_FILAMENT, {"head": 1})
+    assert text.startswith("Kopf 1:") and "PLA" in text, text
+    assert "ist leer" in await _ask_slots(hass, voice.INTENT_FILAMENT, {"head": 4})
+    assert "Kopf 2" in await _ask_slots(hass, voice.INTENT_FILAMENT, {})
+    assert "leer" in await _ask_slots(hass, voice.INTENT_QUEUE, {})
+    coord.queue_add({"file": "a.gcode"})
+    coord.queue_add({"file": "b.gcode", "after_prev": True})
+    await coord.async_refresh()
+    text = await _ask_slots(hass, voice.INTENT_QUEUE, {})
+    assert text.startswith("2 in der Warteschlange") and "direkt danach" in text, text
+    assert "Wartung" in await _ask_slots(hass, voice.INTENT_MAINTENANCE, {})
+    coord.data.machine = {**coord.data.machine, "bed_temperature": 59.6, "bed_target": 60, "cavity_temp": 31.2,
+                          "extruder1_temperature": 214.8, "extruder1_target": 215, "extruder_temperature": 24.0}
+    assert await _ask_slots(hass, voice.INTENT_TEMPERATURE, {"heater": "bed"}) == "Das Bett hat 60 Grad, Ziel 60 Grad."
+    assert "Die Kammer hat 31 Grad" in await _ask_slots(hass, voice.INTENT_TEMPERATURE, {"heater": "chamber"})
+    every = await _ask_slots(hass, voice.INTENT_TEMPERATURE, {})
+    assert "Kopf 2 hat 215 Grad" in every and "Kopf 1" not in every, "only heads that are warm"
+    assert "degrees" in await _ask_slots(hass, voice.INTENT_TEMPERATURE, {"heater": "bed"}, "en")
 
 
 # ── Diagnostics ─────────────────────────────────────────────────────────────

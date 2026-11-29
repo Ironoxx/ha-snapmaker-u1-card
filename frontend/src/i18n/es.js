@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "solo en la impresora · impresora apagada",
   "nur auf dem Drucker": "solo en la impresora",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Impresora"
+  "Drucker": "Impresora",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Ahora {now} {unit}, límite {limit} por kWh. Empieza cuando el precio se mantiene por debajo 5 minutos.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Empieza cuando el precio de la electricidad está 5 minutos por debajo de {limit} por kWh.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Ahora {now} W de excedente, se necesitan {need} W. Empieza cuando basta durante 5 minutos.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Empieza cuando el excedente FV cubre {need} W durante 5 minutos.",
+  "Starten, wenn …": "Empezar cuando …",
+  "Zur Startzeit bzw. von Hand": "A la hora de inicio o a mano",
+  "Strom günstig ist": "la electricidad es barata",
+  "PV-Überschuss reicht": "el excedente FV basta",
+  "Spätestens um (optional)": "Como muy tarde (opcional)",
+  "PV-Überschuss": "Excedente FV",
+  "Strom günstig": "Electricidad barata",
+  "Jetzt": "Ahora",
+  "wartet auf PV-Überschuss": "espera excedente FV",
+  "wartet auf günstigen Strom": "espera electricidad barata",
+  "spätestens {at}": "como muy tarde {at}",
+  "Gesamt": "Total",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Impresora apagada: los ajustes de paxx12, al encenderla."
 };

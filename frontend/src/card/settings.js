@@ -296,7 +296,8 @@ export const SettingsMixin = (Base) => class extends Base {
   _paxxSecHtml() {
     const p = this._set && this._set.meta.paxx;
     if (!p) return "";
-    const note = p.status === "login" ? tr("Die paxx12-Seite verlangt eine Anmeldung – Werte nicht lesbar.")
+    const note = p.status === "offline" ? tr("Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.")
+      : p.status === "login" ? tr("Die paxx12-Seite verlangt eine Anmeldung – Werte nicht lesbar.")
       : p.status === "off" ? tr("Der Konfigurationsdienst von paxx12 ist aus (Advanced Mode).")
         : p.status !== "ok" ? tr("paxx12-Einstellungen nicht lesbar.") : "";
     const groups = (p.groups || []).map((g) => `<div class="t-label cfg-paxx-group">${esc(g.label)}</div>${g.items.map((i) =>

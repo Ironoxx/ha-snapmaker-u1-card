@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "uniquement sur l'imprimante · imprimante éteinte",
   "nur auf dem Drucker": "uniquement sur l'imprimante",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "Imprimante"
+  "Drucker": "Imprimante",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "Actuellement {now} {unit}, limite {limit} par kWh. Démarre dès que le prix reste en dessous 5 minutes.",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "Démarre dès que le prix de l'électricité reste 5 minutes sous {limit} par kWh.",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "Actuellement {now} W de surplus, {need} W nécessaires. Démarre dès que cela suffit 5 minutes.",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "Démarre dès que le surplus PV couvre {need} W pendant 5 minutes.",
+  "Starten, wenn …": "Démarrer quand …",
+  "Zur Startzeit bzw. von Hand": "À l'heure de début ou à la main",
+  "Strom günstig ist": "l'électricité est bon marché",
+  "PV-Überschuss reicht": "le surplus PV suffit",
+  "Spätestens um (optional)": "Au plus tard (facultatif)",
+  "PV-Überschuss": "Surplus PV",
+  "Strom günstig": "Électricité bon marché",
+  "Jetzt": "Maintenant",
+  "wartet auf PV-Überschuss": "attend le surplus PV",
+  "wartet auf günstigen Strom": "attend l'électricité bon marché",
+  "spätestens {at}": "au plus tard {at}",
+  "Gesamt": "Total",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Imprimante éteinte – les réglages paxx12 après la mise en marche."
 };

@@ -201,6 +201,30 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
 
 ⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
     },
+    "2.5": {
+        "de": ("Snapmaker U1 Card 2.5 – das ist neu", f"""- **Aufträge starten bei günstigem Strom oder PV-Überschuss** (Einstellungen → Strom, Standard aus), mit spätester Startzeit und der Rückfrage „Druckbett frei?“
+- **Assist kann mehr:** Filament je Kopf, Warteschlange, Wartung, Temperaturen – und spricht jetzt auch Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch und Türkisch
+- **Drucke als Kalender** (Option, Standard aus): Historie, laufender und geplante Drucke
+- **Materialstatistik je Jahr**, bleibt auch erhalten, wenn die Druckhistorie am Drucker gelöscht wird
+- **Benachrichtigung „Letzte Schichten“** (Option, Standard aus), z. B. bei der letzten Schicht
+- **Mehrere Drucker:** jedes Gerät heißt wie sein Eintrag, Benachrichtigungen und Assist nennen den Drucker
+- **Einstellungen** in der Karte auch bei ausgeschaltetem Drucker
+
+Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.5.0)
+
+⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
+        "en": ("Snapmaker U1 Card 2.5 – what's new", f"""- **Queued jobs start on cheap power or PV surplus** (Settings → Power, off by default), with a latest start and the "bed clear?" question
+- **Assist does more:** filament per head, queue, maintenance, temperatures – and now also speaks Spanish, French, Italian, Dutch, Portuguese and Turkish
+- **Prints as a calendar** (option, off by default): history, running and planned prints
+- **Material statistics per year**, kept even when the printer's history is cleared
+- **"Last layers" notification** (option, off by default), e.g. at the final layer
+- **Several printers:** each device is named after its entry, notifications and Assist name the printer
+- **Settings** in the card also with the printer off
+
+Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.5.0)
+
+⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
+    },
 }
 
 # One-off news, shown once each (key stays in .storage).

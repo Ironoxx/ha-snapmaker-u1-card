@@ -35,7 +35,8 @@ export const RenderMixin = (Base) => class extends Base {
       // 2.4.0b4: printer-only timelapses are greyed while the printer is off
       d.timelapses ? `${d.timelapses.videos.map((v) => v.path).join(",")}${d.timelapses.playable}` : "not",
       d.files ? d.files.map((f) => f.path + f.modified + (f.thumb || "")).join(",") : "none",
-      d.queue ? d.queue.map((j) => `${j.id}:${j.start_at || ""}:${j.sched || ""}`).join(",") : "noq",
+      // 2.4/2.5: start time, state, "right after", start condition and what triggered it
+      d.queue ? d.queue.map((j) => `${j.id}:${j.start_at || ""}:${j.sched || ""}:${j.after_prev ? 1 : 0}:${j.start_when || ""}:${j.cond_hit || ""}:${j.bed_used ? 1 : 0}`).join(",") : "noq",
       d.errors.map((e) => e.key).join(","),
       // 2.4: own buttons depend on the print phase
       (this._cfg.buttons || []).length ? this._phase() : "",
@@ -44,7 +45,7 @@ export const RenderMixin = (Base) => class extends Base {
       (() => { const ms = this._machineState(); return ms ? `ms${ms.main}${ms.needsUser}${ms.main !== "idle" && !d.active ? ms.action : ""}` : "noms"; })(),
       [0, 1, 2, 3].map((i) => { const f = this._feed(i); return f ? `${f.error}${f.in_head}${f.at_feeder}${f.state}${f.auto}` : "-"; }).join(","),
       d.maint ? d.maint.map((m) => `${m.key}${m.due}${m.progress}${m.done_at || ""}`).join(",") : "nom",
-      d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}` : "nos",
+      d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}|${JSON.stringify(d.stats.materialYears)}|${this._matYear || ""}` : "nos",
       d.timelapses && d.timelapses.archive ? `${d.timelapses.archive.count}${d.timelapses.archive.busy}${d.timelapses.archive.cleanup}${d.timelapses.archive.last_backup}` : "noa",
       this._up ? `up${!!this._up.error}${this._up.done}` : "",
       JSON.stringify(this._prefs()),
@@ -315,6 +316,10 @@ export const RenderMixin = (Base) => class extends Base {
       img.replaceWith(Object.assign(document.createElement("ha-icon"), { icon: "mdi:printer-3d" }));
     }, { once: true }));
     // 2.4.0b4: a history row (also its photo) opens the print details; its own buttons keep their job
+    // 2.5: year of the material table (session only)
+    r.querySelectorAll("[data-matyear]").forEach((b) => b.addEventListener("click", () => {
+      this._matYear = b.dataset.matyear; this._renderKey = null; this._render();
+    }));
     r.querySelectorAll("[data-hist]").forEach((el) => {
       const open = () => this._historyDetail(Number(el.dataset.hist));
       el.addEventListener("click", (e) => { if (!e.target.closest("button")) open(); });

@@ -37,6 +37,7 @@ from .const import (
     CONF_AUTO_ON,
     CONF_BACKUP,
     CONF_BED_COOL,
+    CONF_CALENDAR,
     CONF_CAMERA,
     CONF_CAMERA_WAKE,
     CONF_ENERGY_PRICE,
@@ -57,6 +58,9 @@ from .const import (
     CONF_NOTIFY_URL,
     CONF_POWER_SENSOR,
     CONF_POWER_SWITCH,
+    CONF_PRICE_CHEAP,
+    CONF_PV_MIN_W,
+    CONF_PV_SURPLUS,
     CONF_SHOPPING_TARGET,
     CONF_SHUTDOWN_HOST,
     CONF_SPOOL_RESTORE,
@@ -109,7 +113,7 @@ MAINT_MONTH_FIELDS = [f"maint_m_{k}" for k in MAINTENANCE_ITEMS]
 PRICE_MAX_KG = 100_000
 PRICE_MAX_KWH = 1_000
 INT_FIELDS = (CONF_FILES_LIMIT, CONF_AUTO_OFF_TEMP, CONF_AUTO_OFF_DELAY, CONF_SPOOLMAN_LOW, CONF_ARCHIVE_KEEP, CONF_ARCHIVE_MAX, CONF_ARCHIVE_DAYS,
-              CONF_ALMOST_DONE, CONF_LAST_LAYERS, CONF_BED_COOL, CONF_IDLE_OFF)
+              CONF_ALMOST_DONE, CONF_LAST_LAYERS, CONF_BED_COOL, CONF_IDLE_OFF, CONF_PV_MIN_W)
 
 
 def _box(minimum: float, maximum: float, step: float, unit: str | None = None) -> selector.NumberSelector:
@@ -152,6 +156,12 @@ def _options_schema(notify_services: list[str], currency: str | None = None) -> 
             vol.Required(CONF_AUTO_OFF_TEMP, default=DEFAULT_AUTO_OFF_TEMP): _box(30, 100, 1, "°C"),
             vol.Required(CONF_AUTO_OFF_DELAY, default=DEFAULT_AUTO_OFF_DELAY): _box(0, 240, 1, "min"),
             vol.Required(CONF_IDLE_OFF, default=DEFAULT_IDLE_OFF): _box(0, 72, 1, "h"),
+            # 2.5: queued jobs that wait for cheap power / PV surplus (both empty = off)
+            vol.Optional(CONF_PRICE_CHEAP): _box(0, PRICE_MAX_KWH, 0.001, f"{cur}/kWh"),
+            vol.Optional(CONF_PV_SURPLUS): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="power")
+            ),
+            vol.Optional(CONF_PV_MIN_W): _box(0, 5000, 10, "W"),
         }
     )
     notify = vol.Schema(
@@ -225,6 +235,7 @@ def _options_schema(notify_services: list[str], currency: str | None = None) -> 
         {
             vol.Required(CONF_FILES_LIMIT, default=DEFAULT_FILES_LIMIT): _box(1, 100, 1),
             vol.Required(CONF_BACKUP, default=DEFAULT_BACKUP): selector.BooleanSelector(),
+            vol.Required(CONF_CALENDAR, default=False): selector.BooleanSelector(),
         }
     )
     timelapse = vol.Schema(
@@ -311,13 +322,13 @@ def nest_options(options: dict[str, Any]) -> dict[str, dict[str, Any]]:
     groups = {
         SEC_POWER: (CONF_POWER_SWITCH, CONF_POWER_SENSOR, CONF_ENERGY_SENSOR, CONF_ENERGY_PRICE, CONF_ENERGY_PRICE_FIXED,
                     CONF_SHUTDOWN_HOST, CONF_AUTO_ON, CONF_AUTO_OFF, CONF_AUTO_OFF_TEMP,
-                    CONF_AUTO_OFF_DELAY, CONF_IDLE_OFF),
+                    CONF_AUTO_OFF_DELAY, CONF_IDLE_OFF, CONF_PRICE_CHEAP, CONF_PV_SURPLUS, CONF_PV_MIN_W),
         SEC_NOTIFY: (CONF_NOTIFY, CONF_NOTIFY_EVENTS, CONF_ALMOST_DONE, CONF_LAST_LAYERS, CONF_LIVE_BUDGET, CONF_LIVE_IMAGE, CONF_NOTIFY_URL, CONF_BED_COOL, CONF_CAMERA, CONF_CAMERA_WAKE),
         SEC_NOTIFY2: (CONF_NOTIFY2, CONF_NOTIFY2_EVENTS),
         SEC_FILAMENT: tuple(PRICE_FIELDS),
         SEC_SPOOLMAN: (CONF_SPOOLMAN_URL, CONF_SPOOLMAN_DEDUCT, CONF_SPOOLMAN_LOW, CONF_SPOOL_RESTORE,
                        CONF_TODO_SHOPPING, CONF_SHOPPING_TARGET),
-        SEC_FILES: (CONF_FILES_LIMIT, CONF_BACKUP),
+        SEC_FILES: (CONF_FILES_LIMIT, CONF_BACKUP, CONF_CALENDAR),
         SEC_TIMELAPSE: (CONF_ARCHIVE, CONF_ARCHIVE_KEEP, CONF_ARCHIVE_MAX, CONF_ARCHIVE_DAYS),
         SEC_MAINT: (*(f for k in MAINTENANCE_ITEMS for f in (f"maint_{k}", f"maint_m_{k}")), CONF_TODO_MAINT),
     }

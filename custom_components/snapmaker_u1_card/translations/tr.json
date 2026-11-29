@@ -36,6 +36,9 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_hours": "Boşta kalınca kapat",
+              "price_cheap": "“Ucuz elektrik” sınırı",
+              "pv_surplus_sensor": "GES fazlası sensörü (W)",
+              "pv_min_w": "Gerekli GES fazlası",
               "energy_price_fixed": "Sabit elektrik fiyatı"
             },
             "data_description": {
@@ -49,6 +52,9 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
+              "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+              "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+              "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
               "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
             }
           },
@@ -108,10 +114,12 @@
             "name": "Dosyalar",
             "data": {
               "files_limit": "En yeni dosya sayısı",
-              "config_backup": "Yazıcı yapılandırmasını yedekle"
+              "config_backup": "Yazıcı yapılandırmasını yedekle",
+              "calendar": "Baskılar takvim olarak"
             },
             "data_description": {
-              "config_backup": "printer.cfg vb. dosyaların /config/snapmaker_u1_backup klasörüne günlük kopyası (yalnızca değiştiğinde, 10 sürüm)."
+              "config_backup": "printer.cfg vb. dosyaların /config/snapmaker_u1_backup klasörüne günlük kopyası (yalnızca değiştiğinde, 10 sürüm).",
+              "calendar": "Geçmiş, süren ve planlanan baskılar bir HA takviminde. Kapalı = takvim yok."
             }
           },
           "spoolman": {
@@ -188,6 +196,9 @@
           "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
           "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
           "idle_off_hours": "Boşta kalınca kapat",
+          "price_cheap": "“Ucuz elektrik” sınırı",
+          "pv_surplus_sensor": "GES fazlası sensörü (W)",
+          "pv_min_w": "Gerekli GES fazlası",
           "energy_price_fixed": "Sabit elektrik fiyatı"
         },
         "data_description": {
@@ -201,6 +212,9 @@
           "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
           "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
           "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
+          "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+          "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+          "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
           "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
         }
       },
@@ -287,6 +301,9 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_hours": "Boşta kalınca kapat",
+              "price_cheap": "“Ucuz elektrik” sınırı",
+              "pv_surplus_sensor": "GES fazlası sensörü (W)",
+              "pv_min_w": "Gerekli GES fazlası",
               "energy_price_fixed": "Sabit elektrik fiyatı"
             },
             "data_description": {
@@ -300,6 +317,9 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
+              "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+              "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+              "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
               "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
             }
           },
@@ -359,10 +379,12 @@
             "name": "Dosyalar",
             "data": {
               "files_limit": "En yeni dosya sayısı",
-              "config_backup": "Yazıcı yapılandırmasını yedekle"
+              "config_backup": "Yazıcı yapılandırmasını yedekle",
+              "calendar": "Baskılar takvim olarak"
             },
             "data_description": {
-              "config_backup": "printer.cfg vb. dosyaların /config/snapmaker_u1_backup klasörüne günlük kopyası (yalnızca değiştiğinde, 10 sürüm)."
+              "config_backup": "printer.cfg vb. dosyaların /config/snapmaker_u1_backup klasörüne günlük kopyası (yalnızca değiştiğinde, 10 sürüm).",
+              "calendar": "Geçmiş, süren ve planlanan baskılar bir HA takviminde. Kapalı = takvim yok."
             }
           },
           "spoolman": {
@@ -733,6 +755,11 @@
       "shopping_todo": {
         "name": "Filament alışveriş listesi"
       }
+    },
+    "calendar": {
+      "print_calendar": {
+        "name": "Baskılar"
+      }
     }
   },
   "services": {
@@ -877,6 +904,10 @@
         "after_prev": {
           "name": "Önceki işten hemen sonra",
           "description": "Çalışan veya önceki iş bitince başlar, her zaman “tabla boş mu?” sorusuyla. Başlangıç saatinin yerine geçer."
+        },
+        "start_when": {
+          "name": "Şu durumda başlat",
+          "description": "Elektrik ucuz olduğunda (cheap) veya GES fazlası baskıyı karşıladığında (pv), 5 dakika boyunca. Başlangıç saati bu durumda en geç başlangıçtır."
         }
       }
     },
@@ -1480,6 +1511,12 @@
         "bed_cool": "Parça alınmaya hazır (tabla soğudu)",
         "maintenance": "Zamanı gelen bakım",
         "chamber_ready": "Kabin hedefine ulaştı (üst kapak veya kabin ısıtıcısı)"
+      }
+    },
+    "start_when": {
+      "options": {
+        "cheap": "Elektrik ucuz",
+        "pv": "GES fazlası"
       }
     },
     "maintenance_item": {

@@ -119,7 +119,12 @@ async def ws_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     sm = coord.spools.spools if coord.spools.enabled else []
     # 2.4: paxx12's own settings, read only (changing them stays on its /firmware-config/ page)
     paxx = None
-    if coord.firmware.get("variant") == "paxx12":
+    online = bool(coord.data is not None and coord.data.online)
+    if coord.firmware.get("variant") == "paxx12" and not online:
+        # 2.5: the settings also open with the printer off – paxx12's values need the printer,
+        # so no request (it would only wait for the timeout), just a note in the card
+        paxx = {"status": "offline", "groups": [], "url": f"http://{coord.client.host}/firmware-config/"}
+    elif coord.firmware.get("variant") == "paxx12":
         try:
             code, data = await coord.client.firmware_settings()
         except MoonrakerError:

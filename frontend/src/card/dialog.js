@@ -49,6 +49,33 @@ export const PrintDialogMixin = (Base) => class extends Base {
     return null;
   }
 
+  /** 2.5: start conditions set up in the integration ({cheap: {limit, entity}, pv: {entity, need_w}}). */
+  _queueConds() {
+    const st = this._ents && this._ents.queue && this._st(this._ents.queue);
+    const c = st && st.attributes && st.attributes.start_when;
+    return c && typeof c === "object" && !Array.isArray(c) ? c : {};
+  }
+
+  /**
+   * 2.5: one line on how the start condition stands right now, from the entity Home Assistant
+   * already has (price or PV surplus) – read when the dialog renders, no polling.
+   */
+  _condNow(kind, cond) {
+    const st = cond && cond.entity && this._hass && this._hass.states[cond.entity];
+    const v = st ? Number(st.state) : NaN;
+    if (kind === "cheap") {
+      const unit = (st && st.attributes.unit_of_measurement) || "";
+      // the limit is per kWh in HA's currency; a price entity in ct/kWh is shown as it is
+      return Number.isFinite(v)
+        ? tr("Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.", { now: fixed(v, 3), unit, limit: fmtMoney(cond.limit) })
+        : tr("Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.", { limit: fmtMoney(cond.limit) });
+    }
+    const w = Number.isFinite(v) ? (/^kw$/i.test((st.attributes.unit_of_measurement || "")) ? v * 1000 : v) : NaN;
+    return Number.isFinite(w)
+      ? tr("Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.", { now: Math.round(w), need: cond.need_w })
+      : tr("Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.", { need: cond.need_w });
+  }
+
   /** Result photo enlarged in a dialog; tap, Esc or the backdrop closes it. */
   _showPhoto(url) {
     let dlg = this.shadowRoot.querySelector("dialog.u1photo");
@@ -128,6 +155,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
       confirmBed: true,
       // 2.4.0b4: "right after" the running/previous print (queue_add after_prev), always with the bed question
       afterPrev: false,
+      // 2.5: "" | "cheap" | "pv" – start when power is cheap / on PV surplus (start time = latest start)
+      startWhen: "",
       busy: false,
       error: null,
       slotsKey: JSON.stringify(slots),
@@ -315,7 +344,10 @@ export const PrintDialogMixin = (Base) => class extends Base {
     const maintDue = ((this._d && this._d.maint) || []).filter((m) => m.due);
     const hasQueue = !!(this._ents && this._ents.queue);
     const afterPrev = hasQueue && !!g.afterPrev;
-    const planned = hasQueue && (!!g.startAt || afterPrev);
+    // 2.5: conditions the integration has set up (queue sensor), live values from their entities
+    const conds = hasQueue ? this._queueConds() : {};
+    const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
+    const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
     // 2.4.0b4: the planned time collides with the running print or another timed job
     const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1000, f.time) : null;
 
@@ -416,9 +448,19 @@ export const PrintDialogMixin = (Base) => class extends Base {
         ${hasQueue && (busyPrinter || (this._d.queue || []).length) ? `<label class="chk"><input type="checkbox" data-afterprev ${afterPrev ? "checked" : ""} ${g.busy ? "disabled" : ""} />
           <span>${tr("Direkt danach drucken")}</span></label>
           ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}` : ""}
+        ${hasQueue && !afterPrev && Object.keys(conds).length ? `<label class="pause-in">
+          <ha-icon icon="mdi:solar-power-variant-outline"></ha-icon>
+          <span>${tr("Starten, wenn …")}</span>
+          <select data-startwhen ${g.busy ? "disabled" : ""}>
+            <option value="">${tr("Zur Startzeit bzw. von Hand")}</option>
+            ${conds.cheap ? `<option value="cheap" ${when === "cheap" ? "selected" : ""}>${tr("Strom günstig ist")}</option>` : ""}
+            ${conds.pv ? `<option value="pv" ${when === "pv" ? "selected" : ""}>${tr("PV-Überschuss reicht")}</option>` : ""}
+          </select>
+        </label>
+        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>` : ""}` : ""}
         ${hasQueue && !afterPrev ? `<label class="pause-in">
           <ha-icon icon="mdi:clock-outline"></ha-icon>
-          <span>${tr("Startzeit (Warteschlange)")}</span>
+          <span>${when ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span>
           <input type="datetime-local" data-startat value="${esc(g.startAt)}" min="${localNow()}" ${g.busy ? "disabled" : ""} />
         </label>
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name
@@ -478,6 +520,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
     if (det) det.addEventListener("toggle", () => { g.settingsOpen = det.open; });
     const sat = el.querySelector("[data-startat]");
     if (sat) sat.addEventListener("change", () => { g.startAt = sat.value; this._renderDialog(); });
+    const swhen = el.querySelector("[data-startwhen]");
+    if (swhen) swhen.addEventListener("change", () => { g.startWhen = swhen.value; this._renderDialog(); });
     const aprev = el.querySelector("[data-afterprev]");
     if (aprev) aprev.addEventListener("change", () => { g.afterPrev = aprev.checked; this._renderDialog(); });
     const cbed = el.querySelector("[data-confirmbed]");
@@ -520,11 +564,15 @@ export const PrintDialogMixin = (Base) => class extends Base {
     if (g.used.length) data.mapping = mapping;
     const pause = this._parsePause(g.pause, g.file.layers).layers;
     if (pause.length) data.pause_layers = pause;
+    const conds = this._queueConds();
     if (toQueue && g.afterPrev) data.after_prev = true;
-    else if (toQueue && g.startAt) {
-      // browser local time -> absolute UTC time; the integration shows it in HA's time zone
-      const at = new Date(g.startAt);
-      if (!Number.isNaN(at.getTime())) { data.start_at = at.toISOString(); data.confirm_bed = !!g.confirmBed; }
+    else if (toQueue) {
+      if (g.startWhen && conds[g.startWhen]) { data.start_when = g.startWhen; data.confirm_bed = !!g.confirmBed; }
+      if (g.startAt) {
+        // browser local time -> absolute UTC time; the integration shows it in HA's time zone
+        const at = new Date(g.startAt);
+        if (!Number.isNaN(at.getTime())) { data.start_at = at.toISOString(); data.confirm_bed = !!g.confirmBed; }
+      }
     }
     try {
       // notifyOnError=false: the error is shown in the dialog, no second toast.

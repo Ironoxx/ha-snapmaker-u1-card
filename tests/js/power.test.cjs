@@ -81,6 +81,18 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.ok(/Drucker ist aus/.test(text()), "Aus-Hinweis");
   assert.ok(root().querySelector('[data-print="nuss.gcode"]'), "Dateien bei Auto-Ein sichtbar");
   assert.ok(/Druckhistorie/.test(text()) && /Zeitraffer/.test(text()), "Historie + Zeitraffer offline");
+  // 2.5: settings reachable with the printer off – admins only
+  assert.ok(!root().querySelector('.offline [data-act="settings"]'), "Nicht-Admin: kein Einstellungen-Knopf");
+
+  card.hass = { ...hass(), user: { is_admin: true } };
+  card._renderKey = null; card.hass = { ...hass(), user: { is_admin: true } };
+  const sb = root().querySelector('.offline [data-act="settings"]');
+  assert.ok(sb && root().querySelector('.offline [data-act="power"]'), "Admin: Einschalten und Einstellungen");
+  sb.click(); await tick();
+  assert.strictEqual(ws.at(-1).type, "snapmaker_u1_card/settings/get");
+  card.shadowRoot.querySelector("dialog.u1settings").removeAttribute("open");
+  card._set = null; ws.length = 0;
+  card._renderKey = null; card.hass = hass();
   const chip = root().querySelector('[data-su1="pwr"]');
   assert.ok(/Aus/.test(chip.textContent), "Chip zeigt Aus");
 

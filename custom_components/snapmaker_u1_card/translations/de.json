@@ -36,6 +36,9 @@
               "auto_off_temp": "Auto-Aus unter Temperatur",
               "auto_off_delay": "Auto-Aus frühestens nach",
               "idle_off_hours": "Ausschalten nach Leerlauf",
+              "price_cheap": "„Günstiger Strom“ unter",
+              "pv_surplus_sensor": "PV-Überschuss-Sensor (W)",
+              "pv_min_w": "Nötiger PV-Überschuss",
               "energy_price_fixed": "Fester Strompreis"
             },
             "data_description": {
@@ -49,6 +52,9 @@
               "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
               "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
               "idle_off_hours": "Stunden ohne Druck und ohne Heizung, dann sauber herunterfahren und ausschalten. 0 = aus.",
+              "price_cheap": "Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
+              "pv_surplus_sensor": "Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
+              "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
               "energy_price_fixed": "Je kWh, gilt ohne Preis-Entität. Ist beides leer, wird der Preis aus dem Energie-Dashboard genommen."
             }
           },
@@ -108,10 +114,12 @@
             "name": "Dateien",
             "data": {
               "files_limit": "Anzahl neuester Dateien",
-              "config_backup": "Drucker-Konfiguration sichern"
+              "config_backup": "Drucker-Konfiguration sichern",
+              "calendar": "Drucke als Kalender"
             },
             "data_description": {
-              "config_backup": "Täglich printer.cfg & Co. nach /config/snapmaker_u1_backup (nur bei Änderung, 10 Stände)."
+              "config_backup": "Täglich printer.cfg & Co. nach /config/snapmaker_u1_backup (nur bei Änderung, 10 Stände).",
+              "calendar": "Vergangene, laufende und geplante Drucke in einem HA-Kalender. Aus = kein Kalender."
             }
           },
           "spoolman": {
@@ -188,6 +196,9 @@
           "auto_off_temp": "Auto-Aus unter Temperatur",
           "auto_off_delay": "Auto-Aus frühestens nach",
           "idle_off_hours": "Ausschalten nach Leerlauf",
+          "price_cheap": "„Günstiger Strom“ unter",
+          "pv_surplus_sensor": "PV-Überschuss-Sensor (W)",
+          "pv_min_w": "Nötiger PV-Überschuss",
           "energy_price_fixed": "Fester Strompreis"
         },
         "data_description": {
@@ -201,6 +212,9 @@
           "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
           "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
           "idle_off_hours": "Stunden ohne Druck und ohne Heizung, dann sauber herunterfahren und ausschalten. 0 = aus.",
+          "price_cheap": "Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
+          "pv_surplus_sensor": "Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
+          "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
           "energy_price_fixed": "Je kWh, gilt ohne Preis-Entität. Ist beides leer, wird der Preis aus dem Energie-Dashboard genommen."
         }
       },
@@ -287,6 +301,9 @@
               "auto_off_temp": "Auto-Aus unter Temperatur",
               "auto_off_delay": "Auto-Aus frühestens nach",
               "idle_off_hours": "Ausschalten nach Leerlauf",
+              "price_cheap": "„Günstiger Strom“ unter",
+              "pv_surplus_sensor": "PV-Überschuss-Sensor (W)",
+              "pv_min_w": "Nötiger PV-Überschuss",
               "energy_price_fixed": "Fester Strompreis"
             },
             "data_description": {
@@ -300,6 +317,9 @@
               "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
               "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
               "idle_off_hours": "Stunden ohne Druck und ohne Heizung, dann sauber herunterfahren und ausschalten. 0 = aus.",
+              "price_cheap": "Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
+              "pv_surplus_sensor": "Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
+              "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
               "energy_price_fixed": "Je kWh, gilt ohne Preis-Entität. Ist beides leer, wird der Preis aus dem Energie-Dashboard genommen."
             }
           },
@@ -359,10 +379,12 @@
             "name": "Dateien",
             "data": {
               "files_limit": "Anzahl neuester Dateien",
-              "config_backup": "Drucker-Konfiguration sichern"
+              "config_backup": "Drucker-Konfiguration sichern",
+              "calendar": "Drucke als Kalender"
             },
             "data_description": {
-              "config_backup": "Täglich printer.cfg & Co. nach /config/snapmaker_u1_backup (nur bei Änderung, 10 Stände)."
+              "config_backup": "Täglich printer.cfg & Co. nach /config/snapmaker_u1_backup (nur bei Änderung, 10 Stände).",
+              "calendar": "Vergangene, laufende und geplante Drucke in einem HA-Kalender. Aus = kein Kalender."
             }
           },
           "spoolman": {
@@ -733,6 +755,11 @@
       "shopping_todo": {
         "name": "Filament-Einkaufsliste"
       }
+    },
+    "calendar": {
+      "print_calendar": {
+        "name": "Drucke"
+      }
     }
   },
   "services": {
@@ -877,6 +904,10 @@
         "after_prev": {
           "name": "Direkt nach dem vorigen Auftrag",
           "description": "Startet, wenn der laufende bzw. vorige Auftrag fertig ist, immer mit der Rückfrage „Druckbett frei?“. Ersetzt die Startzeit."
+        },
+        "start_when": {
+          "name": "Starten, wenn",
+          "description": "Start, sobald Strom günstig ist (cheap) oder der PV-Überschuss den Druck deckt (pv), jeweils 5 Minuten lang. Eine Startzeit ist dann der späteste Start."
         }
       }
     },
@@ -1480,6 +1511,12 @@
         "bed_cool": "Teil entnehmbar (Bett abgekühlt)",
         "maintenance": "Wartung fällig",
         "chamber_ready": "Kammer hat Solltemperatur erreicht (Top Cover oder Kammerheizung)"
+      }
+    },
+    "start_when": {
+      "options": {
+        "cheap": "Strom günstig",
+        "pv": "PV-Überschuss"
       }
     },
     "maintenance_item": {

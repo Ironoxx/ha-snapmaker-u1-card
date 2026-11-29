@@ -127,15 +127,20 @@ Option *Ausschalten nach Leerlauf* (Stunden, 0 = aus): Läuft kein Druck, ist ke
 
 Unter den Monatsdiagrammen: Drucke, Verbrauch, Kosten und Erfolgsquote je Material sowie die meistgenutzten Farben – aus Moonrakers Druckhistorie, also rückwirkend. Abgebrochene Drucke zählen anteilig.
 
+**Langzeit je Jahr** (2.5): Chips *Gesamt · 2026 · 2025 …* über der Tabelle. Die Integration hebt die Tabelle jedes Jahres bei sich auf; wird die Druckhistorie am Drucker gelöscht (Reset, Firmware), bleiben vergangene Jahre erhalten. *Gesamt* zählt die Jahre zusammen. Berechnet mit der normalen Statistik (alle 15 min), keine zusätzliche Abfrage.
+
 ## Sprachsteuerung (Assist)
 
-Die Integration meldet drei Intents an und legt die Sätze unter `/config/custom_sentences/de/snapmaker_u1_card.yaml` (bzw. `en/`) ab:
+Die Integration meldet ihre Intents an und legt die Sätze unter `/config/custom_sentences/<Sprache>/snapmaker_u1_card.yaml` ab – 2.5: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch und Türkisch, Antworten in derselben Sprache:
 
-- „Wie weit ist der Drucker?“, „Wie lange braucht der 3D-Drucker noch?“, „Was macht der Drucker?“, „Status vom Drucker“ → z. B. „benchy ist bei 40 Prozent, Schicht 121 von 300, noch etwa 6 Minuten.“
-- „Pausiere den Drucker“, „Druck pausieren“
-- „Drucker fortsetzen“, „Setze den Druck fort“, „Druck weiter“
+- „Wie weit ist der Drucker?“, „Wann ist der Drucker fertig?“, „Was druckt der Drucker?“, „Status vom Drucker“ → z. B. „benchy ist bei 40 Prozent, Schicht 121 von 300, noch etwa 6 Minuten, fertig gegen 14:30.“
+- „Pausiere den Drucker“, „Druck pausieren“ · „Drucker fortsetzen“, „Druck weiter“
+- 2.5: „Welches Filament ist in Kopf 2?“ (Material, Hersteller, Spoolman-Spule und ihr Rest; ohne Kopf: alle geladenen Köpfe)
+- 2.5: „Was steht in der Warteschlange?“ (Anzahl, die nächsten drei mit Startzeit bzw. „direkt danach“)
+- 2.5: „Ist Wartung fällig?“
+- 2.5: „Wie warm ist das Bett / die Kammer / die Düse?“ (mit Ziel; ohne Auswahl: Bett, Kammer und die warmen Köpfe)
 
-Englisch: „How far is the printer?“, „Pause the printer“, „Resume the print“. Die Dateien aktualisiert die Integration bei jedem Start. Wer eigene Sätze pflegen will, löscht die erste Zeile (`# snapmaker_u1_card: automatisch erzeugt`), dann bleibt die Datei unberührt. Abbrechen per Sprache gibt es absichtlich nicht.
+Bei mehreren Druckern antwortet jeder, beginnend mit seinem Namen. Das Innenlicht ist die eigene Licht-Entität von Home Assistant, „Schalte … ein“ funktioniert also nativ. Alle Antworten kommen aus Daten, die die Integration hat; nichts fragt den Drucker. Englisch: „How far is the printer?“, „Which filament is in head 2?“, „Is maintenance due?“. Die Dateien aktualisiert die Integration bei jedem Start. Wer eigene Sätze pflegen will, löscht die erste Zeile (`# snapmaker_u1_card: automatisch erzeugt`), dann bleibt die Datei unberührt. Abbrechen per Sprache gibt es absichtlich nicht.
 
 ## Sicherung der Drucker-Konfiguration
 

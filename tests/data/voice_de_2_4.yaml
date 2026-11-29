@@ -1,0 +1,27 @@
+# snapmaker_u1_card: automatisch erzeugt – eigene Aenderungen bleiben erhalten.
+language: "de"
+intents:
+  SnapmakerU1Status:
+    data:
+      - sentences:
+          - "wie weit ist [der] (drucker|3D-drucker|3D drucker)"
+          - "wie lange (braucht|druckt) [der] (drucker|3D-drucker|3D drucker) [noch]"
+          - "wann ist [der] (drucker|3D-drucker|3D drucker) fertig"
+          - "was macht [der] (drucker|3D-drucker|3D drucker)"
+          - "(status|stand) [vom|des] (drucker|druckers|3D-drucker|3D-druckers)"
+          - "wie weit ist [der] druck"
+  SnapmakerU1Pause:
+    data:
+      - sentences:
+          - "(pausiere|pausier|halte) [den] (drucker|3D-drucker|3D drucker) [an]"
+          - "(drucker|3D-drucker|3D drucker) pausieren"
+          - "(pausiere|pausier) [den] druck"
+          - "druck pausieren"
+  SnapmakerU1Resume:
+    data:
+      - sentences:
+          - "setze [den] (drucker|3D-drucker|3D drucker) fort"
+          - "setze [den] druck fort"
+          - "(drucker|3D-drucker|3D drucker) fortsetzen"
+          - "druck fortsetzen"
+          - "(drucke|druck) weiter"

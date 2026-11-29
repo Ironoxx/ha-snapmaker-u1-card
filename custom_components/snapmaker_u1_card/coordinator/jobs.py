@@ -14,6 +14,13 @@ coordinator listener after every update (``try_due_jobs``).
 * 2.4.0b4: due while another print runs → ``wait`` ("waits for the end"), no
   question, no error; afterwards the question comes (bed is used then).
 
+2.5: ``start_when`` ("cheap" | "pv"): the job starts once power is cheap (energy
+price ≤ option ``price_cheap``) or the PV surplus covers a print (sensor
+``pv_surplus_sensor`` ≥ ``pv_min_w``, else the average print power), each held
+for ``COND_HOLD_S``. ``start_at`` is then the latest start (same timer as above).
+Only state-change events of these two entities, and only while such a job waits –
+no polling; once met, the job goes the same way as a reached start time.
+
 Job field ``sched``: None (waiting for its time) | "wait" (printer busy or an
 earlier job first) | "confirm" | "due" | "starting" | "missed" (the time passed
 while Home Assistant was not running: never started blindly, only announced) |
@@ -30,13 +37,25 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from homeassistant.core import callback
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
+from homeassistant.core import Event, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.event import async_track_point_in_utc_time
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_point_in_utc_time,
+    async_track_state_change_event,
+)
 from homeassistant.util import dt as dt_util
 
 from ..api import (
     MoonrakerError,
+)
+from ..const import (
+    COND_HOLD_S,
+    CONF_PRICE_CHEAP,
+    CONF_PV_MIN_W,
+    CONF_PV_SURPLUS,
+    PV_NEED_DEFAULT_W,
 )
 from ..i18n import tr
 from ..jobs import (
@@ -173,6 +192,10 @@ class PrintJobMixin:
 
     def queue_add(self, job: dict[str, Any]) -> dict[str, Any]:
         """Add a job to the queue and return it (``start_at``: epoch seconds or None)."""
+        if job.get("start_when") and job["start_when"] not in self.start_conditions():
+            raise HomeAssistantError(tr(
+                self.hass, "Diese Startbedingung ist nicht eingerichtet (Einstellungen → Strom).",
+                "This start condition is not set up (settings → power)."))
         if job.get("after_prev"):
             # 2.4.0b4 "right after": waits for the running/earlier job, always with the bed question
             job = {**job, "start_at": None, "confirm_bed": True, "sched": "wait"}
@@ -242,6 +265,7 @@ class PrintJobMixin:
         waiting = {j["id"]: j for j in self.queue.jobs if j.get("start_at") and not j.get("sched")}
         for job_id in [k for k in timers if k not in waiting]:
             timers.pop(job_id)()
+        self.watch_conditions()
         now = time.time()
         for job_id, job in waiting.items():
             if job_id in timers:
@@ -258,6 +282,110 @@ class PrintJobMixin:
         """On unload: no timer may fire into a coordinator that is gone."""
         for unsub in self.__dict__.pop("_job_timers", {}).values():
             unsub()
+        self._cond_unwatch()
+
+    # ── 2.5: start when power is cheap or the sun delivers ─────────────────
+    def start_conditions(self) -> dict[str, dict[str, Any]]:
+        """The conditions that are set up, for the card: {"cheap": {...}, "pv": {...}}."""
+        out: dict[str, dict[str, Any]] = {}
+        limit = self.options.get(CONF_PRICE_CHEAP)
+        price_entity = self._price_entity()
+        if isinstance(limit, (int, float)) and limit > 0 and price_entity:
+            out["cheap"] = {"limit": float(limit), "entity": price_entity}
+        pv = self.options.get(CONF_PV_SURPLUS)
+        if isinstance(pv, str) and pv:
+            out["pv"] = {"entity": pv, "need_w": round(self._pv_need_w())}
+        return out
+
+    def _price_entity(self) -> str | None:
+        """Entity behind the energy price – a fixed price never changes, so it cannot be "cheap"."""
+        source = self.energy_price_source[1]
+        if isinstance(source, str) and source.startswith("energy:"):
+            source = source.removeprefix("energy:")
+        return source if isinstance(source, str) and "." in source and source != "fixed" else None
+
+    def _pv_need_w(self) -> float:
+        """Power a print needs: the option, else the average of the past prints."""
+        from ..parsing import average_kw
+
+        own = self.options.get(CONF_PV_MIN_W)
+        if isinstance(own, (int, float)) and own > 0:
+            return float(own)
+        kw = average_kw(self.data.history) if self.data is not None else None
+        return kw * 1000 if kw else PV_NEED_DEFAULT_W
+
+    def _cond_met(self, kind: str) -> bool:
+        """Is the condition fulfilled right now (from the entity states Home Assistant has)?"""
+        cond = self.start_conditions().get(kind)
+        if cond is None:
+            return False
+        if kind == "cheap":
+            price = self.energy_price
+            return price is not None and price <= cond["limit"]
+        st = self.hass.states.get(cond["entity"])
+        try:
+            value = float(st.state) if st is not None else None
+        except ValueError:
+            value = None
+        if value is None:
+            return False
+        if str(st.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or "").lower() == "kw":
+            value *= 1000
+        return value >= cond["need_w"]
+
+    def _cond_jobs(self) -> list[dict[str, Any]]:
+        return [j for j in self.queue.jobs if j.get("start_when") and not j.get("sched")]
+
+    def watch_conditions(self) -> None:
+        """Follow the price/PV entities only while a job waits for them (no polling)."""
+        jobs = self._cond_jobs()
+        conds = self.start_conditions()
+        entities = sorted({conds[j["start_when"]]["entity"] for j in jobs if j["start_when"] in conds})
+        state = self.__dict__.setdefault("_cond", {"entities": [], "unsub": None, "since": {}, "later": None})
+        if entities != state["entities"]:
+            self._cond_unwatch()
+            state = self.__dict__.setdefault("_cond", {"entities": [], "unsub": None, "since": {}, "later": None})
+            if entities:
+                state["unsub"] = async_track_state_change_event(self.hass, entities, self._cond_changed)
+            state["entities"] = entities
+        if jobs:
+            self._cond_check()
+
+    def _cond_unwatch(self) -> None:
+        state = self.__dict__.pop("_cond", None)
+        if not state:
+            return
+        for key in ("unsub", "later"):
+            if state.get(key):
+                state[key]()
+
+    @callback
+    def _cond_changed(self, _event: Event | None = None) -> None:
+        self._cond_check()
+
+    @callback
+    def _cond_check(self, _now: Any = None) -> None:
+        """Condition held for COND_HOLD_S → the first job waiting for it is due (one at a time)."""
+        state = self.__dict__.get("_cond")
+        if state is None:
+            return
+        if _now is not None:
+            state["later"] = None  # this call is the timer itself
+        # the timer passes its own time (also in tests); state events use the clock
+        now = _now.timestamp() if hasattr(_now, "timestamp") else time.time()
+        for kind in {j["start_when"] for j in self._cond_jobs()}:
+            if not self._cond_met(kind):
+                state["since"].pop(kind, None)
+                continue
+            since = state["since"].setdefault(kind, now)
+            if now - since < COND_HOLD_S:
+                if state.get("later") is None:
+                    state["later"] = async_call_later(self.hass, COND_HOLD_S - (now - since) + 1, self._cond_check)
+                continue
+            job = next(j for j in self._cond_jobs() if j["start_when"] == kind)
+            job["cond_hit"] = kind
+            state["since"].pop(kind, None)
+            self._job_due(job["id"])
 
     @callback
     def _job_due(self, job_id: str, _now: Any = None) -> None:
@@ -279,7 +407,7 @@ class PrintJobMixin:
         """2.4.0b4: a print ended – its part is on the bed for every job still waiting."""
         changed = False
         for job in self.queue.jobs:
-            if (job.get("start_at") or job.get("after_prev")) and job.get("sched") in (None, "wait", "due"):
+            if (job.get("start_at") or job.get("after_prev") or job.get("start_when")) and job.get("sched") in (None, "wait", "due"):
                 job["bed_used"] = True
                 changed = True
         if changed:
@@ -357,6 +485,11 @@ class PrintJobMixin:
         de = self.hass.config.language.lower().startswith("de")
         at = (dt_util.as_local(dt_util.utc_from_timestamp(job["start_at"])).strftime("%H:%M") if job.get("start_at")
               else ("" if not job.get("after_prev") else ("(direkt danach)" if de else "(right after)")))
+        # 2.5: started by its condition, not by the clock
+        if job.get("cond_hit") == "cheap":
+            at = "(Strom günstig)" if de else "(power cheap)"
+        elif job.get("cond_hit") == "pv":
+            at = "(PV-Überschuss)" if de else "(PV surplus)"
         texts = {
             "confirm": ("Geplanter Start {at}: Ist das Druckbett frei? Mit „Starten“ geht es los.",
                         "Scheduled start {at}: is the bed clear? Tap “Start” to begin."),

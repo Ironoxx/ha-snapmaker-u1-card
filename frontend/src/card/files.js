@@ -140,7 +140,7 @@ export const FilesMixin = (Base) => class extends Base {
         j.bed_leveling ? `<ha-icon icon="mdi:grid" title="${tr("Bettnivellierung")}"></ha-icon>` : "",
         Array.isArray(j.pause_layers) && j.pause_layers.length ? `<span>${tr("Pause vor {l}", { l: j.pause_layers.join(", ") })}</span>` : "",
         // 2.4: start time and where the scheduled job stands (2.4.0b4: also "right after")
-        j.start_at || j.after_prev ? `<span class="q-sched" data-sched="${esc(j.sched || "plan")}"><ha-icon icon="${j.after_prev ? "mdi:transfer-right" : "mdi:calendar-clock"}"></ha-icon>${esc(this._schedText(j))}</span>` : "",
+        j.start_at || j.after_prev || j.start_when ? `<span class="q-sched" data-sched="${esc(j.sched || "plan")}"><ha-icon icon="${j.after_prev ? "mdi:transfer-right" : j.start_when === "pv" ? "mdi:solar-power-variant-outline" : j.start_when === "cheap" ? "mdi:currency-eur" : "mdi:calendar-clock"}"></ha-icon>${esc(this._schedText(j))}</span>` : "",
       ].join("");
       // the first job, and a scheduled one that waits for the user, can be started here
       const startable = i === 0 || ["confirm", "missed", "error"].includes(j.sched);
@@ -177,7 +177,8 @@ export const FilesMixin = (Base) => class extends Base {
    * ``bed_used``: a print ended since the job was planned, so the bed needs clearing first.
    */
   _schedText(j) {
-    const at = j.after_prev ? tr("Direkt danach") : fmtStart(j.start_at);
+    const at = j.after_prev ? tr("Direkt danach") : j.cond_hit === "pv" ? tr("PV-Überschuss")
+      : j.cond_hit === "cheap" ? tr("Strom günstig") : j.start_at ? fmtStart(j.start_at) : tr("Jetzt");
     switch (j.sched) {
       case "confirm":
         return j.bed_used ? tr("{at}: Druckbett benutzt – räumen, dann starten", { at })
@@ -190,6 +191,12 @@ export const FilesMixin = (Base) => class extends Base {
       case "due":
       case "starting": return tr("{at}: startet, sobald der Drucker frei ist", { at });
       default:
+        // 2.5: waiting for cheap power / PV surplus (the start time, if any, is the latest start)
+        if (j.start_when) {
+          return (j.start_when === "pv" ? tr("wartet auf PV-Überschuss") : tr("wartet auf günstigen Strom"))
+            + (j.start_at ? ` · ${tr("spätestens {at}", { at: fmtStart(j.start_at) })}` : "")
+            + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
+        }
         return tr("Start {at}", { at }) + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
     }
   }

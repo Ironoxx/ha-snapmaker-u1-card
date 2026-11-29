@@ -874,5 +874,23 @@ export default {
   "nur auf dem Drucker · Drucker aus": "仅在打印机上 · 打印机已关闭",
   "nur auf dem Drucker": "仅在打印机上",
   // 2.4.1 (#19): printer choice in the card editor
-  "Drucker": "打印机"
+  "Drucker": "打印机",
+  // 2.5: start conditions, long-term material table, settings with the printer off
+  "Jetzt {now} {unit}, Grenze {limit} pro kWh. Startet, sobald der Preis 5 Minuten darunter liegt.": "当前 {now} {unit}，上限每 kWh {limit}。电价低于上限持续 5 分钟后开始。",
+  "Startet, sobald der Strompreis 5 Minuten unter {limit} pro kWh liegt.": "电价低于每 kWh {limit} 持续 5 分钟后开始。",
+  "Jetzt {now} W Überschuss, gebraucht {need} W. Startet, sobald das 5 Minuten reicht.": "当前余电 {now} W，需要 {need} W。持续满足 5 分钟后开始。",
+  "Startet, sobald der PV-Überschuss 5 Minuten lang {need} W deckt.": "光伏余电持续 5 分钟达到 {need} W 后开始。",
+  "Starten, wenn …": "开始条件 …",
+  "Zur Startzeit bzw. von Hand": "按开始时间或手动",
+  "Strom günstig ist": "电价便宜时",
+  "PV-Überschuss reicht": "光伏余电足够时",
+  "Spätestens um (optional)": "最晚开始（可选）",
+  "PV-Überschuss": "光伏余电",
+  "Strom günstig": "电价便宜",
+  "Jetzt": "现在",
+  "wartet auf PV-Überschuss": "等待光伏余电",
+  "wartet auf günstigen Strom": "等待低价电",
+  "spätestens {at}": "最晚 {at}",
+  "Gesamt": "全部",
+  "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "打印机已关闭 – 开机后才能查看 paxx12 设置。"
 };

@@ -115,6 +115,8 @@ def build_stats(
     longest = 0.0
     mats: dict[str, dict[str, Any]] = {}
     colors: dict[tuple[str, str], float] = {}
+    # 2.5: the same per material, per calendar year (long-term view in the card)
+    years: dict[str, dict[str, dict[str, Any]]] = {}
     records = [r for r in history if _num(r.get("ended")) is not None]
     used_records: set[int] = set()
     energy = cost = 0.0
@@ -124,6 +126,9 @@ def build_stats(
         if status == "in_progress":
             continue
         job_cost = _add_materials(job, status, mats, colors, prices or {})
+        year_start = _num(job.get("start_time"))
+        if year_start is not None:
+            _add_materials(job, status, years.setdefault(_month(year_start, tz)[:4], {}), {}, prices or {})
         rec_i = _match_record(job, records, used_records)
         if rec_i is not None:
             used_records.add(rec_i)
@@ -211,7 +216,38 @@ def build_stats(
             {"type": t, "color": c, "grams": round(g, 1)}
             for (t, c), g in sorted(colors.items(), key=lambda kv: -kv[1])[:10]
         ],
+        "material_years": {y: _material_rows(m) for y, m in sorted(years.items())},
     }
+
+
+def _material_rows(mats: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Material table rows, rounded, most used first."""
+    return sorted(
+        ({**m, "grams": round(m["grams"], 1),
+          "cost": round(m["cost"], 2) if m["cost"] is not None else None,
+          "success_rate": round(m["ok"] / (m["ok"] + m["failed"]) * 100, 1) if (m["ok"] + m["failed"]) else None}
+         for m in mats.values()),
+        key=lambda m: -m["grams"],
+    )
+
+
+def merge_material_years(computed: dict[str, list[dict[str, Any]]],
+                         stored: dict[str, list[dict[str, Any]]] | None) -> dict[str, list[dict[str, Any]]]:
+    """2.5 long-term statistics: keep a year as stored when the printer's history now knows less.
+
+    Moonraker's job history can be cleared (firmware reset, "clear history"); the
+    integration keeps its last yearly material table so past years do not vanish.
+    A year counts the version with more prints (the newer one wins on a tie).
+    """
+    out = {y: list(rows) for y, rows in (stored or {}).items()}
+
+    def prints(rows: list[dict[str, Any]]) -> int:
+        return sum(int(r.get("prints") or 0) for r in rows)
+
+    for year, rows in computed.items():
+        if year not in out or prints(rows) >= prints(out[year]):
+            out[year] = rows
+    return dict(sorted(out.items()))
 
 
 def _add_materials(job: dict[str, Any], status: Any, mats: dict[str, dict[str, Any]],

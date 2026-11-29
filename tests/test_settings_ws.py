@@ -86,3 +86,21 @@ async def test_settings_currency_and_price_limits(hass: HomeAssistant, hass_ws_c
     await ws.send_json({"id": 4, "type": f"{DOMAIN}/settings/set", "values": {"filament": {"price_pla": 150000}}})
     res = await ws.receive_json()
     assert not res["success"] and res["error"]["code"] == "invalid"
+
+
+async def test_settings_with_the_printer_off(hass: HomeAssistant, hass_ws_client, mock_client) -> None:
+    """2.5: the dialog opens with the printer off; paxx12's part is not asked for (no timeout wait)."""
+    from dataclasses import replace
+    from unittest.mock import AsyncMock
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    coord.firmware["variant"] = "paxx12"
+    coord.data = replace(coord.data, online=False)
+    coord.client.firmware_settings = AsyncMock()
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": f"{DOMAIN}/settings/get", "language": "de"})
+    res = await ws.receive_json()
+    assert res["success"], res
+    assert res["result"]["paxx"]["status"] == "offline"
+    coord.client.firmware_settings.assert_not_called()
+    assert res["result"]["values"]["power"], "the integration's own settings are there"

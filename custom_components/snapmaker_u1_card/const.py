@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.4.2b1"
+VERSION = "2.5.0b1"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -38,6 +38,7 @@ CONF_ARCHIVE_MAX = "timelapse_archive_max"    # newest videos kept
 CONF_ARCHIVE_DAYS = "timelapse_archive_days"  # delete backups older than this
 CONF_MAINTENANCE = "maintenance"        # {"plate": 30, ...} intervals in print hours
 # 2.4: HA to-do lists, both off by default (no entity, no work while off)
+CONF_CALENDAR = "calendar"  # 2.5: prints as a calendar (history, running, planned); off by default
 CONF_TODO_MAINT = "todo_maintenance"      # due maintenance items, ticking one off = done
 CONF_TODO_SHOPPING = "todo_shopping"      # spools below the low-stock threshold
 CONF_SHOPPING_TARGET = "shopping_target"  # existing to-do list to add to; empty = own list
@@ -72,6 +73,15 @@ DEFAULT_ALMOST_DONE = 10  # minutes before the end
 # the layer count does not – N = 1 is the final layer.
 CONF_LAST_LAYERS = "last_layers"
 DEFAULT_LAST_LAYERS = 0
+# 2.5: queued jobs that start when power is cheap or the sun delivers enough (``start_when``).
+# Off until set: a price limit (currency/kWh, against the energy price the integration uses)
+# and/or a sensor of the PV surplus (W or kW, positive = surplus / grid export).
+CONF_PRICE_CHEAP = "price_cheap"
+CONF_PV_SURPLUS = "pv_surplus_sensor"
+CONF_PV_MIN_W = "pv_min_w"  # 0 = automatic: average power of the past prints
+START_WHEN = ("cheap", "pv")
+COND_HOLD_S = 300  # the condition has to hold this long (clouds, a short price dip)
+PV_NEED_DEFAULT_W = 150  # before the first measured print
 CONF_BACKUP = "config_backup"
 DEFAULT_BACKUP = True
 BACKUP_KEEP = 5
