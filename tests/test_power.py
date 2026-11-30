@@ -545,6 +545,32 @@ async def test_no_auto_or_idle_off_during_calibration(hass: HomeAssistant, mock_
         assert await coord._printing_now() is True
 
 
+async def test_idle_clock_restarts_after_the_plug_was_off(hass: HomeAssistant, mock_client) -> None:
+    """2.4.2 (#21): plug off for hours, switched on at its button -> no immediate idle-off."""
+    from custom_components.snapmaker_u1_card.api import MoonrakerConnectionError
+    import time as _time
+    entry = await _setup(hass, idle_off_hours=1)
+    coord = entry.runtime_data
+    coord._idle_since = _time.time() - 7200  # idle clock from before the plug went off
+    off = AsyncMock()
+    with patch.object(type(coord), "async_power_off", off):
+        await hass.services.async_call("input_boolean", "turn_off", {"entity_id": SWITCH}, blocking=True)
+        await _refresh(hass, entry)
+        assert coord._idle_since is None, "plug off: the clock is reset"
+        # switched on outside the card (button, app, power cut): first poll online again
+        await hass.services.async_call("input_boolean", "turn_on", {"entity_id": SWITCH}, blocking=True)
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        off.assert_not_called()
+        assert coord._idle_since > _time.time() - 5, "counting starts now"
+    # unreachable (Wi-Fi gone) resets it as well
+    coord._idle_since = _time.time() - 7200
+    mock_client["query"].side_effect = MoonrakerConnectionError("gone")
+    await _refresh(hass, entry)
+    assert coord._idle_since is None
+    mock_client["query"].side_effect = None
+
+
 async def test_machine_state_busy_and_update_blocks_power_off(hass: HomeAssistant, mock_client) -> None:
     """2.2: Snapmaker's machine state counts as busy; a firmware update blocks every switch-off."""
     entry = await _setup(hass)

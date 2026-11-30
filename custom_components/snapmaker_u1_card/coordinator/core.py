@@ -598,6 +598,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         # Switched off: do not even ask, otherwise every round hangs in a timeout.
         if self.power_is_off():
             self.auto_off_armed = None
+            # 2.4.2 (#21): the idle clock only counts while the printer is online – switched on
+            # again (plug button, app, power cut) it must not still hold the time from before
+            self._idle_since = None
             self.webcam.reset()
             self.webcam2.reset()
             self.screen.reset()
@@ -627,6 +630,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             # Offline is not an integration error: the power switch must remain
             # usable while the printer is off.
             _LOGGER.debug("Printer not reachable: %s", err)
+            self._idle_since = None  # 2.4.2 (#21): unreachable is not "idle", see above
             self.webcam.reset()
             self.webcam2.reset()
             self.screen.reset()
