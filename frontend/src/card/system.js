@@ -1,6 +1,6 @@
 /** System tab: diagnostics, self test, maintenance and config backup. */
 
-import { CARD_VERSION, DOMAIN, MAINT_LABELS } from "../const.js";
+import { CARD_VERSION, DOMAIN, MAINT_LABELS, maintGuideUrl } from "../const.js";
 import { esc, fmtDate, fmtInt, fmtMoney, num } from "../format.js";
 import { LANG, tr } from "../i18n.js";
 
@@ -195,6 +195,8 @@ export const SystemMixin = (Base) => class extends Base {
   _sectionMaintenance() {
     const items = this._d.maint;
     if (!items || !items.length) return "";
+    // 2.5.0b2: how-to per item = Snapmaker's maintenance guide (a link, opens in a new tab)
+    const guide = maintGuideUrl(LANG);
     const rows = items.map((m) => {
       const pct = Math.min(100, m.progress || 0);
       const tone = m.due ? "error" : pct >= 80 ? "warn" : "";
@@ -216,6 +218,8 @@ export const SystemMixin = (Base) => class extends Base {
           <div class="m-top">
             <span class="m-name">${esc(tr(MAINT_LABELS[m.key] || m.key))}</span>
             <span class="t-label">${esc(used)}${left ? ` · ${esc(left)}` : ""}</span>
+            <a class="m-guide" href="${esc(guide)}" target="_blank" rel="noopener noreferrer" data-guide
+              title="${tr("Anleitung von Snapmaker")}" aria-label="${tr("Anleitung von Snapmaker")}"><ha-icon icon="mdi:book-open-variant"></ha-icon></a>
             ${m.firmware ? "" : `<button class="icon ghost" data-maint="${esc(m.key)}" title="${tr("Erledigt")}"><ha-icon icon="mdi:check"></ha-icon></button>`}
           </div>
           <div class="track" data-tone="${tone}"><i style="width:${pct}%"></i></div>
@@ -230,7 +234,8 @@ export const SystemMixin = (Base) => class extends Base {
           ${due ? `<span class="chip sm" data-tone="error" style="margin-left:auto">${tr("{n} fällig", { n: due })}</span>` : ""}
         </div>
         <div class="m-list">${rows}</div>
-        <div class="t-label">${tr("Gezählt in Druckstunden und Monaten (Monatswerte nach Snapmakers U1-Wartungsanleitung). Intervalle in den Optionen der Integration.")}</div>
+        <div class="t-label">${tr("Gezählt in Druckstunden und Monaten (Monatswerte nach Snapmakers U1-Wartungsanleitung). Intervalle in den Optionen der Integration.")}
+          <a href="${esc(guide)}" target="_blank" rel="noopener noreferrer" data-guidelink>${tr("Wartungsanleitung öffnen")}</a></div>
         ${this._backupLine()}
       </section>`;
   }

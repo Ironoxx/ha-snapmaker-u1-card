@@ -36,8 +36,8 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_hours": "Switch off after idle",
-              "price_cheap": "“Cheap power” below",
-              "pv_surplus_sensor": "PV surplus sensor (W)",
+              "price_cheap": "“Cheap power” below (experimental)",
+              "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
               "pv_min_w": "PV surplus needed",
               "energy_price_fixed": "Fixed energy price"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
-              "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
-              "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+              "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+              "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
               "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
               "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Auto-off below temperature",
           "auto_off_delay": "Auto-off delay after the print",
           "idle_off_hours": "Switch off after idle",
-          "price_cheap": "“Cheap power” below",
-          "pv_surplus_sensor": "PV surplus sensor (W)",
+          "price_cheap": "“Cheap power” below (experimental)",
+          "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
           "pv_min_w": "PV surplus needed",
           "energy_price_fixed": "Fixed energy price"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Nozzles and bed must be below this temperature.",
           "auto_off_delay": "Minimum time between the end of the print and switching off.",
           "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
-          "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
-          "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+          "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+          "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
           "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
           "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_hours": "Switch off after idle",
-              "price_cheap": "“Cheap power” below",
-              "pv_surplus_sensor": "PV surplus sensor (W)",
+              "price_cheap": "“Cheap power” below (experimental)",
+              "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
               "pv_min_w": "PV surplus needed",
               "energy_price_fixed": "Fixed energy price"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_hours": "Hours without a print and without heating, then shut down cleanly and switch off. 0 = off.",
-              "price_cheap": "Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
-              "pv_surplus_sensor": "Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
+              "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
+              "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
               "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
               "energy_price_fixed": "Per kWh, used when no price entity is set. Without both, the price from the energy dashboard is used."
             }
@@ -906,8 +906,8 @@
           "description": "Start after the running/earlier job has finished, always with the “bed clear?” question. Replaces the start time."
         },
         "start_when": {
-          "name": "Start when",
-          "description": "Start once power is cheap (cheap) or the PV surplus covers the print (pv), held for 5 minutes. A start time is then the latest start."
+          "name": "Start when (experimental)",
+          "description": "Experimental: depends on your price/PV sensors – check the first starts yourself. Start once power is cheap (cheap) or the PV surplus covers the print (pv), held for 5 minutes. A start time is then the latest start."
         }
       }
     },

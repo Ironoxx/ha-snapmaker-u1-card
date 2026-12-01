@@ -36,8 +36,8 @@
               "auto_off_temp": "Spegnimento automatico sotto la temperatura",
               "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
               "idle_off_hours": "Spegnere dopo inattività",
-              "price_cheap": "«Energia conveniente» sotto",
-              "pv_surplus_sensor": "Sensore surplus FV (W)",
+              "price_cheap": "«Energia conveniente» sotto (sperimentale)",
+              "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
               "pv_min_w": "Surplus FV necessario",
               "energy_price_fixed": "Prezzo fisso dell’energia"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
               "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
               "idle_off_hours": "Ore senza stampa e senza riscaldamento, poi spegnimento ordinato e corrente tolta. 0 = disattivato.",
-              "price_cheap": "I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
-              "pv_surplus_sensor": "Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
+              "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
+              "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
               "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
               "energy_price_fixed": "Per kWh, usato quando non c’è un’entità prezzo. Senza entrambi viene usato il prezzo della dashboard energia."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Spegnimento automatico sotto la temperatura",
           "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
           "idle_off_hours": "Spegnere dopo inattività",
-          "price_cheap": "«Energia conveniente» sotto",
-          "pv_surplus_sensor": "Sensore surplus FV (W)",
+          "price_cheap": "«Energia conveniente» sotto (sperimentale)",
+          "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
           "pv_min_w": "Surplus FV necessario",
           "energy_price_fixed": "Prezzo fisso dell’energia"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
           "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
           "idle_off_hours": "Ore senza stampa e senza riscaldamento, poi spegnimento ordinato e corrente tolta. 0 = disattivato.",
-          "price_cheap": "I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
-          "pv_surplus_sensor": "Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
+          "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
+          "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
           "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
           "energy_price_fixed": "Per kWh, usato quando non c’è un’entità prezzo. Senza entrambi viene usato il prezzo della dashboard energia."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Spegnimento automatico sotto la temperatura",
               "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
               "idle_off_hours": "Spegnere dopo inattività",
-              "price_cheap": "«Energia conveniente» sotto",
-              "pv_surplus_sensor": "Sensore surplus FV (W)",
+              "price_cheap": "«Energia conveniente» sotto (sperimentale)",
+              "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
               "pv_min_w": "Surplus FV necessario",
               "energy_price_fixed": "Prezzo fisso dell’energia"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
               "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
               "idle_off_hours": "Ore senza stampa e senza riscaldamento, poi spegnimento ordinato e corrente tolta. 0 = disattivato.",
-              "price_cheap": "I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
-              "pv_surplus_sensor": "Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
+              "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
+              "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
               "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
               "energy_price_fixed": "Per kWh, usato quando non c’è un’entità prezzo. Senza entrambi viene usato il prezzo della dashboard energia."
             }
@@ -906,8 +906,8 @@
           "description": "Parte quando il lavoro in corso o precedente è finito, sempre con la domanda «piatto libero?». Sostituisce l'ora di avvio."
         },
         "start_when": {
-          "name": "Avvia quando",
-          "description": "Avvia quando l'energia costa poco (cheap) o il surplus FV copre la stampa (pv), per 5 minuti. Un orario di avvio diventa allora l'ultimo possibile."
+          "name": "Avvia quando (sperimentale)",
+          "description": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Avvia quando l'energia costa poco (cheap) o il surplus FV copre la stampa (pv), per 5 minuti. Un orario di avvio diventa allora l'ultimo possibile."
         }
       }
     },

@@ -143,7 +143,8 @@ def notify_message(info: dict[str, Any], de: bool = True, currency: str = "€")
     """Short text for the notification."""
     name = str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))
     if info.get("text"):
-        return f"{info['text']}\n{name}"
+        # 2.5.0b2: scheduled-job texts carry the name themselves ("{name} · 07:30: …")
+        return info["text"] if info.get("named") else f"{info['text']}\n{name}"
     if info.get("runout"):
         r = info["runout"]
         if de:

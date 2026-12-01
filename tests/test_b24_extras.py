@@ -134,6 +134,8 @@ async def test_maintenance_todo(hass: HomeAssistant, mock_client) -> None:
     items = await hass.services.async_call("todo", "get_items", {}, target={"entity_id": state.entity_id},
                                            blocking=True, return_response=True)
     first = items[state.entity_id]["items"][0]
+    # 2.5.0b2: the description links Snapmaker's maintenance guide
+    assert "wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide" in first["description"]
     with patch.object(type(coord), "mark_maintenance") as mark:
         await hass.services.async_call("todo", "update_item", {"item": first["uid"], "status": "completed"},
                                        target={"entity_id": state.entity_id}, blocking=True)
@@ -206,6 +208,9 @@ async def test_scheduled_job_asks_for_the_bed(hass: HomeAssistant, mock_client, 
     assert coord.queue.get(job["id"])["sched"] == "confirm"
     mock_client["start_print"].assert_not_called()
     note = next(c for c in notifications if "Druckbett frei" in c.data["message"])
+    # 2.5.0b2: one short line with the name, no second name line
+    hm = dt_util.as_local(dt_util.utc_from_timestamp(job["start_at"])).strftime("%H:%M")
+    assert note.data["message"] == f"old · {hm}: Druckbett frei?"
     action = note.data["data"]["actions"][0]["action"]
     assert action.startswith("SU1_QSTART:")
 
@@ -238,7 +243,7 @@ async def test_scheduled_job_overlapping_a_running_print(hass: HomeAssistant, mo
     job = coord.queue.jobs[0]
     assert job["sched"] == "confirm" and job["bed_used"] is True
     mock_client["start_print"].assert_not_called()
-    note = next(c for c in notifications if "Druckbett räumen" in c.data["message"])
+    note = next(c for c in notifications if "Vorheriger Druck fertig – Bett räumen" in c.data["message"])
     action = note.data["data"]["actions"][0]["action"]
     hass.bus.async_fire("mobile_app_notification_action", {"action": action})
     await hass.async_block_till_done()
@@ -464,3 +469,10 @@ def test_spool_changes_are_tracked_and_unload_keeps_the_spool():
     active["spool_ids"] = SpoolMixin._track_spool_changes(active, {"0": 3}, 0.4)
     assert active["spool_ids"] == {"0": 3}
     assert active["spool_changes"] == {"0": [{"spool_id": 7, "until": 0.4}]}
+
+
+def test_maint_guide_url_language() -> None:
+    """2.5.0b2: Chinese page for zh, the English one for every other language."""
+    from custom_components.snapmaker_u1_card.const import maint_guide_url
+    assert "/zh/snapmaker_u1/" in maint_guide_url("zh-Hans")
+    assert "/en/snapmaker_u1/" in maint_guide_url("de") and "/en/" in maint_guide_url(None)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.5.0b1"
+VERSION = "2.5.0b2"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -162,3 +162,9 @@ CAMERA_WAKE_S = 10
 
 # 2.3: firmware messages kept for the system tab
 ERROR_LOG_MAX = 15
+
+
+def maint_guide_url(language: str | None) -> str:
+    """2.5.0b2: Snapmaker's U1 maintenance guide (only linked); the Chinese page for zh."""
+    lang = "zh" if str(language or "").lower().startswith("zh") else "en"
+    return f"https://wiki.snapmaker.com/{lang}/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide"

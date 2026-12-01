@@ -34,6 +34,7 @@ from .const import (
     CONF_SPOOLMAN_URL,
     CONF_TODO_MAINT,
     CONF_TODO_SHOPPING,
+    maint_guide_url,
 )
 from .i18n import tr
 from .sensor import U1Entity
@@ -77,8 +78,11 @@ class MaintenanceTodo(U1Entity, TodoListEntity):
                 continue
             label = maintenance_label(m["key"], de) if m["key"] in MAINTENANCE_ITEMS else (
                 "Werkzeugwechsler (am Drucker zurücksetzen)" if de else "Tool changer (reset on the printer)")
+            # 2.5.0b2: the how-to is Snapmaker's maintenance guide (linked, not copied)
+            guide = f"{'Anleitung' if de else 'Guide'}: {maint_guide_url(self.hass.config.language)}"
+            detail = self._detail(m, de)
             items.append(TodoItem(summary=label, uid=m["key"], status=TodoItemStatus.NEEDS_ACTION,
-                                  description=self._detail(m, de)))
+                                  description=f"{detail}\n{guide}" if detail else guide))
         return items
 
     @staticmethod

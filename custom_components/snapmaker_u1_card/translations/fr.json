@@ -36,8 +36,8 @@
               "auto_off_temp": "Arrêt automatique sous la température",
               "auto_off_delay": "Délai d’arrêt automatique après l’impression",
               "idle_off_hours": "Éteindre après inactivité",
-              "price_cheap": "« Électricité bon marché » sous",
-              "pv_surplus_sensor": "Capteur de surplus PV (W)",
+              "price_cheap": "« Électricité bon marché » sous (expérimental)",
+              "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
               "pv_min_w": "Surplus PV nécessaire",
               "energy_price_fixed": "Prix fixe de l’énergie"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
               "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
               "idle_off_hours": "Heures sans impression ni chauffe, puis arrêt propre et coupure du courant. 0 = désactivé.",
-              "price_cheap": "Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
-              "pv_surplus_sensor": "Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
+              "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
+              "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
               "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
               "energy_price_fixed": "Par kWh, utilisé sans entité de prix. Sans les deux, le prix du tableau de bord énergie est utilisé."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Arrêt automatique sous la température",
           "auto_off_delay": "Délai d’arrêt automatique après l’impression",
           "idle_off_hours": "Éteindre après inactivité",
-          "price_cheap": "« Électricité bon marché » sous",
-          "pv_surplus_sensor": "Capteur de surplus PV (W)",
+          "price_cheap": "« Électricité bon marché » sous (expérimental)",
+          "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
           "pv_min_w": "Surplus PV nécessaire",
           "energy_price_fixed": "Prix fixe de l’énergie"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
           "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
           "idle_off_hours": "Heures sans impression ni chauffe, puis arrêt propre et coupure du courant. 0 = désactivé.",
-          "price_cheap": "Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
-          "pv_surplus_sensor": "Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
+          "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
+          "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
           "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
           "energy_price_fixed": "Par kWh, utilisé sans entité de prix. Sans les deux, le prix du tableau de bord énergie est utilisé."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Arrêt automatique sous la température",
               "auto_off_delay": "Délai d’arrêt automatique après l’impression",
               "idle_off_hours": "Éteindre après inactivité",
-              "price_cheap": "« Électricité bon marché » sous",
-              "pv_surplus_sensor": "Capteur de surplus PV (W)",
+              "price_cheap": "« Électricité bon marché » sous (expérimental)",
+              "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
               "pv_min_w": "Surplus PV nécessaire",
               "energy_price_fixed": "Prix fixe de l’énergie"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
               "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
               "idle_off_hours": "Heures sans impression ni chauffe, puis arrêt propre et coupure du courant. 0 = désactivé.",
-              "price_cheap": "Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
-              "pv_surplus_sensor": "Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
+              "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
+              "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
               "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
               "energy_price_fixed": "Par kWh, utilisé sans entité de prix. Sans les deux, le prix du tableau de bord énergie est utilisé."
             }
@@ -906,8 +906,8 @@
           "description": "Démarre quand la tâche en cours ou précédente est terminée, toujours avec la question « plateau libre ? ». Remplace l'heure de début."
         },
         "start_when": {
-          "name": "Démarrer quand",
-          "description": "Démarre dès que l'électricité est bon marché (cheap) ou que le surplus PV couvre l'impression (pv), pendant 5 minutes. Une heure de début devient alors le démarrage au plus tard."
+          "name": "Démarrer quand (expérimental)",
+          "description": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Démarre dès que l'électricité est bon marché (cheap) ou que le surplus PV couvre l'impression (pv), pendant 5 minutes. Une heure de début devient alors le démarrage au plus tard."
         }
       }
     },

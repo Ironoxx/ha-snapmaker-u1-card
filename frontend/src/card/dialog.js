@@ -4,15 +4,10 @@ import { colorDistance, onColor, suggestMapping } from "../color.js";
 import { DOMAIN, MAINT_LABELS } from "../const.js";
 import { esc, fixed, fmtMin, fmtMoney, fmtStart } from "../format.js";
 import { tr } from "../i18n.js";
+import { whenHtml, whenPast, wireWhen } from "./when.js";
 
-/** Now as "YYYY-MM-DDTHH:MM" in browser time, the format of <input type="datetime-local">. */
 // 2.4.0b4: largest colour distance (color.js, 0–765) for a spare spool to count as "the same colour"
 const SPARE_COLOR_MAX = 120;
-
-const localNow = () => {
-  const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-  return d.toISOString().slice(0, 16);
-};
 
 export const PrintDialogMixin = (Base) => class extends Base {
   _entryData() {
@@ -157,6 +152,11 @@ export const PrintDialogMixin = (Base) => class extends Base {
       afterPrev: false,
       // 2.5: "" | "cheap" | "pv" – start when power is cheap / on PV surplus (start time = latest start)
       startWhen: "",
+      // 2.5.0b2: start-time picker (card/when.js) – own time open, clock step "h"/"m", month calendar
+      whenOpen: false,
+      whenStep: "h",
+      calOpen: false,
+      calMonth: "",
       busy: false,
       error: null,
       slotsKey: JSON.stringify(slots),
@@ -348,6 +348,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
     const conds = hasQueue ? this._queueConds() : {};
     const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
     const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
+    // 2.5.0b2: a start time in the past cannot be planned
+    const pastAt = hasQueue && !afterPrev && whenPast(g.startAt);
     // 2.4.0b4: the planned time collides with the running print or another timed job
     const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1000, f.time) : null;
 
@@ -445,40 +447,39 @@ export const PrintDialogMixin = (Base) => class extends Base {
         </label>
         ${pause.error ? `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(pause.error)}</div>`
           : pause.layers.length ? `<div class="t-label">${tr("Der Drucker hält vor Schicht {l} an (z. B. für Magnete). Fortsetzen am Display oder in der Karte.", { l: pause.layers.join(", ") })}</div>` : ""}
-        ${hasQueue && (busyPrinter || (this._d.queue || []).length) ? `<label class="chk"><input type="checkbox" data-afterprev ${afterPrev ? "checked" : ""} ${g.busy ? "disabled" : ""} />
-          <span>${tr("Direkt danach drucken")}</span></label>
-          ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}` : ""}
         ${hasQueue && !afterPrev && Object.keys(conds).length ? `<label class="pause-in">
           <ha-icon icon="mdi:solar-power-variant-outline"></ha-icon>
-          <span>${tr("Starten, wenn …")}</span>
+          <span>${tr("Starten, wenn …")} <span class="chip sm" data-tone="warn" data-exp>${tr("experimentell")}</span></span>
           <select data-startwhen ${g.busy ? "disabled" : ""}>
             <option value="">${tr("Zur Startzeit bzw. von Hand")}</option>
             ${conds.cheap ? `<option value="cheap" ${when === "cheap" ? "selected" : ""}>${tr("Strom günstig ist")}</option>` : ""}
             ${conds.pv ? `<option value="pv" ${when === "pv" ? "selected" : ""}>${tr("PV-Überschuss reicht")}</option>` : ""}
           </select>
         </label>
-        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>` : ""}` : ""}
-        ${hasQueue && !afterPrev ? `<label class="pause-in">
-          <ha-icon icon="mdi:clock-outline"></ha-icon>
-          <span>${when ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span>
-          <input type="datetime-local" data-startat value="${esc(g.startAt)}" min="${localNow()}" ${g.busy ? "disabled" : ""} />
-        </label>
+        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>
+          <div class="dlg-note" data-tone="warn" data-expwarn><ha-icon icon="mdi:flask-outline"></ha-icon>${tr("Experimentell: hängt von deinen Preis- bzw. PV-Sensoren ab. Prüfe die ersten Starts selbst und setze am besten eine späteste Startzeit.")}</div>` : ""}` : ""}
+        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy }) : ""}
+        ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name
           ? tr("Überschneidet sich mit „{name}“ (bis {until}). Der Auftrag wartet dann, bis der Drucker frei ist, und fragt nach dem Druckbett.", overlap)
           : tr("Der laufende Druck ist erst gegen {until} fertig. Der Auftrag wartet dann und fragt nach dem Druckbett.", overlap))}</div>` : ""}
-        ${planned ? `<label class="chk"><input type="checkbox" data-confirmbed ${g.confirmBed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
-          <span>${tr("Zur Startzeit fragen, ob das Druckbett frei ist")}</span></label>
+        ${planned && !afterPrev ? `<div class="bed-ask" role="radiogroup" aria-label="${tr("Druckbett")}">
+          <label class="chk"><input type="radio" name="u1bed" data-bedask="ask" ${g.confirmBed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
+            <span>${tr("Zur Startzeit fragen, ob das Druckbett frei ist")}</span></label>
+          <label class="chk"><input type="radio" name="u1bed" data-bedask="free" ${g.confirmBed ? "" : "checked"} ${g.busy ? "disabled" : ""} />
+            <span>${tr("Druckbett ist jetzt leer – zur Startzeit ohne Rückfrage starten")}</span></label>
           <div class="t-label">${g.confirmBed ? tr("Zur Startzeit kommt eine Benachrichtigung mit „Bett frei – starten“; ohne Bestätigung wartet der Auftrag.")
-            : tr("Startet zur Startzeit von selbst, sobald der Drucker frei ist. Das Druckbett muss dann leer sein!")}</div>` : ""}` : ""}
+            : tr("Startet zur Startzeit von selbst, sobald der Drucker frei ist. Wird das Bett bis dahin benutzt, fragt die Integration trotzdem.")}</div>
+        </div>` : ""}
         ${busyPrinter ? `<div class="dlg-note"><ha-icon icon="mdi:tray-plus"></ha-icon>${tr("Der Drucker druckt gerade. Du kannst den Auftrag in die Warteschlange stellen.")}</div>` : ""}
-        <label class="chk confirm">
+        ${planned ? "" : `<label class="chk confirm">
           <input type="checkbox" data-confirm ${g.confirmed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
           <span>${tr("Druckbett ist leer und der Drucker frei")}</span>
-        </label>
+        </label>`}
         ${g.error ? `<div class="dlg-error"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(g.error)}</div>` : ""}
         <div class="dlg-actions">
           <button type="button" class="outline" data-dlg="cancel" ${g.busy ? "disabled" : ""}>${tr("Abbrechen")}</button>
-          ${hasQueue ? `<button type="button" class="${planned ? "filled" : "tonal"}" data-dlg="queue" ${g.busy || qBlocked ? "disabled" : ""}>
+          ${hasQueue ? `<button type="button" class="${planned ? "filled" : "tonal"}" data-dlg="queue" ${g.busy || qBlocked || pastAt ? "disabled" : ""}>
             <ha-icon icon="${planned ? "mdi:calendar-clock" : "mdi:tray-plus"}"></ha-icon>${planned ? tr("Planen") : tr("Warteschlange")}</button>` : ""}
           <button type="button" class="${planned ? "outline" : "filled"}" data-dlg="print"
             ${!g.confirmed || g.busy || blocked || planned ? "disabled" : ""}>
@@ -518,14 +519,14 @@ export const PrintDialogMixin = (Base) => class extends Base {
     if (g.previewOpen) this._pvWire(g);
     const det = el.querySelector("[data-settings]");
     if (det) det.addEventListener("toggle", () => { g.settingsOpen = det.open; });
-    const sat = el.querySelector("[data-startat]");
-    if (sat) sat.addEventListener("change", () => { g.startAt = sat.value; this._renderDialog(); });
+    // 2.5.0b2: start-time picker (chips, days, month calendar, clock face)
+    wireWhen(el, g, () => this._renderDialog());
     const swhen = el.querySelector("[data-startwhen]");
     if (swhen) swhen.addEventListener("change", () => { g.startWhen = swhen.value; this._renderDialog(); });
-    const aprev = el.querySelector("[data-afterprev]");
-    if (aprev) aprev.addEventListener("change", () => { g.afterPrev = aprev.checked; this._renderDialog(); });
-    const cbed = el.querySelector("[data-confirmbed]");
-    if (cbed) cbed.addEventListener("change", () => { g.confirmBed = cbed.checked; this._renderDialog(); });
+    // 2.5.0b2: one bed question when planning – ask at the start time, or the bed is empty now
+    el.querySelectorAll("[data-bedask]").forEach((r) => r.addEventListener("change", () => {
+      if (r.checked) { g.confirmBed = r.dataset.bedask === "ask"; this._renderDialog(); }
+    }));
     const pin = el.querySelector("[data-pause]");
     if (pin) pin.addEventListener("change", () => { g.pause = pin.value; this._renderDialog(); });
 

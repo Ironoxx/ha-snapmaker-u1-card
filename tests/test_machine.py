@@ -356,6 +356,10 @@ async def test_maintenance_due_push(hass: HomeAssistant, mock_client, notificati
     assert len(maint) == 1
     assert "X-Carbonstangen" in maint[0].data["message"] or "carbon" in maint[0].data["message"]
     assert "image" not in maint[0].data["data"]
+    # 2.5.0b2: button "Guide" opens Snapmaker's maintenance guide (companion app URI action)
+    act = maint[0].data["data"]["actions"][0]
+    assert act["action"] == "URI" and act["uri"].endswith("/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide")
+    assert "wiki.snapmaker.com/en/" in act["uri"]
     # Not again on the next poll
     await _refresh(hass, entry)
     await hass.async_block_till_done()

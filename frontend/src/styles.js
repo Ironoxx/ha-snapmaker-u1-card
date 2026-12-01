@@ -1053,6 +1053,45 @@ export const STYLES = `
     border: 1px solid var(--u1-outline); background: var(--u1-panel-high); color: var(--u1-on); font: inherit;
   }
   label.pause-in input:focus { outline: 2px solid var(--u1-primary); outline-offset: -1px; }
+  /* 2.5.0b2: start-time picker (card/when.js) – chips, days, month calendar, clock face */
+  .when { display: flex; flex-direction: column; gap: 8px; }
+  .when-label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .when-label ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }
+  .when .chip ha-icon { --mdc-icon-size: 16px; }
+  .when-sum { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: var(--u1-r-m);
+    background: var(--u1-primary-container); color: var(--u1-on-primary-container); }
+  .when-sum.past { background: var(--u1-error-container); color: var(--u1-on-error-container); }
+  .when-sum ha-icon { --mdc-icon-size: 18px; }
+  button.when-edit { flex: 1; text-align: left; background: none; border: none; color: inherit; font: inherit;
+    font-weight: 500; padding: 6px 0; cursor: pointer; justify-content: flex-start; }
+  .when-sum button.icon { color: inherit; }
+  .when-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px;
+    border-radius: var(--u1-r-m); background: var(--u1-panel-high); }
+  .when-pick > .chips { justify-content: center; }
+  .when-time { display: flex; align-items: center; gap: 2px; font-size: 36px; font-family: var(--u1-num); }
+  button.when-hm { font: inherit; font-variant-numeric: tabular-nums; min-width: 72px; height: 56px; border-radius: var(--u1-r-s);
+    border: none; background: var(--u1-panel-highest); color: var(--u1-on); cursor: pointer; }
+  button.when-hm[aria-pressed="true"] { background: var(--u1-primary-container); color: var(--u1-on-primary-container); }
+  svg.clock { width: min(240px, 100%); height: auto; touch-action: none; user-select: none; cursor: pointer; border-radius: 50%; }
+  svg.clock:focus-visible { outline: 3px solid var(--u1-primary); outline-offset: 2px; }
+  svg.clock .face { fill: var(--u1-panel-highest); }
+  svg.clock .hand { stroke: var(--u1-primary); stroke-width: 2; }
+  svg.clock .pin, svg.clock .knob { fill: var(--u1-primary); }
+  svg.clock text { fill: var(--u1-on); font-size: 15px; text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    font-family: var(--u1-num); }
+  svg.clock text.in { font-size: 12px; fill: var(--u1-on-variant); }
+  svg.clock text.on { fill: var(--u1-on-primary); font-weight: 700; }
+  .cal { width: min(280px, 100%); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-wd { font-size: 11px; color: var(--u1-on-variant); padding: 4px 0; }
+  button.cal-day { height: 34px; border: none; border-radius: 50%; background: none; color: var(--u1-on); font: inherit;
+    font-size: 13px; cursor: pointer; padding: 0; justify-content: center; }
+  button.cal-day[data-today="1"] { box-shadow: inset 0 0 0 1px var(--u1-primary); }
+  button.cal-day[aria-pressed="true"] { background: var(--u1-primary); color: var(--u1-on-primary); }
+  button.cal-day[disabled] { opacity: .35; cursor: default; }
+  .bed-ask { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--u1-r-m);
+    background: color-mix(in srgb, var(--u1-warn) 12%, transparent); }
 
   /* ── Chart ───────────────────────────────────────────────────────────── */
   .chart-chips { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1077,6 +1116,13 @@ export const STYLES = `
   .m-name { flex: 1 1 0; min-width: 0; font-size: 14px; }
   .m-top .t-label { order: 3; flex: 1 1 100%; }
   .m-top button.icon { width: 32px; height: 32px; }
+  /* 2.5.0b2: link to Snapmaker's maintenance guide, same size as the done button */
+  a.m-guide { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    margin-left: auto; border-radius: var(--u1-r-s); color: var(--u1-on-variant); }
+  a.m-guide ha-icon { --mdc-icon-size: 18px; }
+  a.m-guide:hover { background: color-mix(in srgb, var(--u1-on) 10%, transparent); color: var(--u1-primary); }
+  a.m-guide:focus-visible { outline: 3px solid var(--u1-primary); outline-offset: 2px; }
+  [data-guidelink] { color: var(--u1-primary); }
   .m-item[data-due="1"] .m-name { color: var(--u1-error); font-weight: 500; }
   .arch-head { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   .arch-head ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }

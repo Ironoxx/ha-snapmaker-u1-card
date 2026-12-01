@@ -36,8 +36,8 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_hours": "Boşta kalınca kapat",
-              "price_cheap": "“Ucuz elektrik” sınırı",
-              "pv_surplus_sensor": "GES fazlası sensörü (W)",
+              "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
+              "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
               "pv_min_w": "Gerekli GES fazlası",
               "energy_price_fixed": "Sabit elektrik fiyatı"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
-              "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
-              "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+              "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+              "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
               "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
               "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
           "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
           "idle_off_hours": "Boşta kalınca kapat",
-          "price_cheap": "“Ucuz elektrik” sınırı",
-          "pv_surplus_sensor": "GES fazlası sensörü (W)",
+          "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
+          "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
           "pv_min_w": "Gerekli GES fazlası",
           "energy_price_fixed": "Sabit elektrik fiyatı"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
           "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
           "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
-          "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
-          "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+          "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+          "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
           "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
           "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_hours": "Boşta kalınca kapat",
-              "price_cheap": "“Ucuz elektrik” sınırı",
-              "pv_surplus_sensor": "GES fazlası sensörü (W)",
+              "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
+              "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
               "pv_min_w": "Gerekli GES fazlası",
               "energy_price_fixed": "Sabit elektrik fiyatı"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_hours": "Baskı ve ısıtma olmadan geçen saat; sonra düzgünce kapatılır ve elektriği kesilir. 0 = kapalı.",
-              "price_cheap": "“Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
-              "pv_surplus_sensor": "Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
+              "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
+              "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
               "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
               "energy_price_fixed": "kWh başına; fiyat varlığı ayarlanmamışsa kullanılır. İkisi de yoksa enerji panosundaki fiyat kullanılır."
             }
@@ -906,8 +906,8 @@
           "description": "Çalışan veya önceki iş bitince başlar, her zaman “tabla boş mu?” sorusuyla. Başlangıç saatinin yerine geçer."
         },
         "start_when": {
-          "name": "Şu durumda başlat",
-          "description": "Elektrik ucuz olduğunda (cheap) veya GES fazlası baskıyı karşıladığında (pv), 5 dakika boyunca. Başlangıç saati bu durumda en geç başlangıçtır."
+          "name": "Şu durumda başlat (deneysel)",
+          "description": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Elektrik ucuz olduğunda (cheap) veya GES fazlası baskıyı karşıladığında (pv), 5 dakika boyunca. Başlangıç saati bu durumda en geç başlangıçtır."
         }
       }
     },

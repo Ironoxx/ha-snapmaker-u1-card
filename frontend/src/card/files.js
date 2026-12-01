@@ -195,7 +195,8 @@ export const FilesMixin = (Base) => class extends Base {
         if (j.start_when) {
           return (j.start_when === "pv" ? tr("wartet auf PV-Überschuss") : tr("wartet auf günstigen Strom"))
             + (j.start_at ? ` · ${tr("spätestens {at}", { at: fmtStart(j.start_at) })}` : "")
-            + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
+            + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "")
+            + ` · ${tr("experimentell")}`; // 2.5.0b2: cheap power / PV surplus is experimental
         }
         return tr("Start {at}", { at }) + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
     }

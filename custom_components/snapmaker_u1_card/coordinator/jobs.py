@@ -272,7 +272,7 @@ class PrintJobMixin:
                 continue
             if startup and job["start_at"] < now - SCHEDULE_GRACE_S:
                 job["sched"] = "missed"
-                self._notify("queue", {"name": job.get("name"), "text": self._sched_text("missed", job)})
+                self._notify("queue", {"name": job.get("name"), "named": True, "text": self._sched_text("missed", job)})
                 self._save()
                 continue
             when = dt_util.utc_from_timestamp(max(job["start_at"], now + 1))
@@ -446,7 +446,7 @@ class PrintJobMixin:
         """Notification "bed is clear – start" with the camera image (2.4.0b4: camera woken first)."""
         if self.camera_entity() and self.data is not None and self.data.online:
             self.hass.async_create_task(self.async_camera_wake_once(), "snapmaker_u1_card camera wake")
-        self._notify("queue", {"name": job.get("name"),
+        self._notify("queue", {"name": job.get("name"), "named": True,
                                "text": self._sched_text("used" if job.get("bed_used") else "confirm", job),
                                "job_id": job["id"]})
 
@@ -458,7 +458,7 @@ class PrintJobMixin:
         if self._printer_busy():
             # not an error: ask again after the end (the bed is used by then)
             job["sched"], job["bed_used"] = "wait", True
-            self._notify("queue", {"name": job.get("name"), "text": self._sched_text("busy", job), "no_image": True})
+            self._notify("queue", {"name": job.get("name"), "named": True, "text": self._sched_text("busy", job), "no_image": True})
             self._queue_changed()
             return
         job["sched"] = "starting"
@@ -477,31 +477,34 @@ class PrintJobMixin:
                 job["sched"], job["bed_used"] = "wait", True  # raced with another start: wait for its end
             else:
                 job["sched"], job["sched_error"] = "error", str(err)
-                self._notify("queue", {"name": job.get("name"), "text": self._sched_text("error", job)})
+                self._notify("queue", {"name": job.get("name"), "named": True, "text": self._sched_text("error", job)})
             self._queue_changed()
 
     def _sched_text(self, kind: str, job: dict[str, Any]) -> str:
-        """Notification text for a scheduled job."""
+        """Notification text for a scheduled job.
+
+        2.5.0b2: short enough for the lock screen – "{name} · {at}: …"; the name is in the
+        text, so the notification leaves out its extra name line (``named`` in the info).
+        """
         de = self.hass.config.language.lower().startswith("de")
         at = (dt_util.as_local(dt_util.utc_from_timestamp(job["start_at"])).strftime("%H:%M") if job.get("start_at")
-              else ("" if not job.get("after_prev") else ("(direkt danach)" if de else "(right after)")))
+              else ("direkt danach" if de else "right after") if job.get("after_prev") else "")
         # 2.5: started by its condition, not by the clock
         if job.get("cond_hit") == "cheap":
-            at = "(Strom günstig)" if de else "(power cheap)"
+            at = "Strom günstig" if de else "power cheap"
         elif job.get("cond_hit") == "pv":
-            at = "(PV-Überschuss)" if de else "(PV surplus)"
+            at = "PV-Überschuss" if de else "PV surplus"
+        name = job.get("name") or job.get("file") or ""
+        head = f"{name} · {at}" if at else name
+        start = (f"Start {at}" if at else "Start") if de else (f"start {at}" if at else "start")
         texts = {
-            "confirm": ("Geplanter Start {at}: Ist das Druckbett frei? Mit „Starten“ geht es los.",
-                        "Scheduled start {at}: is the bed clear? Tap “Start” to begin."),
+            "confirm": ("{head}: Druckbett frei?", "{head}: bed clear?"),
             # 2.4.0b4: a print ended since planning – its part is still on the bed
-            "used": ("Geplanter Start {at}: Der vorige Druck ist fertig – bitte das Druckbett räumen und dann starten.",
-                     "Scheduled start {at}: the previous print has finished – clear the bed, then start."),
-            "busy": ("{name}: Der Drucker druckt noch – ich frage nach dem Ende wieder.",
-                     "{name}: the printer is still printing – I will ask again after the end."),
-            "missed": ("Geplanter Start {at} verpasst (Home Assistant lief nicht). Bitte in der Karte starten.",
-                       "Scheduled start {at} missed (Home Assistant was not running). Please start it from the card."),
-            "error": ("Geplanter Start {at} nicht möglich: {err}", "Scheduled start {at} failed: {err}"),
+            "used": ("{head}: Vorheriger Druck fertig – Bett räumen", "{head}: previous print done – clear the bed"),
+            "busy": ("{name}: Druck läuft noch, ich frage danach", "{name}: still printing, I'll ask afterwards"),
+            "missed": ("{name}: {start} verpasst – in der Karte starten", "{name}: {start} missed – start it in the card"),
+            "error": ("{name}: {start} fehlgeschlagen – {err}", "{name}: {start} failed – {err}"),
         }
         de_text, en_text = texts[kind]
-        return (de_text if de else en_text).format(at=at, err=job.get("sched_error") or "",
-                                                   name=job.get("name") or job.get("file") or "")
+        return (de_text if de else en_text).format(head=head, name=name, start=start,
+                                                   err=job.get("sched_error") or "")

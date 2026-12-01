@@ -36,8 +36,8 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_hours": "Uitschakelen na inactiviteit",
-              "price_cheap": "‘Goedkope stroom’ onder",
-              "pv_surplus_sensor": "PV-overschotsensor (W)",
+              "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
+              "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
               "pv_min_w": "Benodigd PV-overschot",
               "energy_price_fixed": "Vaste energieprijs"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
-              "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
-              "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+              "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+              "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
               "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
               "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Automatisch uit onder temperatuur",
           "auto_off_delay": "Vertraging automatisch uit na de print",
           "idle_off_hours": "Uitschakelen na inactiviteit",
-          "price_cheap": "‘Goedkope stroom’ onder",
-          "pv_surplus_sensor": "PV-overschotsensor (W)",
+          "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
+          "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
           "pv_min_w": "Benodigd PV-overschot",
           "energy_price_fixed": "Vaste energieprijs"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
           "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
           "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
-          "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
-          "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+          "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+          "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
           "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
           "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_hours": "Uitschakelen na inactiviteit",
-              "price_cheap": "‘Goedkope stroom’ onder",
-              "pv_surplus_sensor": "PV-overschotsensor (W)",
+              "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
+              "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
               "pv_min_w": "Benodigd PV-overschot",
               "energy_price_fixed": "Vaste energieprijs"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_hours": "Uren zonder print en zonder verwarming, daarna netjes afsluiten en uitschakelen. 0 = uit.",
-              "price_cheap": "Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
-              "pv_surplus_sensor": "Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
+              "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
+              "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
               "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
               "energy_price_fixed": "Per kWh, gebruikt als er geen prijsentiteit is. Zonder beide wordt de prijs van het energiedashboard gebruikt."
             }
@@ -906,8 +906,8 @@
           "description": "Start wanneer de lopende of vorige taak klaar is, altijd met de vraag „bed vrij?”. Vervangt de starttijd."
         },
         "start_when": {
-          "name": "Starten als",
-          "description": "Start zodra stroom goedkoop is (cheap) of het PV-overschot de print dekt (pv), 5 minuten lang. Een starttijd is dan de laatste start."
+          "name": "Starten als (experimenteel)",
+          "description": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Start zodra stroom goedkoop is (cheap) of het PV-overschot de print dekt (pv), 5 minuten lang. Een starttijd is dan de laatste start."
         }
       }
     },

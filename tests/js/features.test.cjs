@@ -113,6 +113,11 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.match(m, /Riemen prüfen 15 \/ 500 h · monatlich · noch 14 Tage/, "Monate entscheiden, wie der Balken");
   assert.match(m, /Werkzeugwechsler \(Firmware\) 23\.000 \/ 25\.100 Wechsel/);
   assert.strictEqual(R().querySelectorAll("[data-maint]").length, 4, "Firmware-Zaehler ohne Erledigt-Knopf");
+  // 2.5.0b2: Snapmaker's maintenance guide linked per item and below the list (new tab)
+  const guides = [...R().querySelectorAll("a[data-guide]")];
+  assert.strictEqual(guides.length, 5);
+  assert.ok(guides.every((g) => g.target === "_blank" && /wiki\.snapmaker\.com\/en\/snapmaker_u1\/troubleshooting\/Core_Components_Maintenance_Guide$/.test(g.href)));
+  assert.ok(R().querySelector("a[data-guidelink]"), "Link unter der Liste");
   assert.strictEqual(R().querySelector('.m-item[data-due="1"] .track').dataset.tone, "error");
   R().querySelector('[data-maint="plate"]').click();
   await tick();
@@ -193,37 +198,91 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.strictEqual(q[2].timelapse, true);
   assert.ok(!D() || !D().hasAttribute("open"), "Dialog zu");
 
-  // 5b. 2.4: start time -> "Schedule" sends start_at (UTC) and the bed question; "Print" is off then
+  // 5b. 2.5.0b2: own start-time picker – quick chips, days, month calendar, clock face (tap = 5 min)
   tab("files");
   R().querySelector('[data-print="box.gcode"]').click();
-  const sat = D().querySelector("[data-startat]");
-  assert.ok(sat && sat.min, "Startzeit-Feld mit Minimum");
-  sat.value = "2099-01-02T22:30"; sat.dispatchEvent(new w.Event("change"));
-  assert.match(text(D()), /Bett frei – starten/);
+  assert.ok(!D().querySelector('input[type="datetime-local"]'), "kein natives Datumsfeld mehr");
+  assert.ok(D().querySelector("[data-confirm]"), "ohne Startzeit: Druckbett-Haekchen zum Drucken");
+  const quick = [...D().querySelectorAll("[data-whenq]")];
+  assert.ok(quick.length >= 2 && /In 1 Std\./.test(text(quick[0])) && quick.some((b) => /Morgen 07:00/.test(text(b))), "Schnellwahl");
+  quick[0].click();
+  assert.match(text(D().querySelector("[data-whensum]")), /Start: (heute|morgen) \d\d:\d\d \(in (1 h|\d+ min|1 h \d+ min)\)/);
+  assert.ok(!D().querySelector("[data-confirm]"), "beim Planen kein zweites Druckbett-Haekchen");
   assert.ok(D().querySelector('[data-dlg="print"]').disabled, "mit Startzeit nur planen");
   assert.match(text(D().querySelector('[data-dlg="queue"]')), /Planen/);
-  D().querySelector("[data-confirmbed]").click();
-  assert.match(text(D()), /Das Druckbett muss dann leer sein/);
+  D().querySelector("[data-whenclear]").click();
+  assert.ok(!D().querySelector("[data-whensum]") && D().querySelector("[data-confirm]"), "Startzeit entfernt");
+  // own time: the day after tomorrow, hour by tap on the outer ring, minutes by tap (snaps to 5)
+  D().querySelector("[data-whenown]").click();
+  [...D().querySelectorAll("[data-whenday]")][2].click();
+  assert.match(text(D().querySelector("[data-whensum]")), /übermorgen/);
+  const tap = (x, y) => {
+    const c = D().querySelector("svg[data-clock]");
+    c.dispatchEvent(new w.MouseEvent("pointerdown", { clientX: x, clientY: y, bubbles: true }));
+    c.dispatchEvent(new w.MouseEvent("pointerup", { clientX: x, clientY: y, bubbles: true }));
+  };
+  assert.strictEqual(D().querySelector("svg[data-clock]").dataset.clock, "h");
+  tap(37, 72); // outer ring at 10 o'clock = 22
+  assert.strictEqual(D().querySelector("svg[data-clock]").dataset.clock, "m", "nach der Stunde die Minuten");
+  tap(121, 214); // 6 o'clock = 30 min
+  assert.deepEqual([...D().querySelectorAll(".when-hm")].map(text), ["22", "30"]);
+  // keyboard: ±1 minute
+  const ck = D().querySelector("svg[data-clock]");
+  ck.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+  assert.strictEqual(text([...D().querySelectorAll(".when-hm")][1]), "31");
+  D().querySelector("svg[data-clock]").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  const d2 = new Date(); d2.setDate(d2.getDate() + 2); d2.setHours(22, 30, 0, 0);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const key2 = `${d2.getFullYear()}-${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())}T22:30`;
+  // one bed question: ask (default) or "bed is empty now"
+  assert.match(text(D()), /Bett frei – starten/);
+  D().querySelector('[data-bedask="free"]').checked = true;
+  D().querySelector('[data-bedask="free"]').dispatchEvent(new w.Event("change"));
+  assert.match(text(D()), /Wird das Bett bis dahin benutzt, fragt die Integration trotzdem/);
   D().querySelector('[data-dlg="queue"]').click();
   await tick(); await tick();
   const qs = calls.pop();
   assert.strictEqual(qs[1], "queue_add");
-  assert.strictEqual(qs[2].start_at, new Date("2099-01-02T22:30").toISOString());
+  assert.strictEqual(qs[2].start_at, new Date(key2).toISOString());
   assert.strictEqual(qs[2].confirm_bed, false);
+  // month calendar: next month, the 15th
+  R().querySelector('[data-print="box.gcode"]').click();
+  D().querySelector("[data-whenown]").click();
+  D().querySelector("[data-whencal]").click();
+  D().querySelector('[data-calnav="1"]').click();
+  const nm = new Date(); nm.setDate(1); nm.setMonth(nm.getMonth() + 1);
+  D().querySelector(`[data-calday="${nm.getFullYear()}-${pad2(nm.getMonth() + 1)}-15"]`).click();
+  assert.ok(!D().querySelector("[data-cal]"), "Kalender schliesst nach der Wahl");
+  assert.match(text(D().querySelector("[data-whensum]")), /15/);
+  // a time in the past blocks planning
+  D().querySelector("[data-whenday]").click(); // today
+  const key = (k) => D().querySelector("svg[data-clock]").dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true }));
+  while (text(D().querySelector(".when-hm")) !== "00") key("ArrowDown");
+  D().querySelector('[data-whenstep="m"]').click();
+  while (text([...D().querySelectorAll(".when-hm")][1]) !== "00") key("ArrowDown");
+  if (new Date().getHours() || new Date().getMinutes()) {
+    assert.match(text(D()), /Diese Zeit ist schon vorbei/);
+    assert.ok(D().querySelector('[data-dlg="queue"]').disabled, "vergangene Zeit nicht planbar");
+  }
+  D().querySelector('[data-dlg="cancel"]').click();
 
   // 5c. 2.4.0b4: "right after" – no start time, always the bed question; overlap warning
   const jq = states["sensor.snapmaker_u1_card_warteschlange"].attributes.jobs;
-  const at = new Date("2099-01-02T22:00").getTime() / 1000;
+  const at = new Date(`${key2.slice(0, 10)}T22:00`).getTime() / 1000;
   jq[0] = { ...jq[0], start_at: at, sched: null };
   card.hass = hass();
   R().querySelector('[data-print="box.gcode"]').click();
-  const s2 = D().querySelector("[data-startat]");
-  s2.value = "2099-01-02T22:30"; s2.dispatchEvent(new w.Event("change"));
+  D().querySelector("[data-whenown]").click();
+  [...D().querySelectorAll("[data-whenday]")][2].click();
+  tap(37, 72); tap(121, 214); // 22:30
   assert.match(text(D().querySelector("[data-overlap]")), /Überschneidet sich mit „Box“/, "Box laeuft 1 h ab 22:00");
-  s2.value = "2099-01-02T23:30"; s2.dispatchEvent(new w.Event("change"));
+  D().querySelector('[data-whenstep="h"]').click();
+  tap(37 + 0, 72 + 0); // stays 22 – then to 23 with the keyboard
+  D().querySelector('[data-whenstep="h"]').click();
+  D().querySelector("svg[data-clock]").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
   assert.ok(!D().querySelector("[data-overlap]"), "danach frei");
-  D().querySelector("[data-afterprev]").click();
-  assert.ok(!D().querySelector("[data-startat]") && !D().querySelector("[data-confirmbed]"), "keine Startzeit, immer Rueckfrage");
+  D().querySelector("[data-whenafter]").click();
+  assert.ok(!D().querySelector("[data-whensum]") && !D().querySelector("[data-bedask]"), "keine Startzeit, immer Rueckfrage");
   assert.match(text(D()), /Wartet, bis der Druck davor fertig ist/);
   D().querySelector('[data-dlg="queue"]').click();
   await tick(); await tick();
@@ -243,6 +302,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   sw.value = "cheap"; sw.dispatchEvent(new w.Event("change"));
   assert.match(text(D().querySelector("[data-condnow]")), /Jetzt 0,312 €\/kWh, Grenze 0,25/);
   assert.match(text(D()), /Spätestens um \(optional\)/);
+  assert.ok(D().querySelector("[data-exp]") && D().querySelector("[data-expwarn]"), "Strom/PV als experimentell markiert");
   D().querySelector('[data-dlg="queue"]').click();
   await tick(); await tick();
   const qc = calls.pop();

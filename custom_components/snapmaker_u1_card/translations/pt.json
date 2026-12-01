@@ -36,8 +36,8 @@
               "auto_off_temp": "Desligar automático abaixo da temperatura",
               "auto_off_delay": "Atraso do desligar automático após a impressão",
               "idle_off_hours": "Desligar após inatividade",
-              "price_cheap": "«Eletricidade barata» abaixo de",
-              "pv_surplus_sensor": "Sensor de excedente FV (W)",
+              "price_cheap": "«Eletricidade barata» abaixo de (experimental)",
+              "pv_surplus_sensor": "Sensor de excedente FV (W) (experimental)",
               "pv_min_w": "Excedente FV necessário",
               "energy_price_fixed": "Preço fixo da energia"
             },
@@ -52,8 +52,8 @@
               "auto_off_temp": "Os bicos e a mesa têm de estar abaixo desta temperatura.",
               "auto_off_delay": "Tempo mínimo entre o fim da impressão e o desligar.",
               "idle_off_hours": "Horas sem imprimir nem aquecer; depois encerra de forma limpa e corta a energia. 0 = desligado.",
-              "price_cheap": "Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
-              "pv_surplus_sensor": "O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
+              "price_cheap": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
+              "pv_surplus_sensor": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
               "pv_min_w": "Vazio ou 0 = automático: a potência média das tuas impressões.",
               "energy_price_fixed": "Por kWh, usado quando não há entidade de preço. Sem ambos, é usado o preço do painel de energia."
             }
@@ -196,8 +196,8 @@
           "auto_off_temp": "Desligar automático abaixo da temperatura",
           "auto_off_delay": "Atraso do desligar automático após a impressão",
           "idle_off_hours": "Desligar após inatividade",
-          "price_cheap": "«Eletricidade barata» abaixo de",
-          "pv_surplus_sensor": "Sensor de excedente FV (W)",
+          "price_cheap": "«Eletricidade barata» abaixo de (experimental)",
+          "pv_surplus_sensor": "Sensor de excedente FV (W) (experimental)",
           "pv_min_w": "Excedente FV necessário",
           "energy_price_fixed": "Preço fixo da energia"
         },
@@ -212,8 +212,8 @@
           "auto_off_temp": "Os bicos e a mesa têm de estar abaixo desta temperatura.",
           "auto_off_delay": "Tempo mínimo entre o fim da impressão e o desligar.",
           "idle_off_hours": "Horas sem imprimir nem aquecer; depois encerra de forma limpa e corta a energia. 0 = desligado.",
-          "price_cheap": "Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
-          "pv_surplus_sensor": "O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
+          "price_cheap": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
+          "pv_surplus_sensor": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
           "pv_min_w": "Vazio ou 0 = automático: a potência média das tuas impressões.",
           "energy_price_fixed": "Por kWh, usado quando não há entidade de preço. Sem ambos, é usado o preço do painel de energia."
         }
@@ -301,8 +301,8 @@
               "auto_off_temp": "Desligar automático abaixo da temperatura",
               "auto_off_delay": "Atraso do desligar automático após a impressão",
               "idle_off_hours": "Desligar após inatividade",
-              "price_cheap": "«Eletricidade barata» abaixo de",
-              "pv_surplus_sensor": "Sensor de excedente FV (W)",
+              "price_cheap": "«Eletricidade barata» abaixo de (experimental)",
+              "pv_surplus_sensor": "Sensor de excedente FV (W) (experimental)",
               "pv_min_w": "Excedente FV necessário",
               "energy_price_fixed": "Preço fixo da energia"
             },
@@ -317,8 +317,8 @@
               "auto_off_temp": "Os bicos e a mesa têm de estar abaixo desta temperatura.",
               "auto_off_delay": "Tempo mínimo entre o fim da impressão e o desligar.",
               "idle_off_hours": "Horas sem imprimir nem aquecer; depois encerra de forma limpa e corta a energia. 0 = desligado.",
-              "price_cheap": "Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
-              "pv_surplus_sensor": "O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
+              "price_cheap": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. Trabalhos com «começar com eletricidade barata» começam quando o preço (entidade acima ou painel de energia) chega a este valor ou desce. Vazio = desligado.",
+              "pv_surplus_sensor": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. O que sobra da instalação solar (positivo = excedente / injeção). Trabalhos com «começar com excedente FV» começam quando cobre uma impressão. Vazio = desligado.",
               "pv_min_w": "Vazio ou 0 = automático: a potência média das tuas impressões.",
               "energy_price_fixed": "Por kWh, usado quando não há entidade de preço. Sem ambos, é usado o preço do painel de energia."
             }
@@ -906,8 +906,8 @@
           "description": "Inicia quando o trabalho em curso ou anterior terminar, sempre com a pergunta «mesa livre?». Substitui a hora de início."
         },
         "start_when": {
-          "name": "Começar quando",
-          "description": "Começa quando a eletricidade está barata (cheap) ou o excedente FV cobre a impressão (pv), durante 5 minutos. Uma hora de início passa a ser o início mais tardio."
+          "name": "Começar quando (experimental)",
+          "description": "Experimental: depende dos seus sensores de preço/FV – verifique você mesmo os primeiros inícios. Começa quando a eletricidade está barata (cheap) ou o excedente FV cobre a impressão (pv), durante 5 minutos. Uma hora de início passa a ser o início mais tardio."
         }
       }
     },

@@ -30,6 +30,7 @@ from ..const import (
     HISTORY_SIZE,
     NOTIFY2_CHANNEL,
     THUMB_URL,
+    maint_guide_url,
 )
 from ..errors import error_text
 from ..jobs import (
@@ -252,6 +253,10 @@ class NotifyMixin:
         if event == "paused":
             return [{"action": self._action_id("RESUME"), "title": t("Fortsetzen", "Resume")},
                     {"action": self._action_id("CANCEL"), "title": t("Abbrechen …", "Cancel …")}]
+        if event == "maintenance":
+            # 2.5.0b2: opens Snapmaker's maintenance guide (companion app "URI" action)
+            return [{"action": "URI", "title": t("Anleitung", "Guide"),
+                     "uri": maint_guide_url(self.hass.config.language)}]
         if event == "cancel_confirm":
             return [{"action": self._action_id("CANCEL_CONFIRM"), "title": t("Ja, abbrechen", "Yes, cancel"),
                      "destructive": "true"}]

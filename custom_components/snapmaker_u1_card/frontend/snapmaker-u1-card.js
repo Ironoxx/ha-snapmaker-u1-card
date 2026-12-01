@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.5.0b1";
+  var CARD_VERSION = "2.5.0b2";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -50,6 +50,7 @@
     unknown: ["Unbekannt", ""]
   };
   var LAYER_PALETTE = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#6d4c41"];
+  var maintGuideUrl = (lang) => `https://wiki.snapmaker.com/${String(lang || "").startsWith("zh") ? "zh" : "en"}/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide`;
   var MAINT_LABELS = {
     plate: "Druckplatte reinigen",
     nozzle: "Düsen und Abstreifer reinigen",
@@ -71,13 +72,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.5cebec3b.json",
-    "fr": "fr.5bb6ec89.json",
-    "it": "it.939ad011.json",
-    "nl": "nl.99e18257.json",
-    "pt": "pt.171b2246.json",
-    "tr": "tr.cc07ab33.json",
-    "zh": "zh.eb617c91.json"
+    "es": "es.a8833ac1.json",
+    "fr": "fr.4504a17c.json",
+    "it": "it.87288158.json",
+    "nl": "nl.27ee349c.json",
+    "pt": "pt.7f4ada04.json",
+    "tr": "tr.3f62b340.json",
+    "zh": "zh.fface7ef.json"
   };
 
   // frontend/src/i18n.js
@@ -1025,7 +1026,33 @@
     "wartet auf günstigen Strom": "waits for cheap power",
     "spätestens {at}": "latest {at}",
     "Gesamt": "All",
-    "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Printer off – the paxx12 settings once it is switched on."
+    "Drucker aus – die paxx12-Einstellungen erst nach dem Einschalten.": "Printer off – the paxx12 settings once it is switched on.",
+    // 2.5.0b2: start-time picker, one bed question, experimental start conditions, maintenance guide
+    "experimentell": "experimental",
+    "Experimentell: hängt von deinen Preis- bzw. PV-Sensoren ab. Prüfe die ersten Starts selbst und setze am besten eine späteste Startzeit.": "Experimental: depends on your price or PV sensors. Check the first starts yourself and best set a latest start time.",
+    "Druckbett ist jetzt leer – zur Startzeit ohne Rückfrage starten": "The bed is empty now – start at the start time without asking",
+    "Startet zur Startzeit von selbst, sobald der Drucker frei ist. Wird das Bett bis dahin benutzt, fragt die Integration trotzdem.": "Starts by itself at the start time once the printer is free. If the bed is used before then, the integration asks anyway.",
+    "Anleitung von Snapmaker": "Snapmaker's guide",
+    "Wartungsanleitung öffnen": "Open the maintenance guide",
+    "heute": "today",
+    "morgen": "tomorrow",
+    "übermorgen": "the day after tomorrow",
+    "In 1 Std.": "In 1 h",
+    "Heute 20:00": "Today 20:00",
+    "Heute 22:00": "Today 22:00",
+    "Morgen 07:00": "Tomorrow 07:00",
+    "Start: {day} {time} (in {span})": "Start: {day} {time} (in {span})",
+    "Start: {day} {time}": "Start: {day} {time}",
+    "Vorheriger Monat": "Previous month",
+    "Nächster Monat": "Next month",
+    "Eigene Zeit": "Own time",
+    "Startzeit entfernen": "Remove start time",
+    "Diese Zeit ist schon vorbei.": "This time has already passed.",
+    "Datum …": "Date …",
+    "Stunde": "Hour",
+    "Minute": "Minute",
+    "Stunde wählen: innen 0–11, außen 12–23.": "Pick the hour: inner ring 0–11, outer ring 12–23.",
+    "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "A tap snaps to 5 minutes, dragging is exact to the minute."
   };
 
   // frontend/src/accent.js
@@ -2257,10 +2284,10 @@
       const f = known ? Math.max(0, Math.min(1, fill)) : null;
       const inner = 12.5, outer = f === null ? 22 : inner + Math.max(f > 0 ? 1.6 : 0, f * 14.5);
       const r = (inner + outer) / 2, w = outer - inner;
-      const C = 2 * Math.PI * r;
-      const seg = C / list.length;
+      const C2 = 2 * Math.PI * r;
+      const seg = C2 / list.length;
       const ring = w > 0 ? list.map((c, k) => `<circle cx="30" cy="30" r="${r.toFixed(2)}" fill="none" stroke="${esc(c)}" stroke-width="${w.toFixed(2)}"
-        stroke-dasharray="${seg.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-k * seg).toFixed(2)}"
+        stroke-dasharray="${seg.toFixed(2)} ${C2.toFixed(2)}" stroke-dashoffset="${(-k * seg).toFixed(2)}"
         transform="rotate(-90 30 30)"/>`).join("") : "";
       const holes = [0, 120, 240].map((a) => {
         const rad = (a - 90) * Math.PI / 180;
@@ -2972,7 +2999,7 @@
           return tr("{at}: startet, sobald der Drucker frei ist", { at });
         default:
           if (j.start_when) {
-            return (j.start_when === "pv" ? tr("wartet auf PV-Überschuss") : tr("wartet auf günstigen Strom")) + (j.start_at ? ` · ${tr("spätestens {at}", { at: fmtStart(j.start_at) })}` : "") + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
+            return (j.start_when === "pv" ? tr("wartet auf PV-Überschuss") : tr("wartet auf günstigen Strom")) + (j.start_at ? ` · ${tr("spätestens {at}", { at: fmtStart(j.start_at) })}` : "") + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "") + ` · ${tr("experimentell")}`;
           }
           return tr("Start {at}", { at }) + (j.confirm_bed === false ? ` · ${tr("ohne Rückfrage")}` : "");
       }
@@ -3510,6 +3537,7 @@
     _sectionMaintenance() {
       const items = this._d.maint;
       if (!items || !items.length) return "";
+      const guide = maintGuideUrl(LANG);
       const rows = items.map((m) => {
         const pct = Math.min(100, m.progress || 0);
         const tone = m.due ? "error" : pct >= 80 ? "warn" : "";
@@ -3525,6 +3553,8 @@
           <div class="m-top">
             <span class="m-name">${esc(tr(MAINT_LABELS[m.key] || m.key))}</span>
             <span class="t-label">${esc(used)}${left ? ` · ${esc(left)}` : ""}</span>
+            <a class="m-guide" href="${esc(guide)}" target="_blank" rel="noopener noreferrer" data-guide
+              title="${tr("Anleitung von Snapmaker")}" aria-label="${tr("Anleitung von Snapmaker")}"><ha-icon icon="mdi:book-open-variant"></ha-icon></a>
             ${m.firmware ? "" : `<button class="icon ghost" data-maint="${esc(m.key)}" title="${tr("Erledigt")}"><ha-icon icon="mdi:check"></ha-icon></button>`}
           </div>
           <div class="track" data-tone="${tone}"><i style="width:${pct}%"></i></div>
@@ -3539,7 +3569,8 @@
           ${due ? `<span class="chip sm" data-tone="error" style="margin-left:auto">${tr("{n} fällig", { n: due })}</span>` : ""}
         </div>
         <div class="m-list">${rows}</div>
-        <div class="t-label">${tr("Gezählt in Druckstunden und Monaten (Monatswerte nach Snapmakers U1-Wartungsanleitung). Intervalle in den Optionen der Integration.")}</div>
+        <div class="t-label">${tr("Gezählt in Druckstunden und Monaten (Monatswerte nach Snapmakers U1-Wartungsanleitung). Intervalle in den Optionen der Integration.")}
+          <a href="${esc(guide)}" target="_blank" rel="noopener noreferrer" data-guidelink>${tr("Wartungsanleitung öffnen")}</a></div>
         ${this._backupLine()}
       </section>`;
     }
@@ -4151,12 +4182,12 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const bed = this._lvMode() === "bed";
       const img = bed ? this._bedImage() : null;
       let [x0, y0, x1, y1] = bed ? [0, 0, BED_W, BED_D] : v.bbox;
-      const pad = bed ? img ? 0 : 10 : Math.max(3, (x1 - x0 + y1 - y0) * 0.03);
+      const pad2 = bed ? img ? 0 : 10 : Math.max(3, (x1 - x0 + y1 - y0) * 0.03);
       let top = bed && !img ? y1 + DOCK_DEPTH : y1;
       if (img) {
         [x0, y0, x1, top] = img.area;
       }
-      const vb = [x0 - pad, -(top + pad), x1 - x0 + 2 * pad, top - y0 + 2 * pad].map((n) => n.toFixed(2)).join(" ");
+      const vb = [x0 - pad2, -(top + pad2), x1 - x0 + 2 * pad2, top - y0 + 2 * pad2].map((n) => n.toFixed(2)).join(" ");
       const pos = this._lvPos(lv);
       const ex = lv.preview || this._cfg.exclude_objects === false ? { objects: [], excluded: [], current: null } : this._exclude();
       const excluded = new Set(ex.excluded);
@@ -4167,14 +4198,14 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         const cls = [todo ? "todo" : "", obj && excluded.has(obj) ? "excl" : ""].filter(Boolean).join(" ");
         return `<polyline points="${p.join(" ")}" stroke="${esc(this._toolColor(tool, lv))}" data-o="${off}"${cls ? ` class="${cls}"` : ""}/>`;
       }).join("");
-      const pick = ex.objects.length > 1;
+      const pick2 = ex.objects.length > 1;
       const outlines = ex.objects.filter((o) => Array.isArray(o.polygon) && o.polygon.length > 2).map((o) => {
         const st = excluded.has(o.name) ? "excl" : o.name === ex.current ? "cur" : "";
         const pts = o.polygon.map(([px, py]) => `${px},${-py}`).join(" ");
-        return `<polygon points="${pts}" class="lv-obj ${st}${pick && !st.includes("excl") ? " pick" : ""}" data-obj="${esc(o.name)}" vector-effect="non-scaling-stroke"><title>${esc(o.label || o.name)}</title></polygon>`;
+        return `<polygon points="${pts}" class="lv-obj ${st}${pick2 && !st.includes("excl") ? " pick" : ""}" data-obj="${esc(o.name)}" vector-effect="non-scaling-stroke"><title>${esc(o.label || o.name)}</title></polygon>`;
       }).join("");
       const w = bed ? 0.7 : Math.max(0.45, Math.min(0.9, (x1 - x0) / 250));
-      const ground = bed ? this._bedSvg(img) : `<rect x="${(x0 - pad).toFixed(2)}" y="${(-(y1 + pad)).toFixed(2)}" width="${(x1 - x0 + 2 * pad).toFixed(2)}" height="${(y1 - y0 + 2 * pad).toFixed(2)}" class="lv-bed"/>`;
+      const ground = bed ? this._bedSvg(img) : `<rect x="${(x0 - pad2).toFixed(2)}" y="${(-(y1 + pad2)).toFixed(2)}" width="${(x1 - x0 + 2 * pad2).toFixed(2)}" height="${(y1 - y0 + 2 * pad2).toFixed(2)}" class="lv-bed"/>`;
       return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr("Schichtansicht")}">
         ${ground}
         <g class="lv-paths" stroke-width="${w.toFixed(2)}">${lines}</g>
@@ -6002,6 +6033,45 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     border: 1px solid var(--u1-outline); background: var(--u1-panel-high); color: var(--u1-on); font: inherit;
   }
   label.pause-in input:focus { outline: 2px solid var(--u1-primary); outline-offset: -1px; }
+  /* 2.5.0b2: start-time picker (card/when.js) – chips, days, month calendar, clock face */
+  .when { display: flex; flex-direction: column; gap: 8px; }
+  .when-label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .when-label ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }
+  .when .chip ha-icon { --mdc-icon-size: 16px; }
+  .when-sum { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: var(--u1-r-m);
+    background: var(--u1-primary-container); color: var(--u1-on-primary-container); }
+  .when-sum.past { background: var(--u1-error-container); color: var(--u1-on-error-container); }
+  .when-sum ha-icon { --mdc-icon-size: 18px; }
+  button.when-edit { flex: 1; text-align: left; background: none; border: none; color: inherit; font: inherit;
+    font-weight: 500; padding: 6px 0; cursor: pointer; justify-content: flex-start; }
+  .when-sum button.icon { color: inherit; }
+  .when-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px;
+    border-radius: var(--u1-r-m); background: var(--u1-panel-high); }
+  .when-pick > .chips { justify-content: center; }
+  .when-time { display: flex; align-items: center; gap: 2px; font-size: 36px; font-family: var(--u1-num); }
+  button.when-hm { font: inherit; font-variant-numeric: tabular-nums; min-width: 72px; height: 56px; border-radius: var(--u1-r-s);
+    border: none; background: var(--u1-panel-highest); color: var(--u1-on); cursor: pointer; }
+  button.when-hm[aria-pressed="true"] { background: var(--u1-primary-container); color: var(--u1-on-primary-container); }
+  svg.clock { width: min(240px, 100%); height: auto; touch-action: none; user-select: none; cursor: pointer; border-radius: 50%; }
+  svg.clock:focus-visible { outline: 3px solid var(--u1-primary); outline-offset: 2px; }
+  svg.clock .face { fill: var(--u1-panel-highest); }
+  svg.clock .hand { stroke: var(--u1-primary); stroke-width: 2; }
+  svg.clock .pin, svg.clock .knob { fill: var(--u1-primary); }
+  svg.clock text { fill: var(--u1-on); font-size: 15px; text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    font-family: var(--u1-num); }
+  svg.clock text.in { font-size: 12px; fill: var(--u1-on-variant); }
+  svg.clock text.on { fill: var(--u1-on-primary); font-weight: 700; }
+  .cal { width: min(280px, 100%); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-wd { font-size: 11px; color: var(--u1-on-variant); padding: 4px 0; }
+  button.cal-day { height: 34px; border: none; border-radius: 50%; background: none; color: var(--u1-on); font: inherit;
+    font-size: 13px; cursor: pointer; padding: 0; justify-content: center; }
+  button.cal-day[data-today="1"] { box-shadow: inset 0 0 0 1px var(--u1-primary); }
+  button.cal-day[aria-pressed="true"] { background: var(--u1-primary); color: var(--u1-on-primary); }
+  button.cal-day[disabled] { opacity: .35; cursor: default; }
+  .bed-ask { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--u1-r-m);
+    background: color-mix(in srgb, var(--u1-warn) 12%, transparent); }
 
   /* ── Chart ───────────────────────────────────────────────────────────── */
   .chart-chips { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
@@ -6026,6 +6096,13 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .m-name { flex: 1 1 0; min-width: 0; font-size: 14px; }
   .m-top .t-label { order: 3; flex: 1 1 100%; }
   .m-top button.icon { width: 32px; height: 32px; }
+  /* 2.5.0b2: link to Snapmaker's maintenance guide, same size as the done button */
+  a.m-guide { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    margin-left: auto; border-radius: var(--u1-r-s); color: var(--u1-on-variant); }
+  a.m-guide ha-icon { --mdc-icon-size: 18px; }
+  a.m-guide:hover { background: color-mix(in srgb, var(--u1-on) 10%, transparent); color: var(--u1-primary); }
+  a.m-guide:focus-visible { outline: 3px solid var(--u1-primary); outline-offset: 2px; }
+  [data-guidelink] { color: var(--u1-primary); }
   .m-item[data-due="1"] .m-name { color: var(--u1-error); font-weight: 500; }
   .arch-head { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   .arch-head ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }
@@ -7010,12 +7087,314 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
   };
 
+  // frontend/src/card/when.js
+  var pad = (n) => String(n).padStart(2, "0");
+  var dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  var localKey = (d) => `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  function parseLocal(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || "");
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+  }
+  function dayOffset(d, now = /* @__PURE__ */ new Date()) {
+    const a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((a - b) / 864e5);
+  }
+  function dayWord(d, now = /* @__PURE__ */ new Date()) {
+    const off = dayOffset(d, now);
+    if (off === 0) return tr("heute");
+    if (off === 1) return tr("morgen");
+    if (off === 2) return tr("übermorgen");
+    return d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" });
+  }
+  function span(min) {
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    return h ? m ? `${h} h ${m} min` : `${h} h` : `${m} min`;
+  }
+  function quickPicks(now = /* @__PURE__ */ new Date()) {
+    const at = (off, h, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + off, h, m);
+    const in1 = new Date(now.getTime() + 36e5);
+    in1.setSeconds(0, 0);
+    in1.setMinutes(Math.ceil(in1.getMinutes() / 5) * 5);
+    const out = [{ label: tr("In 1 Std."), value: localKey(in1) }];
+    for (const [h, label] of [[20, tr("Heute 20:00")], [22, tr("Heute 22:00")]]) {
+      const d = at(0, h);
+      if (d > now) out.push({ label, value: localKey(d) });
+    }
+    out.push({ label: tr("Morgen 07:00"), value: localKey(at(1, 7)) });
+    return out;
+  }
+  function whenSummary(v, now = /* @__PURE__ */ new Date()) {
+    const d = parseLocal(v);
+    if (!d) return "";
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const min = Math.round((d - now) / 6e4);
+    return min > 0 ? tr("Start: {day} {time} (in {span})", { day: dayWord(d, now), time, span: span(min) }) : tr("Start: {day} {time}", { day: dayWord(d, now), time });
+  }
+  var whenPast = (v, now = /* @__PURE__ */ new Date()) => {
+    const d = parseLocal(v);
+    return !!d && d <= now;
+  };
+  var C = 120;
+  var R_OUT = 96;
+  var R_IN = 62;
+  var pt = (i, r) => {
+    const a = i / 12 * 2 * Math.PI;
+    return [C + r * Math.sin(a), C - r * Math.cos(a)];
+  };
+  function clockFace(step, h, m) {
+    let hand;
+    let nums = "";
+    if (step === "h") {
+      const inner = h < 12;
+      hand = pt(h % 12, inner ? R_IN : R_OUT);
+      for (let i = 0; i < 12; i++) {
+        const [ox, oy] = pt(i, R_OUT);
+        const [ix, iy] = pt(i, R_IN);
+        nums += `<text x="${ox}" y="${oy}" class="${h === i + 12 ? "on" : ""}">${i + 12}</text><text x="${ix}" y="${iy}" class="in ${h === i ? "on" : ""}">${pad(i)}</text>`;
+      }
+    } else {
+      hand = pt(m / 5, R_OUT);
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = pt(i, R_OUT);
+        nums += `<text x="${x}" y="${y}" class="${m === i * 5 ? "on" : ""}">${pad(i * 5)}</text>`;
+      }
+    }
+    return `<circle cx="${C}" cy="${C}" r="116" class="face"></circle><line x1="${C}" y1="${C}" x2="${hand[0]}" y2="${hand[1]}" class="hand"></line><circle cx="${C}" cy="${C}" r="4" class="pin"></circle><circle cx="${hand[0]}" cy="${hand[1]}" r="18" class="knob"></circle>${nums}`;
+  }
+  function pick(svg, step, x, y, exact) {
+    const b = svg.getBoundingClientRect();
+    const s = 240 / (b.width || 240);
+    const dx = (x - b.left) * s - C;
+    const dy = (y - b.top) * s - C;
+    let a = Math.atan2(dx, -dy);
+    if (a < 0) a += 2 * Math.PI;
+    if (step === "h") {
+      const i = Math.round(a / (Math.PI / 6)) % 12;
+      return { h: Math.hypot(dx, dy) < (R_IN + R_OUT) / 2 ? i : i + 12 };
+    }
+    const raw = Math.round(a / (Math.PI / 30)) % 60;
+    return { m: exact ? raw : Math.round(raw / 5) * 5 % 60 };
+  }
+  function monthGrid(month, selDay, now = /* @__PURE__ */ new Date()) {
+    const [y, mo] = month.split("-").map(Number);
+    const first = new Date(y, mo - 1, 1);
+    const days = new Date(y, mo, 0).getDate();
+    const lead = (first.getDay() + 6) % 7;
+    const today = dayKey(now);
+    const names = [];
+    for (let i = 0; i < 7; i++) {
+      names.push(`<span class="cal-wd">${esc(new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday: "narrow" }))}</span>`);
+    }
+    let cells = "<span></span>".repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const key = `${y}-${pad(mo)}-${pad(d)}`;
+      cells += `<button type="button" class="cal-day" data-calday="${key}"
+      ${key < today ? "disabled" : ""} aria-pressed="${key === selDay}" ${key === today ? 'data-today="1"' : ""}>${d}</button>`;
+    }
+    const title = first.toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
+    const thisMonth = today.slice(0, 7);
+    return `<div class="cal" data-cal>
+      <div class="cal-head">
+        <button type="button" class="icon ghost" data-calnav="-1" ${month <= thisMonth ? "disabled" : ""} title="${tr("Vorheriger Monat")}"><ha-icon icon="mdi:chevron-left"></ha-icon></button>
+        <span>${esc(title)}</span>
+        <button type="button" class="icon ghost" data-calnav="1" title="${tr("Nächster Monat")}"><ha-icon icon="mdi:chevron-right"></ha-icon></button>
+      </div>
+      <div class="cal-grid">${names.join("")}${cells}</div>
+    </div>`;
+  }
+  function whenHtml(g, { canAfter, latest, busy }) {
+    const now = /* @__PURE__ */ new Date();
+    const d = parseLocal(g.startAt);
+    const dis = busy ? "disabled" : "";
+    const quick = quickPicks(now).map((q) => `<button type="button" class="chip" data-whenq="${q.value}"
+      aria-pressed="${!g.afterPrev && g.startAt === q.value}" ${dis}>${esc(q.label)}</button>`).join("");
+    const after = canAfter ? `<button type="button" class="chip" data-whenafter aria-pressed="${!!g.afterPrev}" ${dis}>
+      <ha-icon icon="mdi:transfer-right"></ha-icon>${tr("Direkt danach")}</button>` : "";
+    const own = `<button type="button" class="chip" data-whenown aria-pressed="${!!(g.whenOpen && !g.afterPrev)}" ${dis}>
+      <ha-icon icon="mdi:clock-edit-outline"></ha-icon>${tr("Eigene Zeit")}</button>`;
+    let body = "";
+    if (d && !g.afterPrev) {
+      body += `<div class="when-sum${whenPast(g.startAt, now) ? " past" : ""}" data-whensum>
+        <ha-icon icon="mdi:calendar-clock"></ha-icon>
+        <button type="button" class="when-edit" data-whenown ${dis}>${esc(whenSummary(g.startAt, now))}</button>
+        <button type="button" class="icon ghost" data-whenclear title="${tr("Startzeit entfernen")}" ${dis}><ha-icon icon="mdi:close"></ha-icon></button>
+      </div>`;
+      if (whenPast(g.startAt, now)) body += `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Diese Zeit ist schon vorbei.")}</div>`;
+    }
+    if (g.whenOpen && !g.afterPrev) {
+      const sel = d || new Date(now.getTime() + 36e5);
+      const selDay = dayKey(sel);
+      const dayChips = [0, 1, 2].map((off) => {
+        const dd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
+        return `<button type="button" class="chip" data-whenday="${dayKey(dd)}" aria-pressed="${d && selDay === dayKey(dd)}" ${dis}>${esc(dayWord(dd, now))}</button>`;
+      }).join("");
+      const far = d && dayOffset(d, now) > 2;
+      const step = g.whenStep === "m" ? "m" : "h";
+      const h = sel.getHours();
+      const m = sel.getMinutes();
+      body += `<div class="when-pick">
+        <div class="chips">${dayChips}
+          <button type="button" class="chip" data-whencal aria-pressed="${!!g.calOpen || far}" ${dis}>
+            <ha-icon icon="mdi:calendar-month-outline"></ha-icon>${far ? esc(dayWord(sel, now)) : tr("Datum …")}</button></div>
+        ${g.calOpen ? monthGrid(g.calMonth || selDay.slice(0, 7), d ? selDay : "", now) : ""}
+        <div class="when-time">
+          <button type="button" class="when-hm" data-whenstep="h" aria-pressed="${step === "h"}" ${dis}>${pad(h)}</button><span>:</span>
+          <button type="button" class="when-hm" data-whenstep="m" aria-pressed="${step === "m"}" ${dis}>${pad(m)}</button>
+        </div>
+        <svg class="clock" viewBox="0 0 240 240" data-clock="${step}" tabindex="0" role="slider"
+          aria-label="${step === "h" ? tr("Stunde") : tr("Minute")}" aria-valuemin="0" aria-valuemax="${step === "h" ? 23 : 59}"
+          aria-valuenow="${step === "h" ? h : m}">${clockFace(step, h, m)}</svg>
+        <div class="t-label">${step === "h" ? tr("Stunde wählen: innen 0–11, außen 12–23.") : tr("Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.")}</div>
+      </div>`;
+    }
+    return `<div class="when" data-when>
+      <div class="pause-in when-label"><ha-icon icon="mdi:clock-outline"></ha-icon>
+        <span>${latest ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span></div>
+      <div class="chips">${quick}${after}${own}</div>
+      ${body}
+    </div>`;
+  }
+  function wireWhen(root, g, render) {
+    const q = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      fn(el);
+    }));
+    const base2 = () => parseLocal(g.startAt) || (() => {
+      const d = new Date(Date.now() + 36e5);
+      d.setSeconds(0, 0);
+      d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5);
+      return d;
+    })();
+    q("[data-whenq]", (el) => {
+      g.afterPrev = false;
+      g.startAt = el.dataset.whenq;
+      g.whenOpen = false;
+      g.calOpen = false;
+      render();
+    });
+    q("[data-whenafter]", () => {
+      g.afterPrev = !g.afterPrev;
+      if (g.afterPrev) {
+        g.whenOpen = false;
+        g.calOpen = false;
+      }
+      render();
+    });
+    q("[data-whenown]", () => {
+      g.afterPrev = false;
+      g.whenOpen = !g.whenOpen;
+      if (g.whenOpen) {
+        g.startAt = localKey(base2());
+        g.whenStep = "h";
+      }
+      g.calOpen = false;
+      render();
+    });
+    q("[data-whenclear]", () => {
+      g.startAt = "";
+      g.whenOpen = false;
+      g.calOpen = false;
+      render();
+    });
+    q("[data-whenday]", (el) => {
+      const d = base2();
+      const [y, mo, da] = el.dataset.whenday.split("-").map(Number);
+      d.setFullYear(y, mo - 1, da);
+      g.startAt = localKey(d);
+      g.calOpen = false;
+      render();
+    });
+    q("[data-whencal]", () => {
+      g.calOpen = !g.calOpen;
+      g.calMonth = dayKey(base2()).slice(0, 7);
+      render();
+    });
+    q("[data-calnav]", (el) => {
+      const [y, mo] = (g.calMonth || dayKey(/* @__PURE__ */ new Date()).slice(0, 7)).split("-").map(Number);
+      const d = new Date(y, mo - 1 + Number(el.dataset.calnav), 1);
+      g.calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      render();
+    });
+    q("[data-calday]", (el) => {
+      const d = base2();
+      const [y, mo, da] = el.dataset.calday.split("-").map(Number);
+      d.setFullYear(y, mo - 1, da);
+      g.startAt = localKey(d);
+      g.calOpen = false;
+      render();
+    });
+    q("[data-whenstep]", (el) => {
+      g.whenStep = el.dataset.whenstep;
+      render();
+    });
+    const svg = root.querySelector("svg[data-clock]");
+    if (!svg) return;
+    const step = svg.dataset.clock;
+    const apply = (v) => {
+      const d = base2();
+      if (v.h !== void 0) d.setHours(v.h);
+      if (v.m !== void 0) d.setMinutes(v.m);
+      g.startAt = localKey(d);
+      return d;
+    };
+    const redraw = (d) => {
+      svg.innerHTML = clockFace(step, d.getHours(), d.getMinutes());
+      svg.setAttribute("aria-valuenow", String(step === "h" ? d.getHours() : d.getMinutes()));
+      const hm = root.querySelectorAll(".when-hm");
+      if (hm[0]) hm[0].textContent = pad(d.getHours());
+      if (hm[1]) hm[1].textContent = pad(d.getMinutes());
+    };
+    let drag = null;
+    svg.addEventListener("pointerdown", (ev) => {
+      drag = { x: ev.clientX, y: ev.clientY, moved: false };
+      try {
+        svg.setPointerCapture(ev.pointerId);
+      } catch (_) {
+      }
+      redraw(apply(pick(svg, step, ev.clientX, ev.clientY, false)));
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 4) drag.moved = true;
+      if (drag.moved) redraw(apply(pick(svg, step, ev.clientX, ev.clientY, true)));
+    });
+    const end = (ev) => {
+      if (!drag) return;
+      apply(pick(svg, step, ev.clientX, ev.clientY, drag.moved));
+      drag = null;
+      if (step === "h") g.whenStep = "m";
+      render();
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", () => {
+      drag = null;
+      render();
+    });
+    svg.addEventListener("keydown", (ev) => {
+      const d = base2();
+      const big = ev.key === "PageUp" || ev.key === "PageDown" || ev.shiftKey;
+      const dir = { ArrowUp: 1, ArrowRight: 1, PageUp: 1, ArrowDown: -1, ArrowLeft: -1, PageDown: -1 }[ev.key];
+      if (ev.key === "Enter" && step === "h") {
+        ev.preventDefault();
+        g.whenStep = "m";
+        render();
+        return;
+      }
+      if (!dir) return;
+      ev.preventDefault();
+      if (step === "h") d.setHours((d.getHours() + dir * (big ? 5 : 1) + 24) % 24);
+      else d.setMinutes((d.getMinutes() + dir * (big ? 5 : 1) + 60) % 60);
+      g.startAt = localKey(d);
+      render();
+      const nf = root.querySelector("svg[data-clock]");
+      if (nf && typeof nf.focus === "function") nf.focus();
+    });
+  }
+
   // frontend/src/card/dialog.js
   var SPARE_COLOR_MAX = 120;
-  var localNow = () => {
-    const d = new Date(Date.now() - (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4);
-    return d.toISOString().slice(0, 16);
-  };
   var PrintDialogMixin = (Base) => class extends Base {
     _entryData() {
       const st = this._ents && this._ents.files && this._st(this._ents.files);
@@ -7144,6 +7523,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         afterPrev: false,
         // 2.5: "" | "cheap" | "pv" – start when power is cheap / on PV surplus (start time = latest start)
         startWhen: "",
+        // 2.5.0b2: start-time picker (card/when.js) – own time open, clock step "h"/"m", month calendar
+        whenOpen: false,
+        whenStep: "h",
+        calOpen: false,
+        calMonth: "",
         busy: false,
         error: null,
         slotsKey: JSON.stringify(slots),
@@ -7364,6 +7748,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const conds = hasQueue ? this._queueConds() : {};
       const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
       const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
+      const pastAt = hasQueue && !afterPrev && whenPast(g.startAt);
       const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1e3, f.time) : null;
       const meta = [];
       if (f.time) meta.push(fmtMin(f.time / 60));
@@ -7456,37 +7841,36 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
             ${g.busy ? "disabled" : ""} />
         </label>
         ${pause.error ? `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(pause.error)}</div>` : pause.layers.length ? `<div class="t-label">${tr("Der Drucker hält vor Schicht {l} an (z. B. für Magnete). Fortsetzen am Display oder in der Karte.", { l: pause.layers.join(", ") })}</div>` : ""}
-        ${hasQueue && (busyPrinter || (this._d.queue || []).length) ? `<label class="chk"><input type="checkbox" data-afterprev ${afterPrev ? "checked" : ""} ${g.busy ? "disabled" : ""} />
-          <span>${tr("Direkt danach drucken")}</span></label>
-          ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}` : ""}
         ${hasQueue && !afterPrev && Object.keys(conds).length ? `<label class="pause-in">
           <ha-icon icon="mdi:solar-power-variant-outline"></ha-icon>
-          <span>${tr("Starten, wenn …")}</span>
+          <span>${tr("Starten, wenn …")} <span class="chip sm" data-tone="warn" data-exp>${tr("experimentell")}</span></span>
           <select data-startwhen ${g.busy ? "disabled" : ""}>
             <option value="">${tr("Zur Startzeit bzw. von Hand")}</option>
             ${conds.cheap ? `<option value="cheap" ${when === "cheap" ? "selected" : ""}>${tr("Strom günstig ist")}</option>` : ""}
             ${conds.pv ? `<option value="pv" ${when === "pv" ? "selected" : ""}>${tr("PV-Überschuss reicht")}</option>` : ""}
           </select>
         </label>
-        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>` : ""}` : ""}
-        ${hasQueue && !afterPrev ? `<label class="pause-in">
-          <ha-icon icon="mdi:clock-outline"></ha-icon>
-          <span>${when ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span>
-          <input type="datetime-local" data-startat value="${esc(g.startAt)}" min="${localNow()}" ${g.busy ? "disabled" : ""} />
-        </label>
+        ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>
+          <div class="dlg-note" data-tone="warn" data-expwarn><ha-icon icon="mdi:flask-outline"></ha-icon>${tr("Experimentell: hängt von deinen Preis- bzw. PV-Sensoren ab. Prüfe die ersten Starts selbst und setze am besten eine späteste Startzeit.")}</div>` : ""}` : ""}
+        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy }) : ""}
+        ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name ? tr("Überschneidet sich mit „{name}“ (bis {until}). Der Auftrag wartet dann, bis der Drucker frei ist, und fragt nach dem Druckbett.", overlap) : tr("Der laufende Druck ist erst gegen {until} fertig. Der Auftrag wartet dann und fragt nach dem Druckbett.", overlap))}</div>` : ""}
-        ${planned ? `<label class="chk"><input type="checkbox" data-confirmbed ${g.confirmBed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
-          <span>${tr("Zur Startzeit fragen, ob das Druckbett frei ist")}</span></label>
-          <div class="t-label">${g.confirmBed ? tr("Zur Startzeit kommt eine Benachrichtigung mit „Bett frei – starten“; ohne Bestätigung wartet der Auftrag.") : tr("Startet zur Startzeit von selbst, sobald der Drucker frei ist. Das Druckbett muss dann leer sein!")}</div>` : ""}` : ""}
+        ${planned && !afterPrev ? `<div class="bed-ask" role="radiogroup" aria-label="${tr("Druckbett")}">
+          <label class="chk"><input type="radio" name="u1bed" data-bedask="ask" ${g.confirmBed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
+            <span>${tr("Zur Startzeit fragen, ob das Druckbett frei ist")}</span></label>
+          <label class="chk"><input type="radio" name="u1bed" data-bedask="free" ${g.confirmBed ? "" : "checked"} ${g.busy ? "disabled" : ""} />
+            <span>${tr("Druckbett ist jetzt leer – zur Startzeit ohne Rückfrage starten")}</span></label>
+          <div class="t-label">${g.confirmBed ? tr("Zur Startzeit kommt eine Benachrichtigung mit „Bett frei – starten“; ohne Bestätigung wartet der Auftrag.") : tr("Startet zur Startzeit von selbst, sobald der Drucker frei ist. Wird das Bett bis dahin benutzt, fragt die Integration trotzdem.")}</div>
+        </div>` : ""}
         ${busyPrinter ? `<div class="dlg-note"><ha-icon icon="mdi:tray-plus"></ha-icon>${tr("Der Drucker druckt gerade. Du kannst den Auftrag in die Warteschlange stellen.")}</div>` : ""}
-        <label class="chk confirm">
+        ${planned ? "" : `<label class="chk confirm">
           <input type="checkbox" data-confirm ${g.confirmed ? "checked" : ""} ${g.busy ? "disabled" : ""} />
           <span>${tr("Druckbett ist leer und der Drucker frei")}</span>
-        </label>
+        </label>`}
         ${g.error ? `<div class="dlg-error"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(g.error)}</div>` : ""}
         <div class="dlg-actions">
           <button type="button" class="outline" data-dlg="cancel" ${g.busy ? "disabled" : ""}>${tr("Abbrechen")}</button>
-          ${hasQueue ? `<button type="button" class="${planned ? "filled" : "tonal"}" data-dlg="queue" ${g.busy || qBlocked ? "disabled" : ""}>
+          ${hasQueue ? `<button type="button" class="${planned ? "filled" : "tonal"}" data-dlg="queue" ${g.busy || qBlocked || pastAt ? "disabled" : ""}>
             <ha-icon icon="${planned ? "mdi:calendar-clock" : "mdi:tray-plus"}"></ha-icon>${planned ? tr("Planen") : tr("Warteschlange")}</button>` : ""}
           <button type="button" class="${planned ? "outline" : "filled"}" data-dlg="print"
             ${!g.confirmed || g.busy || blocked || planned ? "disabled" : ""}>
@@ -7533,26 +7917,18 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       if (det) det.addEventListener("toggle", () => {
         g.settingsOpen = det.open;
       });
-      const sat = el.querySelector("[data-startat]");
-      if (sat) sat.addEventListener("change", () => {
-        g.startAt = sat.value;
-        this._renderDialog();
-      });
+      wireWhen(el, g, () => this._renderDialog());
       const swhen = el.querySelector("[data-startwhen]");
       if (swhen) swhen.addEventListener("change", () => {
         g.startWhen = swhen.value;
         this._renderDialog();
       });
-      const aprev = el.querySelector("[data-afterprev]");
-      if (aprev) aprev.addEventListener("change", () => {
-        g.afterPrev = aprev.checked;
-        this._renderDialog();
-      });
-      const cbed = el.querySelector("[data-confirmbed]");
-      if (cbed) cbed.addEventListener("change", () => {
-        g.confirmBed = cbed.checked;
-        this._renderDialog();
-      });
+      el.querySelectorAll("[data-bedask]").forEach((r) => r.addEventListener("change", () => {
+        if (r.checked) {
+          g.confirmBed = r.dataset.bedask === "ask";
+          this._renderDialog();
+        }
+      }));
       const pin = el.querySelector("[data-pause]");
       if (pin) pin.addEventListener("change", () => {
         g.pause = pin.value;
@@ -9197,7 +9573,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     while (bits.length % 8) bits.push(0);
     const out = [];
     for (let i = 0; i < bits.length; i += 8) out.push(bits.slice(i, i + 8).reduce((a, b) => a << 1 | b, 0));
-    for (let pad = 236; out.length < cap / 8; pad ^= 236 ^ 17) out.push(pad);
+    for (let pad2 = 236; out.length < cap / 8; pad2 ^= 236 ^ 17) out.push(pad2);
     return out;
   }
   function codewords(data, version) {
@@ -10121,7 +10497,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           showPicked();
         });
       };
-      const pick = (it) => {
+      const pick2 = (it) => {
         picked = it;
         field("vendor").value = it.vendor || "";
         field("material").value = it.material || "";
@@ -10163,7 +10539,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           it.source === "own" ? tr("in Spoolman") : tr("Katalog")
         ].filter(Boolean).map(esc).join(" · ")}</span></span>
         </button>`).join("") : `<div class="t-label">${tr("Nichts gefunden – Felder unten einfach ausfüllen.")}</div>`;
-        box.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("click", () => pick(items[Number(b.dataset.sug)])));
+        box.querySelectorAll("[data-sug]").forEach((b) => b.addEventListener("click", () => pick2(items[Number(b.dataset.sug)])));
       };
       field("q").addEventListener("input", () => {
         clearTimeout(this._suggestTimer);
