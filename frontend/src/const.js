@@ -3,7 +3,7 @@
 export const DOMAIN = "snapmaker_u1_card";
 // 2.4.0b3: static path of the card files (see const.py CARD_URL); language tables under /i18n/
 export const CARD_URL_BASE = `/${DOMAIN}/card`;
-export const CARD_VERSION = "2.5.0b2";
+export const CARD_VERSION = "2.5.0b3";
 // 1x1 GIF: assigning it reliably aborts a running MJPEG request.
 export const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
@@ -38,6 +38,11 @@ export const RESULT = {
 };
 
 export const LAYER_PALETTE = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#6d4c41"];
+/**
+ * 2.5.0b3 (#23): namespace of the machine values in the card ("sensor.u1m_printer_state" →
+ * values.printer_state). Matches no real entity: the Moonraker integration is never read.
+ */
+export const MACHINE_NS = "u1m";
 /** 2.5.0b2: Snapmaker's U1 maintenance guide (only linked, nothing copied); Chinese page for zh. */
 export const maintGuideUrl = (lang) =>
   `https://wiki.snapmaker.com/${String(lang || "").startsWith("zh") ? "zh" : "en"}/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide`;

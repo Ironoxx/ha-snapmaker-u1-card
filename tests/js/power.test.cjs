@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { runScripts: "outside-only", pretendToBeVisual: true });
@@ -56,8 +57,7 @@ own("sensor.snapmaker_u1_card_zeitraffer", "1", { entry_id: "E1", url: "/api/sna
 const calls = [], ws = [];
 let startResolve;
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)),
-  entities: reg,
+  ...asMachine(states, reg),
   callService: (...a) => {
     calls.push(a);
     if (a[1] === "start_print") return new Promise((r) => { startResolve = r; });

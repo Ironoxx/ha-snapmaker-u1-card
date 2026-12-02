@@ -1,34 +1,31 @@
 /** Reading Home Assistant state: entities, integration sensors and the data model used for rendering. */
 
-import { SUFFIX } from "../const.js";
+import { MACHINE_NS, SUFFIX } from "../const.js";
 import { LANG, tr } from "../i18n.js";
 
 export const StateMixin = (Base) => class extends Base {
   /**
    * State of an entity. Since 2.0 the integration reads the printer values itself
    * and hands them over in one sensor (``values``/``attrs``, keyed like the
-   * Moonraker integration's entities): ``<domain>.<prefix>_<key>`` is answered
-   * from there first, the Moonraker integration is only the fallback.
+   * Moonraker integration's entities): ``<domain>.<MACHINE_NS>_<key>`` is answered
+   * from there only. 2.5.0b3 (#23): no fallback to the Moonraker integration – a
+   * missing value (printer off) is simply unknown, never another printer's.
    */
   _st(id) {
     const h = this._hass;
-    if (!h) return undefined;
-    const m = id && this._machine();
-    if (m) {
-      const dot = id.indexOf(".");
-      if (dot > 0 && id.startsWith(m.pre, dot)) {
-        const key = id.slice(dot + m.pre.length);
-        if (Object.prototype.hasOwnProperty.call(m.values, key)) {
-          let e = m.cache.get(id);
-          if (!e) {
-            const real = h.states[id];
-            e = { entity_id: id, state: String(m.values[key]),
-              attributes: { ...(real && real.attributes), ...(m.attrs[key] || {}) } };
-            m.cache.set(id, e);
-          }
-          return e;
-        }
+    if (!h || !id) return undefined;
+    const dot = id.indexOf(".");
+    const pre = `.${this._ents ? this._ents.prefix : MACHINE_NS}_`;
+    if (dot > 0 && id.startsWith(pre, dot)) {
+      const m = this._machine();
+      const key = id.slice(dot + pre.length);
+      if (!m || !Object.prototype.hasOwnProperty.call(m.values, key)) return undefined;
+      let e = m.cache.get(id);
+      if (!e) {
+        e = { entity_id: id, state: String(m.values[key]), attributes: { ...(m.attrs[key] || {}) } };
+        m.cache.set(id, e);
       }
+      return e;
     }
     return h.states[id];
   }
@@ -66,7 +63,7 @@ export const StateMixin = (Base) => class extends Base {
     return f && typeof f === "object" ? f[String(idx)] || null : null;
   }
 
-  /** Controls through the integration (2.0) instead of the Moonraker integration's entities. */
+  /** Controls through the integration's machine_command service (the only way since 2.5.0b3). */
   _ownControl() {
     const sv = this._hass && this._hass.services && this._hass.services.snapmaker_u1_card;
     return !!(sv && sv.machine_command && this._machine());
@@ -104,7 +101,7 @@ export const StateMixin = (Base) => class extends Base {
     return Number.isNaN(f) ? fb : f;
   }
 
-  _p(n) { return `${this._ents ? this._ents.prefix : "snapmaker_u1"}_${n}`; }
+  _p(n) { return `${this._ents ? this._ents.prefix : MACHINE_NS}_${n}`; }
 
   /** Spoolman data from the integration; null if not configured. */
   _spoolman() {
@@ -225,7 +222,7 @@ export const StateMixin = (Base) => class extends Base {
       // Durations in minutes (fmtMin). The unit comes from the entity: users can
       // change the display unit, and the own sensor (min) differs from Moonraker's (h).
       elapsed: this._minutes(`sensor.${P("print_duration")}`, "min", 0),
-      // Remaining/finish time: own sensors (file time profile), else the Moonraker integration
+      // Remaining/finish time: own sensors (file time profile), else the machine values
       remaining: (() => { const v = this._ents.remaining && this._minutes(this._ents.remaining, "min");
         return v !== null && v !== undefined ? v : this._minutes(`sensor.${P("print_time_left")}`, "h", 0); })(),
       projected: this._minutes(`sensor.${P("print_projected_total_duration")}`, "h", 0),

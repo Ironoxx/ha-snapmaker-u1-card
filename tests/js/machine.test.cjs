@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -45,7 +46,7 @@ let settingsReply = { response: { settings: { layer_height: 0.2, first_layer_hei
   bed_temp: [65, 70], bed_temp_first: [65, 70], profile: "0.20mm Standard @Snapmaker U1" } } };
 let reply = { response: { script: "M105", ok: true, error: null, responses: ["ok T0:21.0 /0.0"] } };
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: { ...reg },
+  ...asMachine(states, reg),
   locale: { language: lang }, language: lang,
   callService: async (...a) => { calls.push(a); if (a[1] === "file_settings") return settingsReply; if (a[1] === "send_gcode" || a[1] === "weigh_spool") { if (reply instanceof Error) throw reply; return reply; } return {}; },
 });
@@ -65,7 +66,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   assert.strictEqual(flow.min, "50");
   assert.ok(R().querySelector('[data-set="number.snapmaker_u1_card_flow"][data-value="95"]'), "Voreinstellung 95 %");
   // 2.2: speed presets 85 / 100 / 115, the current value is marked
-  const speed = [...R().querySelectorAll('[data-set="number.snapmaker_u1_speed_factor"]')];
+  const speed = [...R().querySelectorAll('[data-set="number.u1m_speed_factor"]')];
   assert.deepStrictEqual(speed.map((b) => b.dataset.value), ["85", "100", "115"]);
   assert.deepStrictEqual(speed.map((b) => b.getAttribute("aria-pressed")), ["false", "true", "false"], "100 % markiert");
 

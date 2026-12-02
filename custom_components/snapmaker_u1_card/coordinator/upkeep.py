@@ -52,6 +52,7 @@ DISK_LOW_BYTES = 2e9
 DISK_LOW_SHARE = 0.10
 from .helpers import (
     latest_release,
+    moonraker_entries_for,
     parse_firmware_config,
     version_tuple,
 )
@@ -202,19 +203,23 @@ class UpkeepMixin:
                 add("storage", free >= 500, t(f"{free:.0f} MiB frei", f"{free:.0f} MiB free"))
         except MoonrakerError:
             pass
-        # Printer values for the card: own (2.0), else the Moonraker integration
-        from homeassistant.helpers import entity_registry as er
-
-        reg = er.async_get(self.hass)
-        mr = [e for e in reg.entities.values() if e.platform == "moonraker" and e.disabled_by is None]
+        # Printer values come only from the integration (2.0). 2.5.0b3 (#23): the Moonraker
+        # integration is no longer read at all; only an entry for THIS printer (same address)
+        # is mentioned – it polls the U1 a second time. Other Klipper printers in it never count.
         own = bool(self.data and self.data.machine)
-        add("moonraker_integration", bool(mr) or own,
-            t("Werte direkt vom Drucker – Moonraker-Integration nicht nötig"
-              + (f" ({len(mr)} Entitäten vorhanden, nur Rückfall)" if mr else ""),
-              "Values straight from the printer – Moonraker integration not needed"
-              + (f" ({len(mr)} entities present, fallback only)" if mr else "")) if own
-            else t(f"{len(mr)} Entitäten der Moonraker-Integration", f"{len(mr)} Moonraker integration entities") if mr
-            else t("Keine Druckerwerte: Drucker nicht erreichbar", "No printer values: printer not reachable"))
+        same = moonraker_entries_for(self.hass, self.client.host)
+        if not own:
+            add("moonraker_integration", False,
+                t("Keine Druckerwerte: Drucker nicht erreichbar", "No printer values: printer not reachable"))
+        elif same:
+            add("moonraker_integration", None, t(
+                "Werte direkt vom Drucker. Die Moonraker-Integration fragt diesen U1 zusätzlich ab – für die "
+                "Karte nicht nötig; nur entfernen, wenn du ihre Entitäten nicht selbst nutzt",
+                "Values straight from the printer. The Moonraker integration polls this U1 as well – not "
+                "needed for the card; only remove it if you do not use its entities yourself"))
+        else:
+            add("moonraker_integration", True, t("Werte direkt vom Drucker – Moonraker-Integration nicht nötig",
+                                                 "Values straight from the printer – Moonraker integration not needed"))
         # 2.4: other cards called "snapmaker-u1-card" (kbaker827's integration, sergey08's card)
         foreign = await resource.async_check_conflict(self.hass)
         if foreign:

@@ -277,6 +277,10 @@ export const RenderMixin = (Base) => class extends Base {
         { preference: b.dataset.prefset, value: b.getAttribute("aria-pressed") !== "true" })));
     const ln = r.querySelector("[data-livenotify]");
     if (ln) ln.addEventListener("click", () => this._hass.callService("switch", "toggle", { entity_id: this._ents.liveNotify }));
+    // 2.5.0b3 (#22): sensitivity of one AI-detection kind (low | high)
+    r.querySelectorAll("[data-defectsen]").forEach((b) =>
+      b.addEventListener("click", () => this._call("set_preference",
+        { preference: `defect_${b.dataset.defectsen}_sensitivity`, value: b.dataset.value })));
     r.querySelectorAll("[data-prefsen]").forEach((b) =>
       b.addEventListener("click", () => this._call("set_preference",
         { preference: "entangle_sensitivity", value: b.dataset.prefsen })));

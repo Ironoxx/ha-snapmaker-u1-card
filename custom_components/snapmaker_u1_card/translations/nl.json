@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Filter van de kamerverwarming"
+      },
+      "defect_detection": {
+        "name": "AI-camera-detectie"
+      },
+      "defect_noodle": {
+        "name": "AI-detectie: spaghetti"
+      },
+      "defect_clean_bed": {
+        "name": "AI-detectie: vuil bed"
+      },
+      "defect_residue": {
+        "name": "AI-detectie: resten"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Kamer koelen",
           "preheat": "Kamer voorverwarmen",
           "hot": "Hete kamer"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "AI-detectie: spaghetti – gevoeligheid",
+        "state": {
+          "low": "Laag",
+          "high": "Hoog"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "AI-detectie: vuil bed – gevoeligheid",
+        "state": {
+          "low": "Laag",
+          "high": "Hoog"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "AI-detectie: resten – gevoeligheid",
+        "state": {
+          "low": "Laag",
+          "high": "Hoog"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Kamerdoel top cover"
+      },
+      "defect_noodle_window": {
+        "name": "AI-detectie: spaghetti – controlevenster"
+      },
+      "defect_clean_bed_window": {
+        "name": "AI-detectie: vuil bed – controlevenster"
+      },
+      "defect_residue_window": {
+        "name": "AI-detectie: resten – controlevenster"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Voorkeur",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off of entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off of entangle_sensitivity. AI-camera-detectie: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Waarde",
-          "description": "true/false; voor entangle_sensitivity low, medium of high."
+          "description": "true/false; voor entangle_sensitivity low, medium of high. AI-detectie: gevoeligheid low of high, controlevenster 1–20."
         },
         "config_entry_id": {
           "name": "Printer",

@@ -90,11 +90,46 @@ PRINTER_PREFERENCES: dict[str, tuple[str, str]] = {
 }
 ENTANGLE_SENSITIVITIES = ("low", "medium", "high")
 
+# 2.5.0b3 (#22): the camera's AI detection (u1-klipper klippy/extras/defect_detection.py).
+# get_status() = {"main_enable", "clean_bed"|"noodle"|"residue": {"enable", "check_window",
+# "sensitivity"}, "nozzle": {"enable", "sensitivity"}}. Set with DEFECT_DETECTION_CONFIG
+# (MAIN_ENABLE, <KIND>_ENABLE, <KIND>_SENSITIVITY=low|high, <KIND>_CHECK_WINDOW=1..20); the
+# printer stores it itself (defect_detection.json), like the touchscreen. The nozzle check
+# cannot be switched by command – shown only. Our flat keys live in the preferences dict.
+DEFECT_KINDS: dict[str, str] = {"noodle": "NOODLE", "clean_bed": "CLEAN_BED", "residue": "RESIDUE"}
+DEFECT_SENSITIVITIES = ("low", "high")
+DEFECT_WINDOW = (1, 20)
+DEFECT_SWITCHES = ("defect_detection", *(f"defect_{k}" for k in DEFECT_KINDS))
+DEFECT_SELECTS = tuple(f"defect_{k}_sensitivity" for k in DEFECT_KINDS)
+DEFECT_NUMBERS = tuple(f"defect_{k}_window" for k in DEFECT_KINDS)
 
-def parse_preferences(ptc: dict[str, Any] | None) -> dict[str, Any]:
+
+def parse_defect_detection(dd: Any) -> dict[str, Any]:
+    """defect_detection -> flat preference keys; all None when the firmware has no such object."""
+    out: dict[str, Any] = dict.fromkeys((*DEFECT_SWITCHES, *DEFECT_SELECTS, *DEFECT_NUMBERS, "defect_nozzle"))
+    if not isinstance(dd, dict) or "main_enable" not in dd:
+        return out
+    out["defect_detection"] = bool(dd.get("main_enable"))
+    for kind in DEFECT_KINDS:
+        sec = dd.get(kind) if isinstance(dd.get(kind), dict) else {}
+        if "enable" in sec:
+            out[f"defect_{kind}"] = bool(sec["enable"])
+        if sec.get("sensitivity") in DEFECT_SENSITIVITIES:
+            out[f"defect_{kind}_sensitivity"] = sec["sensitivity"]
+        win = sec.get("check_window")
+        if isinstance(win, int) and not isinstance(win, bool) and DEFECT_WINDOW[0] <= win <= DEFECT_WINDOW[1]:
+            out[f"defect_{kind}_window"] = win
+    nozzle = dd.get("nozzle") if isinstance(dd.get("nozzle"), dict) else {}
+    if "enable" in nozzle:
+        out["defect_nozzle"] = bool(nozzle["enable"])  # read only
+    return out
+
+
+def parse_preferences(ptc: dict[str, Any] | None, defect: Any = None) -> dict[str, Any]:
     """Print options and firmware preferences currently set on the printer.
 
     Firmware preferences the printer does not report stay None (older firmware).
+    2.5.0b3: plus the camera's AI detection (``defect`` = the defect_detection object).
     """
     ptc = ptc or {}
     prefs: dict[str, Any] = {
@@ -106,11 +141,36 @@ def parse_preferences(ptc: dict[str, Any] | None) -> dict[str, Any]:
         prefs[key] = bool(ptc[field]) if field in ptc else None
     sen = ptc.get("filament_entangle_sen")
     prefs["entangle_sensitivity"] = sen if sen in ENTANGLE_SENSITIVITIES else None
+    prefs.update(parse_defect_detection(defect))
     return prefs
+
+
+def defect_gcode(key: str, value: Any) -> str:
+    """2.5.0b3 (#22): DEFECT_DETECTION_CONFIG for one AI-detection key (validated)."""
+    if key == "defect_detection":
+        if not isinstance(value, bool):
+            raise ValueError("value: true | false")
+        return f"DEFECT_DETECTION_CONFIG MAIN_ENABLE={int(value)}"
+    for kind, param in DEFECT_KINDS.items():
+        if key == f"defect_{kind}":
+            if not isinstance(value, bool):
+                raise ValueError("value: true | false")
+            return f"DEFECT_DETECTION_CONFIG {param}_ENABLE={int(value)}"
+        if key == f"defect_{kind}_sensitivity":
+            if value not in DEFECT_SENSITIVITIES:
+                raise ValueError(f"Invalid sensitivity: {value} (low | high)")
+            return f"DEFECT_DETECTION_CONFIG {param}_SENSITIVITY={value}"
+        if key == f"defect_{kind}_window":
+            if isinstance(value, bool) or not isinstance(value, int) or not DEFECT_WINDOW[0] <= value <= DEFECT_WINDOW[1]:
+                raise ValueError(f"Invalid check window: {value} (1–20)")
+            return f"DEFECT_DETECTION_CONFIG {param}_CHECK_WINDOW={value}"
+    raise ValueError(f"Unknown preference: {key}")
 
 
 def preference_gcode(key: str, value: Any) -> str:
     """G-code for one firmware preference (validated)."""
+    if key.startswith("defect_"):
+        return defect_gcode(key, value)
     if key == "entangle_sensitivity":
         if value not in ENTANGLE_SENSITIVITIES:
             raise ValueError(f"Invalid sensitivity: {value}")

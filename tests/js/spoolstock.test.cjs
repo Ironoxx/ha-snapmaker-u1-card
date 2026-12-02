@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
@@ -53,7 +54,7 @@ const EDIT = { id: 1, remaining_weight: 650, initial_weight: 1000, spool_weight:
     diameter: 1.75, extruder_temp: 215, bed_temp: 60, article_number: "", extra: {} } };
 const calls = [], ws = [];
 let admin = true;
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, user: { is_admin: admin },
+const hass = () => ({ ...asMachine(states, reg), user: { is_admin: admin },
   callService: async (...a) => { calls.push(JSON.parse(JSON.stringify(a))); return { response: { spool_id: 99 } }; },
   callWS: async (m) => { ws.push(m);
     if (m.type.endsWith("/fields")) return FIELDS;

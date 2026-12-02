@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Filtre du chauffage d’enceinte"
+      },
+      "defect_detection": {
+        "name": "Détection IA par caméra"
+      },
+      "defect_noodle": {
+        "name": "Détection IA : spaghetti"
+      },
+      "defect_clean_bed": {
+        "name": "Détection IA : plateau sale"
+      },
+      "defect_residue": {
+        "name": "Détection IA : résidus"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Refroidir l’enceinte",
           "preheat": "Préchauffer l’enceinte",
           "hot": "Enceinte chaude"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "Détection IA : spaghetti – sensibilité",
+        "state": {
+          "low": "Basse",
+          "high": "Haute"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "Détection IA : plateau sale – sensibilité",
+        "state": {
+          "low": "Basse",
+          "high": "Haute"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "Détection IA : résidus – sensibilité",
+        "state": {
+          "low": "Basse",
+          "high": "Haute"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Consigne d’enceinte du top cover"
+      },
+      "defect_noodle_window": {
+        "name": "Détection IA : spaghetti – fenêtre de contrôle"
+      },
+      "defect_clean_bed_window": {
+        "name": "Détection IA : plateau sale – fenêtre de contrôle"
+      },
+      "defect_residue_window": {
+        "name": "Détection IA : résidus – fenêtre de contrôle"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Préférence",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off ou entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off ou entangle_sensitivity. Détection IA par caméra : defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Valeur",
-          "description": "true/false ; pour entangle_sensitivity low, medium ou high."
+          "description": "true/false ; pour entangle_sensitivity low, medium ou high. Détection IA : sensibilité low ou high, fenêtre 1–20."
         },
         "config_entry_id": {
           "name": "Imprimante",

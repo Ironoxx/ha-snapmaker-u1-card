@@ -51,7 +51,7 @@ All options are optional; except head names and presets they can also be set in 
 | `state_accent` | `true` | frame in the theme colour of the state (printing, paused, error, done) |
 | `camera_height` | automatic | height of the camera image in px. Empty = image aspect ratio, at most `camera_max_height` |
 | `camera_max_height` | `520` | upper limit for the automatic height in px |
-| `camera` | own camera | camera entity. Empty = the integration's own camera (see [Camera](features.md#camera)), else the Moonraker integration's |
+| `camera` | own camera | camera entity. Empty = the integration's own camera (see [Camera](features.md#camera)); 2.5.0b3: never the Moonraker integration's |
 | `camera_mode` | `auto` | `auto` = the camera entity decides (live stream or still images), `stream` = force the stream, `still` = still images (saves WiFi) |
 | `refresh` | `2` | seconds between still images (`still` and fallback) |
 | `camera_fit` | `contain` | `contain`, `cover`, `fill` |
@@ -90,7 +90,7 @@ buttons:
 | `toolheads` | – | head names, e.g. `- name: Left` (material and colour come from the printer) |
 | `network_tracker` | – | `device_tracker` for a WiFi chip in the header |
 | `device` | first printer | 2.4.1: which printer this card shows (device ID). With several U1 choose it in the card editor under *Printer* (listed with their address) |
-| `prefix`, `camera`, `thumbnail`, `filaments_sensor`, `files_sensor` | automatic | `prefix` only for entities of the Moonraker integration |
+| `camera`, `thumbnail`, `filaments_sensor`, `files_sensor` | automatic | 2.5.0b3: `prefix` is gone (ignored in old YAML) |
 
 > **Another U1 card installed?** The integration [kbaker827/ha-snapmaker-u1](https://github.com/kbaker827/ha-snapmaker-u1) also ships a card called `custom:snapmaker-u1-card`; whichever loads first gets that name. This card is always available as `type: custom:snapmaker-u1-card-ironoxx` too, and the self test points it out.
 
@@ -120,7 +120,6 @@ navigation_path: /dashboard-printer/0   # optional: go there on tap, otherwise t
 | `navigation_path` | – | target on tap |
 | `hide_filaments` | `false` | hide the filament row |
 | `device` | first printer | 2.4.1: which printer (card editor: *Printer*) |
-| `prefix` | automatic | only for entities of the Moonraker integration |
 
 ## Updating
 
@@ -152,6 +151,6 @@ If a page is loaded while Home Assistant is still starting (a tab or the app dur
 
 ## Moonraker integration (optional)
 
-Not needed since 2.0: the card gets all values and controls from this integration. We recommend not using the [Moonraker integration](https://github.com/marcolivierarsenault/moonraker-home-assistant) next to it: it queries the printer a second time and only adds load. If you keep it, the card prefers its own values and only falls back to the Moonraker entities when they are missing. With several printers set `device` (card editor: *Printer*) and, for the Moonraker entities, `prefix`.
+Not needed since 2.0: the card gets all values and controls from this integration. We recommend not using the [Moonraker integration](https://github.com/marcolivierarsenault/moonraker-home-assistant) next to it: it queries the printer a second time and only adds load. 2.5.0b3 (#23): the card no longer reads it at all – no values, camera or light from it, so another Klipper printer in it can never show up in the card. The self test only mentions an entry that points to the same U1 (it polls the printer a second time). With several printers set `device` (card editor: *Printer*).
 
 **Several printers (2.4.2):** add one entry per printer. Each printer's device is then named after its entry (*Snapmaker U1 (192.168.1.50)*; rename the entry, e.g. *Workshop*, and the device follows); with one printer and the default title it stays *Snapmaker U1 Card*. A name you give the device itself always wins. Entity IDs never change with the name (`…snapmaker_u1_card_…`, the second printer `…_2`). Notification titles name the printer when there are several.

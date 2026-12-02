@@ -360,12 +360,10 @@ export default {
   "„Bild veraltet“ ab (s)": "«Imagen antigua» tras (s)",
   "Statisches Bild statt Kamera": "Imagen estática en lugar de cámara",
   "Erweitert": "Avanzado",
-  "Moonraker-Präfix": "Prefijo de Moonraker",
   "WLAN-Tracker": "Rastreador Wi-Fi",
   "Angezeigte Dateien": "Archivos mostrados",
   "Leer = automatisch erkannt": "Vacío = detección automática",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Vacío = la primera impresora configurada. Con varias U1, elige aquí cuál muestra esta tarjeta.",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Solo para entidades de la integración Moonraker. La impresora se elige arriba en «Impresora».",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Muestra un indicador de conexión en la cabecera",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "Nombres de cabezales y preajustes de temperatura en el editor YAML",
   "Beim Antippen öffnen": "Abrir al tocar",
@@ -502,7 +500,7 @@ export default {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Coordenadas de la impresora que cubre la imagen. Vacío = exactamente la placa 0, 0, 270, 270. Para una foto de toda la impresora p. ej. -40, -30, 310, 360.",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "No se ha detectado ninguna cámara. El autodiagnóstico en la pestaña Sistema muestra lo que ha encontrado la integración.",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Vacío = automático (la entidad de cámara de la integración detecta sola vídeo en directo o imágenes fijas)",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Vacío = la cámara de la integración (detecta firmware original y modificado); si no, la de la integración Moonraker",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Vacío = la cámara de la integración (detecta firmware original y modificado)",
   "Teil vergrößern": "Ampliar a la pieza",
   "Ganzes Druckbett": "Placa completa",
   "Druck abbrechen": "Cancelar impresión",
@@ -918,5 +916,14 @@ export default {
   "Stunde": "Hora",
   "Minute": "Minuto",
   "Stunde wählen: innen 0–11, außen 12–23.": "Elige la hora: dentro 0–11, fuera 12–23.",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Un toque ajusta a 5 minutos; arrastrar es exacto al minuto."
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Un toque ajusta a 5 minutos; arrastrar es exacto al minuto.",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "La cámara revisa la impresión y pausa ante un defecto (p. ej. espagueti). A diferencia de la detección de enredos, que vigila el recorrido del filamento.",
+  "KI-Kamera-Erkennung": "Detección IA por cámara",
+  "Kamera prüft den Druck – nicht der Filamentweg": "La cámara revisa la impresión, no el recorrido del filamento",
+  "Spaghetti": "Espagueti",
+  "Verschmutztes Bett": "Cama sucia",
+  "Rückstände": "Residuos",
+  "Lässt sich nur am Display des Druckers schalten.": "Solo se puede cambiar en la pantalla de la impresora.",
+  "nur am Drucker": "solo en la impresora"
 };

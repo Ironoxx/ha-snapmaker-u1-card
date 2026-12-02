@@ -121,7 +121,7 @@ Option *Ausschalten nach Leerlauf* (Stunden, 0 = aus): Läuft kein Druck, ist ke
 ## Firmware und Selbsttest
 
 - **Update-Entität „Firmware“**: installiert laut Drucker (`/machine/system_info`), neueste aus Snapmakers Release-Commits der Firmware-Quellen auf GitHub (`Snapmaker/u1-moonraker`, `Snapmaker/u1-klipper`), einmal am Tag. Installiert wird weiter am Drucker (Display oder Snapmaker-App); die Entität meldet nur. Hinweis: Snapmaker kann die Veröffentlichung auf GitHub ändern; dann bleibt „neueste“ beim letzten bekannten Stand.
-- **Selbsttest** (*System*-Reiter oder Dienst `self_test`): Drucker und Klipper, Live-Verbindung, Firmware, freier Speicher am Drucker (Warnung unter 500 MiB; 2.4.0b4: auch der G-Code-Speicher und der Medienordner von Home Assistant mit der Zeitraffer-Sicherung – Warnung unter 2 GB oder 10 %), Moonraker-Integration, Kamera (holt ein Bild), Netzschalter/Energie/Preis-Entitäten, Benachrichtigungsdienste, Spoolman, Assist-Sätze, Medienordner. ✓ in Ordnung, ! Hinweis, ✗ Fehler.
+- **Selbsttest** (*System*-Reiter oder Dienst `self_test`): Drucker und Klipper, Live-Verbindung, Firmware, freier Speicher am Drucker (Warnung unter 500 MiB; 2.4.0b4: auch der G-Code-Speicher und der Medienordner von Home Assistant mit der Zeitraffer-Sicherung – Warnung unter 2 GB oder 10 %), Moonraker-Integration (2.5.0b3: zählt nur ein Eintrag für denselben Drucker, als Hinweis), Kamera (holt ein Bild), Netzschalter/Energie/Preis-Entitäten, Benachrichtigungsdienste, Spoolman, Assist-Sätze, Medienordner. ✓ in Ordnung, ! Hinweis, ✗ Fehler.
 
 ## Statistik je Material
 

@@ -360,12 +360,10 @@ export default {
   "„Bild veraltet“ ab (s)": "“Görüntü eski” süresi (sn)",
   "Statisches Bild statt Kamera": "Kamera yerine sabit görüntü",
   "Erweitert": "Gelişmiş",
-  "Moonraker-Präfix": "Moonraker ön eki",
   "WLAN-Tracker": "Wi-Fi izleyici",
   "Angezeigte Dateien": "Gösterilen dosyalar",
   "Leer = automatisch erkannt": "Boş = otomatik algılanır",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Boş = ilk kurulan yazıcı. Birden fazla U1 varsa bu kartın hangisini göstereceğini burada seçin.",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Yalnızca Moonraker entegrasyonunun varlıkları için. Yazıcıyı yukarıda “Yazıcı” altında seçin.",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Başlıkta bağlantı göstergesi gösterir",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "Kafa adları ve sıcaklık ön ayarları YAML düzenleyicide",
   "Beim Antippen öffnen": "Dokununca aç",
@@ -502,7 +500,7 @@ export default {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Görüntünün kapsadığı yazıcı koordinatları. Boş = tam olarak tabla 0, 0, 270, 270. Tüm yazıcının fotoğrafı için örn. -40, -30, 310, 360.",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "Kamera algılanmadı. Sistem sekmesindeki öz test, entegrasyonun ne bulduğunu gösterir.",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Boş = otomatik (entegrasyonun kamera varlığı canlı yayını veya tek kareleri kendisi algılar)",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Boş = entegrasyonun kamerası (orijinal ve değiştirilmiş ürün yazılımını algılar), yoksa Moonraker entegrasyonununki",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Boş = entegrasyonun kamerası (orijinal ve değiştirilmiş ürün yazılımını algılar)",
   "Teil vergrößern": "Parçaya yakınlaştır",
   "Ganzes Druckbett": "Tüm baskı tablası",
   "Druck abbrechen": "Baskıyı iptal et",
@@ -918,5 +916,14 @@ export default {
   "Stunde": "Saat",
   "Minute": "Dakika",
   "Stunde wählen: innen 0–11, außen 12–23.": "Saati seçin: iç halka 0–11, dış halka 12–23.",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Dokunmak 5 dakikaya yuvarlar, sürüklemek dakikası dakikasına."
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Dokunmak 5 dakikaya yuvarlar, sürüklemek dakikası dakikasına.",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "Kamera baskıyı kontrol eder ve bir hata olduğunda (ör. spagetti) duraklatır. Filament yolunu izleyen dolanma algılamasından farklıdır.",
+  "KI-Kamera-Erkennung": "Yapay zekâ kamera algılama",
+  "Kamera prüft den Druck – nicht der Filamentweg": "Kamera baskıyı kontrol eder – filament yolunu değil",
+  "Spaghetti": "Spagetti",
+  "Verschmutztes Bett": "Kirli tabla",
+  "Rückstände": "Kalıntı",
+  "Lässt sich nur am Display des Druckers schalten.": "Yalnızca yazıcının ekranından değiştirilebilir.",
+  "nur am Drucker": "yalnızca yazıcıda"
 };

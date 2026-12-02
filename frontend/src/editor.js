@@ -30,7 +30,7 @@ export const FORM_LABELS = {
   camera_fit: "Skalierung", camera_height: "Bildhöhe (px)", refresh: "Bildrate (s)",
   stale_after: "„Bild veraltet“ ab (s)", printer_image: "Statisches Bild statt Kamera",
   device: "Drucker",
-  prefix: "Moonraker-Präfix", network_tracker: "WLAN-Tracker", files_limit: "Angezeigte Dateien",
+  network_tracker: "WLAN-Tracker", files_limit: "Angezeigte Dateien",
   navigation_path: "Beim Antippen öffnen", hide_filaments: "Filamente ausblenden",
   unlock_controls: "Regler nicht sperren",
   controls_lock: "Sperre für Regler",
@@ -57,9 +57,8 @@ export const FORM_LABELS = {
   light_entities: "Weitere Lampen mit dem Licht-Knopf",
 };
 export const FORM_HELPERS = {
-  camera: "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration",
+  camera: "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)",
   device: "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.",
-  prefix: "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.",
   network_tracker: "Zeigt einen Verbindungs-Chip in der Kopfzeile",
   hide: "Kopfnamen und Temperatur-Presets im YAML-Editor",
   layout: "Leer = Reiter. Tablet / Monitor: Kamera, Druckauftrag und Druckköpfe links, Reiter rechts (ab ca. 900 px Breite)",
@@ -138,11 +137,8 @@ export function configForm(mini) {
   const advanced = {
     type: "expandable", name: "advanced", flatten: true, title: tr("Erweitert"), icon: "mdi:cog-outline",
     schema: [
-      { name: "prefix", selector: { text: {} } },
-      ...(mini ? [] : [
-        { name: "network_tracker", selector: { entity: { domain: "device_tracker" } } },
-        { name: "files_limit", selector: { number: { min: 1, max: 100, mode: "box" } } },
-      ]),
+      { name: "network_tracker", selector: { entity: { domain: "device_tracker" } } },
+      { name: "files_limit", selector: { number: { min: 1, max: 100, mode: "box" } } },
     ],
   };
   if (section) {
@@ -170,7 +166,7 @@ export function configForm(mini) {
     { name: "accent_color", selector: { color_rgb: {} } },
     { name: "hide_filaments", selector: { boolean: {} } },
     { name: "navigation_path", selector: { text: {} } },
-    advanced,
+    // 2.5.0b3: without the Moonraker prefix the mini card has no advanced options left
   ] : [
     ...device,
     { type: "grid", name: "", schema: name },

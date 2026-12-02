@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Kammerheizung Filter"
+      },
+      "defect_detection": {
+        "name": "KI-Kamera-Erkennung"
+      },
+      "defect_noodle": {
+        "name": "KI-Erkennung: Spaghetti"
+      },
+      "defect_clean_bed": {
+        "name": "KI-Erkennung: verschmutztes Bett"
+      },
+      "defect_residue": {
+        "name": "KI-Erkennung: Rückstände"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Kammer kühlen",
           "preheat": "Kammer vorheizen",
           "hot": "Heiße Kammer"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "KI-Erkennung: Spaghetti – Empfindlichkeit",
+        "state": {
+          "low": "Niedrig",
+          "high": "Hoch"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "KI-Erkennung: verschmutztes Bett – Empfindlichkeit",
+        "state": {
+          "low": "Niedrig",
+          "high": "Hoch"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "KI-Erkennung: Rückstände – Empfindlichkeit",
+        "state": {
+          "low": "Niedrig",
+          "high": "Hoch"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Top Cover Kammer-Soll"
+      },
+      "defect_noodle_window": {
+        "name": "KI-Erkennung: Spaghetti – Prüffenster"
+      },
+      "defect_clean_bed_window": {
+        "name": "KI-Erkennung: verschmutztes Bett – Prüffenster"
+      },
+      "defect_residue_window": {
+        "name": "KI-Erkennung: Rückstände – Prüffenster"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Einstellung",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off oder entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off oder entangle_sensitivity. KI-Kamera-Erkennung: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Wert",
-          "description": "true/false; bei entangle_sensitivity low, medium oder high."
+          "description": "true/false; bei entangle_sensitivity low, medium oder high. KI-Erkennung: Empfindlichkeit low oder high, Prüffenster 1–20."
         },
         "config_entry_id": {
           "name": "Drucker",

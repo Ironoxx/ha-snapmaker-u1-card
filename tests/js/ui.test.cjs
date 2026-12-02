@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -29,7 +30,7 @@ add(`sensor.${P}_total_layer`, "130");
 add(`sensor.${P}_print_time_left`, "1.25");
 add(`sensor.${P}_print_eta`, "2026-10-12T18:30:00+00:00");
 add(`light.${P}_led_cavity_led`, "on");
-add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A" });
+add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A" }, "snapmaker_u1_card", "camera"); // 2.5.0b3: own camera, no Moonraker camera
 for (let i = 0; i < 4; i++) {
   const sfx = ["", "1", "2", "3"][i];
   add(`number.${P}_extruder${sfx}_target`, i === 1 ? "220" : "0", { min: 0, max: 300, step: 1 });
@@ -49,7 +50,7 @@ own("sensor.snapmaker_u1_card_zeitraffer", "0", { entry_id: "E1", videos: [], pl
 
 let lang = "de";
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: reg,
+  ...asMachine(states, reg),
   locale: { language: lang }, language: lang,
   callService: async () => {}, callWS: async (m) => ({ path: `${m.path}?authSig=X` }),
 });
@@ -128,7 +129,7 @@ assert.strictEqual(mini.getCardSize(), 2);
 let more = null;
 mini.addEventListener("hass-more-info", (e) => { more = e.detail.entityId; });
 R(mini).querySelector(".mini-name").click();
-assert.strictEqual(more, `sensor.${P}_printer_state`, "Antippen = Statusdialog");
+assert.strictEqual(more, "sensor.snapmaker_u1_card_maschine", "Antippen = Statusdialog (Maschinen-Sensor der Integration)");
 const miniNav = make("snapmaker-u1-mini-card", { navigation_path: "/drucker/0" });
 let nav = 0;
 w.addEventListener("location-changed", () => { nav++; });
@@ -142,7 +143,8 @@ const M = w.customElements.get("snapmaker-u1-mini-card");
 assert.strictEqual(C.getConfigElement, undefined, "alter Editor entfernt");
 const form = C.getConfigForm();
 const names = JSON.stringify(form.schema);
-for (const n of ["layout", "hide", "hide_overlay", "camera_mode", "prefix"]) assert.ok(names.includes(`"${n}"`), n);
+for (const n of ["layout", "hide", "hide_overlay", "camera_mode"]) assert.ok(names.includes(`"${n}"`), n);
+assert.ok(!names.includes('"prefix"'), "2.5.0b3: kein Moonraker-Präfix mehr im Editor");
 assert.strictEqual(form.computeLabel({ name: "layout" }), "Darstellung");
 assert.strictEqual(form.computeLabel({ name: "unbekannt" }), undefined);
 assert.ok(JSON.stringify(M.getConfigForm().schema).includes("navigation_path"));

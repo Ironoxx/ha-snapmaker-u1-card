@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Kabin ısıtıcısı filtresi"
+      },
+      "defect_detection": {
+        "name": "Yapay zekâ kamera algılama"
+      },
+      "defect_noodle": {
+        "name": "YZ algılama: spagetti"
+      },
+      "defect_clean_bed": {
+        "name": "YZ algılama: kirli tabla"
+      },
+      "defect_residue": {
+        "name": "YZ algılama: kalıntı"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Kabini soğut",
           "preheat": "Kabini ön ısıt",
           "hot": "Sıcak kabin"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "YZ algılama: spagetti – hassasiyet",
+        "state": {
+          "low": "Düşük",
+          "high": "Yüksek"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "YZ algılama: kirli tabla – hassasiyet",
+        "state": {
+          "low": "Düşük",
+          "high": "Yüksek"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "YZ algılama: kalıntı – hassasiyet",
+        "state": {
+          "low": "Düşük",
+          "high": "Yüksek"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Üst kapak kabin hedefi"
+      },
+      "defect_noodle_window": {
+        "name": "YZ algılama: spagetti – kontrol penceresi"
+      },
+      "defect_clean_bed_window": {
+        "name": "YZ algılama: kirli tabla – kontrol penceresi"
+      },
+      "defect_residue_window": {
+        "name": "YZ algılama: kalıntı – kontrol penceresi"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Tercih",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off veya entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off veya entangle_sensitivity. YZ kamera algılama: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Değer",
-          "description": "true/false; entangle_sensitivity için low, medium veya high."
+          "description": "true/false; entangle_sensitivity için low, medium veya high. YZ algılama: hassasiyet low veya high, kontrol penceresi 1–20."
         },
         "config_entry_id": {
           "name": "Yazıcı",

@@ -4,17 +4,18 @@
  *
  * Data sources, all through the Home Assistant connection (local, VPN and
  * Nabu Casa behave the same):
- *   - Moonraker integration: temperatures, state, controls, camera
- *   - snapmaker_u1_card:     loaded filaments, print files, print start
+ *   - snapmaker_u1_card: everything – printer values (one machine sensor), controls
+ *     (machine_command), camera, filaments, files, print start. 2.5.0b3 (#23): the
+ *     Moonraker integration is no longer read at all, so another Klipper printer in
+ *     it can never show up in this card.
  *
  * Minimal config:
  *   type: custom:snapmaker-u1-card
  *
  * Everything is detected automatically. Options only to override:
  *   device            printer (device ID, 2.4.1)            (the first printer)
- *   prefix            Moonraker entity prefix                (auto)
  *   camera            camera entity                          (auto)
- *   thumbnail         slicer preview                         (camera.<prefix>_thumbnail)
+ *   thumbnail         slicer preview                         (the integration's)
  *   filaments_sensor  filament sensor of the integration     (auto)
  *   files_sensor      file sensor of the integration         (auto)
  *   network_tracker   device_tracker for a WiFi chip         (off)
@@ -65,7 +66,7 @@
  */
 
 import { applyAccent } from "../accent.js";
-import { DOMAIN, SECTIONS, TAB_STORE } from "../const.js";
+import { DOMAIN, MACHINE_NS, SECTIONS, TAB_STORE } from "../const.js";
 import { configForm } from "../editor.js";
 import { toneThumb } from "../format.js";
 import { onLangLoaded, setLang } from "../i18n.js";
@@ -242,11 +243,10 @@ export class SnapmakerU1Card extends U1Base {
     const list = reg ? Object.values(reg) : [];
     const c = this._cfg;
 
-    let prefix = c.prefix;
-    if (!prefix) {
-      const hit = list.find((e) => e.platform === "moonraker" && /^sensor\..+_printer_state$/.test(e.entity_id));
-      prefix = hit ? hit.entity_id.slice("sensor.".length, -"_printer_state".length) : "snapmaker_u1";
-    }
+    // 2.5.0b3 (#23): printer values only from the integration's machine sensor. They are
+    // addressed as "<domain>.<MACHINE_NS>_<key>" (the key names of the Moonraker integration);
+    // the namespace matches no real entity, so nothing falls through to another printer.
+    const prefix = MACHINE_NS;
 
     // 2.4.1 (#19): one printer per card. Only the integration's entities of the chosen device
     // (option ``device``); without it those of the first printer, so a card never mixes two.
@@ -256,15 +256,9 @@ export class SnapmakerU1Card extends U1Base {
     const ownKey = (k) => (own.find((e) => e.translation_key === k) || {}).entity_id || null;
 
     // Camera: option, else the integration's own camera (detects stream / still
-    // images / stock firmware itself), else the Moonraker integration's camera.
+    // images / stock firmware itself). 2.5.0b3: no Moonraker camera any more.
     const ownCam = ownKey("camera");
-    let camera = c.camera || ownCam;
-    if (!camera) {
-      const cams = list.filter((e) => e.platform === "moonraker" && e.entity_id.startsWith("camera.")
-        && !/thumbnail/.test(e.entity_id));
-      const mine = cams.find((e) => e.entity_id.startsWith(`camera.${prefix}`)) || cams[0];
-      camera = mine ? mine.entity_id : `camera.${prefix}_kamera`;
-    }
+    const camera = c.camera || ownCam;
 
     // Second camera (paxx12 USB): the card can switch to it (camera button on the image)
     const cam2 = ownKey("camera2");

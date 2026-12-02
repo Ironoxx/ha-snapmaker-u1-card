@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
 const w = dom.window;
@@ -20,7 +21,7 @@ add(`sensor.${P}_current_print_state`, "standby");
 for (let i = 0; i < 4; i++) add(`number.${P}_extruder${["", "1", "2", "3"][i]}_target`, "0", { min: 0, max: 300, step: 1 });
 add(`number.${P}_bed_target`, "0", { min: 0, max: 120, step: 1 });
 const calls = [];
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" },
+const hass = () => ({ ...asMachine(states, reg), locale: { language: "de" },
   callService: async (...a) => { calls.push(a); } });
 const make = (cfg = {}) => {
   const c = w.document.createElement("snapmaker-u1-card");
@@ -31,8 +32,9 @@ const make = (cfg = {}) => {
 };
 const card = make();
 const R = () => card.shadowRoot.getElementById("u1card");
-const bedPreset = () => R().querySelector(`[data-set="number.${P}_bed_target"][data-value="55"]`);
-const range = () => R().querySelector(`input[data-num="number.${P}_bed_target"]`);
+// 2.5.0b3: sliders address the machine values (namespace u1m), set through machine_command
+const bedPreset = () => R().querySelector('[data-set="number.u1m_bed_target"][data-value="55"]');
+const range = () => R().querySelector('input[data-num="number.u1m_bed_target"]');
 
 // 1. Default: locked
 assert.ok(bedPreset().disabled && range().disabled, "Regler gesperrt");
@@ -49,7 +51,8 @@ assert.ok(!bedPreset().disabled && !range().disabled);
 assert.ok([...R().querySelectorAll("[data-su1-lock]")].every((b) => b.getAttribute("aria-pressed") === "true"));
 assert.match(R().querySelector("[data-su1-lock]").textContent, /Entsperrt/);
 bedPreset().click();
-assert.deepEqual(calls.pop().slice(0, 3), ["number", "set_value", { entity_id: `number.${P}_bed_target`, value: 55 }]);
+assert.deepEqual(JSON.parse(JSON.stringify(calls.pop().slice(0, 3))),
+  ["snapmaker_u1_card", "machine_command", { action: "set", target: "bed_target", value: 55, config_entry_id: "E1" }]);
 // Stays unlocked after a rebuild
 card._renderKey = null; card.hass = hass();
 assert.ok(!bedPreset().disabled, "Neuaufbau behaelt Freigabe");
@@ -75,7 +78,7 @@ assert.strictEqual(calls.pop()[2].value, 55);
 const free = make({ unlock_controls: true });
 const FR = free.shadowRoot.getElementById("u1card");
 assert.strictEqual(FR.querySelectorAll("[data-su1-lock]").length, 0);
-assert.ok(!FR.querySelector(`[data-set="number.${P}_bed_target"]`).disabled);
+assert.ok(!FR.querySelector('[data-set="number.u1m_bed_target"]').disabled);
 const off = make({ controls_lock: "off" });
 assert.strictEqual(off.shadowRoot.getElementById("u1card").querySelectorAll("[data-su1-lock]").length, 0, "controls_lock: off");
 

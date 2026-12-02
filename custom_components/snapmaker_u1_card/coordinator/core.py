@@ -610,7 +610,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         try:
             heater = self.chamber_heater
             status = await self.client.query_objects(
-                "print_task_config", "purifier",
+                # 2.5.0b3 (#22): defect_detection rides along in the same query (no extra request)
+                "print_task_config", "purifier", "defect_detection",
                 fields=self._with_machine_fields({
                     **({f"heater_generic {heater['name']}": ("temperature", "target", "power")} if heater else {}),
                     **({f"output_pin {heater['filter']}": ("value",)} if heater and heater.get("filter") else {}),
@@ -695,7 +696,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             online=True,
             targets=targets,
             slots=slots,
-            preferences=parse_preferences(ptc),
+            preferences=parse_preferences(ptc, status.get("defect_detection")),
             map_table=list(ptc.get("extruder_map_table") or [])[:8],
             tool_changes=tool_changes,
             print_state=print_state,

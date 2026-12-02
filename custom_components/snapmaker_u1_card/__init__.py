@@ -59,7 +59,15 @@ from .const import (
 from .coordinator import U1Coordinator
 from .i18n import tr
 from .layer_view import LayerView, TempsView
-from .parsing import ENTANGLE_SENSITIVITIES, PRINTER_PREFERENCES
+from .parsing import (
+    DEFECT_NUMBERS,
+    DEFECT_SELECTS,
+    DEFECT_SENSITIVITIES,
+    DEFECT_SWITCHES,
+    DEFECT_WINDOW,
+    ENTANGLE_SENSITIVITIES,
+    PRINTER_PREFERENCES,
+)
 from .screen_view import ScreenSnapshotView, ScreenTouchView
 from .stats import MAINTENANCE_ITEMS
 from .upload import UploadView
@@ -129,9 +137,11 @@ SET_SPOOL_SCHEMA = vol.Schema(
 )
 SET_PREFERENCE_SCHEMA = vol.Schema(
     {
-        vol.Required("preference"): vol.In([*PRINTER_PREFERENCES, "entangle_sensitivity"]),
-        # bool for switches, low | medium | high for entangle_sensitivity
-        vol.Required("value"): vol.Any(cv.boolean, vol.In(ENTANGLE_SENSITIVITIES)),
+        vol.Required("preference"): vol.In([*PRINTER_PREFERENCES, "entangle_sensitivity",
+                                            *DEFECT_SWITCHES, *DEFECT_SELECTS, *DEFECT_NUMBERS]),
+        # bool for switches, low | medium | high for entangle_sensitivity, low | high for the
+        # AI detection, 1–20 for its check windows – checked per key in the handler
+        vol.Required("value"): vol.Any(bool, int, str),
         vol.Optional(ATTR_ENTRY): cv.string,
     }
 )
@@ -363,8 +373,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if key == "entangle_sensitivity":
             if value not in ENTANGLE_SENSITIVITIES:
                 raise ServiceValidationError("value: low | medium | high")
-        elif not isinstance(value, bool):
-            raise ServiceValidationError("value: true | false")
+        elif key in DEFECT_SELECTS:
+            if value not in DEFECT_SENSITIVITIES:
+                raise ServiceValidationError("value: low | high")
+        elif key in DEFECT_NUMBERS:
+            # 2.5.0b3: check window 1–20 (a text field may send "10")
+            try:
+                value = int(value) if not isinstance(value, bool) else None
+            except (TypeError, ValueError):
+                value = None
+            if value is None or not DEFECT_WINDOW[0] <= value <= DEFECT_WINDOW[1]:
+                raise ServiceValidationError("value: 1–20")
+        else:
+            try:
+                value = cv.boolean(value)
+            except vol.Invalid as err:
+                raise ServiceValidationError("value: true | false") from err
         await coordinator.async_set_preference(key, value)
 
     async def set_filament(call: ServiceCall) -> None:

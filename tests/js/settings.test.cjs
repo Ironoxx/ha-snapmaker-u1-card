@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -22,7 +23,7 @@ const add = (id, state, attrs = {}, platform = "moonraker", tk) => {
 const own = (id, state, attrs, tk) => add(id, state, attrs, "snapmaker_u1_card", tk);
 add(`sensor.${P}_printer_state`, "ready");
 add(`sensor.${P}_current_print_state`, "standby");
-add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A" });
+add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A" }, "snapmaker_u1_card", "camera"); // 2.5.0b3: own camera, no Moonraker camera
 for (let i = 0; i < 4; i++) add(`number.${P}_extruder${["", "1", "2", "3"][i]}_target`, "0", { min: 0, max: 300, step: 1 });
 const RFID = { official: true, vendor: "Snapmaker", manufacturer: "Polymaker", sku: 900001, weight_g: 1000, length_m: 330,
   diameter_mm: 1.75, nozzle_temp: [190, 230], first_layer_temp: 220, other_layer_temp: 210, bed_temp: 60,
@@ -41,7 +42,7 @@ own("sensor.snapmaker_u1_card_druckdateien", "0", { entry_id: "E1", files: [] },
 let lang = "de";
 const calls = [];
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: reg,
+  ...asMachine(states, reg),
   locale: { language: lang }, language: lang,
   callService: async (...a) => { calls.push(a); },
 });
@@ -76,6 +77,27 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   states["sensor.snapmaker_u1_card_filamente"].attributes.preferences = { bed_leveling: false };
   card.hass = hass();
   assert.ok(!R().querySelector("[data-prefset]"), "hidden on old firmware");
+  // 2.5.0b3 (#22): AI camera detection next to the entangle detection (firmware with defect_detection)
+  assert.ok(!R().querySelector('[data-prefset="defect_detection"]'), "ohne defect_detection keine KI-Zeilen");
+  const ai = { defect_detection: true, defect_noodle: true, defect_noodle_sensitivity: "low", defect_clean_bed: true,
+    defect_clean_bed_sensitivity: "high", defect_residue: false, defect_residue_sensitivity: "low", defect_nozzle: false };
+  states["sensor.snapmaker_u1_card_filamente"].attributes.preferences = { ...prefs, ...ai };
+  card.hass = hass();
+  assert.match(R().textContent, /KI-Kamera-Erkennung/);
+  assert.match(R().textContent, /nicht der Filamentweg/, "Abgrenzung zur Verhedderungs-Erkennung");
+  assert.ok(R().querySelector('[data-defectsen="noodle"][data-value="low"]').classList.contains("sel"));
+  assert.ok(!R().querySelector('[data-defectsen="residue"]'), "Empfindlichkeit nur bei eingeschalteter Art");
+  assert.match(R().textContent, /nur am Drucker/, "Düse nur angezeigt");
+  R().querySelector('[data-defectsen="clean_bed"][data-value="low"]').click();
+  await flush();
+  assert.deepStrictEqual(plain(calls.pop().slice(0, 3)), ["snapmaker_u1_card", "set_preference",
+    { preference: "defect_clean_bed_sensitivity", value: "low", config_entry_id: "E1" }]);
+  chip("defect_residue").click();
+  await flush();
+  assert.deepStrictEqual(plain(calls.pop()[2]), { preference: "defect_residue", value: true, config_entry_id: "E1" });
+  states["sensor.snapmaker_u1_card_filamente"].attributes.preferences = { ...prefs, ...ai, defect_detection: false };
+  card.hass = hass();
+  assert.ok(chip("defect_detection") && !R().querySelector("[data-defectsen]") && !chip("defect_noodle"), "aus: nur der Hauptschalter");
   states["sensor.snapmaker_u1_card_filamente"].attributes.preferences = prefs;
   card.hass = hass();
 

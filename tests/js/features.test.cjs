@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -37,7 +38,7 @@ const add = (id, state, attrs = {}, platform = "moonraker", tk) => {
 const own = (id, state, attrs, tk) => add(id, state, attrs, "snapmaker_u1_card", tk);
 add(`sensor.${P}_printer_state`, "ready");
 add(`sensor.${P}_current_print_state`, "standby");
-add(`camera.${P}_webcam`, "idle", {});
+add(`camera.${P}_webcam`, "idle", {}, "snapmaker_u1_card", "camera"); // 2.5.0b3: own camera, no Moonraker camera
 for (let i = 0; i < 4; i++) add(`number.${P}_extruder${["", "1", "2", "3"][i]}_target`, "0", { min: 0, max: 300, step: 1 });
 const slots = [0, 1, 2, 3].map((i) => ({ index: i, loaded: i < 3, type: i < 3 ? "PLA" : null, sub_type: null,
   vendor: "Generic", color: ["#000000", "#D32F2F", "#FFFFFF", null][i], colors: [], official: false }));
@@ -84,7 +85,7 @@ own("sensor.snapmaker_u1_card_zeitraffer", "2", { entry_id: "E1", url: "/api/sna
 let lang = "de";
 const calls = [], ws = [];
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: lang }, language: lang,
+  ...asMachine(states, reg), locale: { language: lang }, language: lang,
   auth: { data: { access_token: "TOKEN" }, expired: false },
   callService: async (...a) => { calls.push(a); return {}; },
   callWS: async (m) => { ws.push(m); return { url: "/media/local/snapmaker_u1/x.mp4?authSig=Y", mime_type: "video/mp4" }; },

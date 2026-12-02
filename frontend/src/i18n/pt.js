@@ -360,12 +360,10 @@ export default {
   "„Bild veraltet“ ab (s)": "«Imagem desatualizada» após (s)",
   "Statisches Bild statt Kamera": "Imagem estática em vez da câmara",
   "Erweitert": "Avançado",
-  "Moonraker-Präfix": "Prefixo do Moonraker",
   "WLAN-Tracker": "Rastreador Wi-Fi",
   "Angezeigte Dateien": "Ficheiros mostrados",
   "Leer = automatisch erkannt": "Vazio = deteção automática",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Vazio = a primeira impressora configurada. Com várias U1, escolha aqui qual este cartão mostra.",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Só para entidades da integração Moonraker. A impressora escolhe-se acima em «Impressora».",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Mostra um indicador de ligação no cabeçalho",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "Nomes das cabeças e predefinições de temperatura no editor YAML",
   "Beim Antippen öffnen": "Abrir ao tocar",
@@ -502,7 +500,7 @@ export default {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Coordenadas da impressora que a imagem abrange. Vazio = exatamente a placa 0, 0, 270, 270. Para uma foto da impressora inteira p. ex. -40, -30, 310, 360.",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "Nenhuma câmara detetada. O autoteste no separador Sistema mostra o que a integração encontrou.",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Vazio = automático (a entidade de câmara da integração deteta sozinha vídeo em direto ou imagens fixas)",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Vazio = a câmara da integração (deteta firmware original e modificado); caso contrário, a da integração Moonraker",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Vazio = a câmara da integração (deteta firmware original e modificado)",
   "Teil vergrößern": "Ampliar para a peça",
   "Ganzes Druckbett": "Placa inteira",
   "Druck abbrechen": "Cancelar impressão",
@@ -918,5 +916,14 @@ export default {
   "Stunde": "Hora",
   "Minute": "Minuto",
   "Stunde wählen: innen 0–11, außen 12–23.": "Escolha a hora: dentro 0–11, fora 12–23.",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Um toque ajusta a 5 minutos; arrastar é exato ao minuto."
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Um toque ajusta a 5 minutos; arrastar é exato ao minuto.",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "A câmara verifica a impressão e pausa perante um defeito (p. ex. esparguete). Ao contrário da deteção de emaranhamento, que vigia o percurso do filamento.",
+  "KI-Kamera-Erkennung": "Deteção IA por câmara",
+  "Kamera prüft den Druck – nicht der Filamentweg": "A câmara verifica a impressão – não o percurso do filamento",
+  "Spaghetti": "Esparguete",
+  "Verschmutztes Bett": "Mesa suja",
+  "Rückstände": "Resíduos",
+  "Lässt sich nur am Display des Druckers schalten.": "Só pode ser alterado no ecrã da impressora.",
+  "nur am Drucker": "só na impressora"
 };

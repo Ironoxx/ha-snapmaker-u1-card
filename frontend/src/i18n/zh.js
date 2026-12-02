@@ -360,12 +360,10 @@ export default {
   "„Bild veraltet“ ab (s)": "图像超过多少秒后视为过期",
   "Statisches Bild statt Kamera": "静态图像代替相机",
   "Erweitert": "高级",
-  "Moonraker-Präfix": "Moonraker 前缀",
   "WLAN-Tracker": "Wi-Fi 跟踪器",
   "Angezeigte Dateien": "显示的文件",
   "Leer = automatisch erkannt": "空=自动检测到",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "留空 = 第一台已设置的打印机。有多台 U1 时，在此选择此卡片显示哪一台。",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "仅用于 Moonraker 集成的实体。打印机请在上方“打印机”中选择。",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "在标题栏显示连接状态标记",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "YAML 编辑器中的打印头名称和温度预设",
   "Beim Antippen öffnen": "点击打开",
@@ -502,7 +500,7 @@ export default {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "图片覆盖的打印机坐标范围。留空=标准打印平台坐标 0, 0, 270, 270。若显示整台打印机，例如 -40, -30, 310, 360。",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "未检测到摄像头。系统标签页中的自检会显示集成检测到的内容。",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "留空=自动（集成的摄像头实体会自动检测实时流或静态图像）",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "留空=使用集成摄像头（可识别原厂和改版固件）；否则使用 Moonraker 集成摄像头。",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "留空=使用集成摄像头（可识别原厂和改版固件）。",
   "Teil vergrößern": "放大到该部分",
   "Ganzes Druckbett": "整个打印平台",
   "Druck abbrechen": "取消打印",
@@ -918,5 +916,14 @@ export default {
   "Stunde": "小时",
   "Minute": "分钟",
   "Stunde wählen: innen 0–11, außen 12–23.": "选择小时：内圈 0–11，外圈 12–23。",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "点按以 5 分钟为单位，拖动可精确到分钟。"
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "点按以 5 分钟为单位，拖动可精确到分钟。",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "摄像头检查打印，发现缺陷（如炒面）时暂停。不同于监控耗材路径的缠绕检测。",
+  "KI-Kamera-Erkennung": "AI 摄像头检测",
+  "Kamera prüft den Druck – nicht der Filamentweg": "摄像头检查打印 – 而非耗材路径",
+  "Spaghetti": "炒面",
+  "Verschmutztes Bett": "打印床脏污",
+  "Rückstände": "残留物",
+  "Lässt sich nur am Display des Druckers schalten.": "只能在打印机屏幕上切换。",
+  "nur am Drucker": "仅限打印机上"
 };

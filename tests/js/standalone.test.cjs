@@ -66,44 +66,47 @@ assert.strictEqual(Math.round(d.progress), 43);
 assert.strictEqual(d.layer, 12);
 assert.ok(!/nicht erreichbar/.test(R().textContent), "kein Offline-Hinweis");
 assert.ok(R().textContent.includes("dog"), "Dateiname");
-const bed = card._st("number.snapmaker_u1_card_bed_target") || card._st("number.snapmaker_u1_bed_target");
+const bed = card._st("number.u1m_bed_target");
 assert.strictEqual(bed.state, "60");
 assert.strictEqual(bed.attributes.max, 120, "Regler-Bereich aus attrs");
-assert.strictEqual(card._st("sensor.snapmaker_u1_bed_target"), card._st("sensor.snapmaker_u1_bed_target"), "stabiles Objekt");
-assert.strictEqual(card._st("sensor.snapmaker_u1_nothing"), undefined, "unbekannter Schlüssel");
+assert.strictEqual(card._st("sensor.u1m_bed_target"), card._st("sensor.u1m_bed_target"), "stabiles Objekt");
+assert.strictEqual(card._st("sensor.u1m_nothing"), undefined, "unbekannter Schlüssel");
 
 // 2. Controls go to machine_command
 R().querySelector("[data-act=pause]").click();
 assert.deepStrictEqual(plain(last()), ["snapmaker_u1_card", "machine_command", { action: "pause", config_entry_id: "E1" }]);
-card._setNumber("number.snapmaker_u1_bed_target", "65");
+card._setNumber("number.u1m_bed_target", "65");
 assert.deepStrictEqual(plain(last()), ["snapmaker_u1_card", "machine_command",
   { action: "set", target: "bed_target", value: 65, config_entry_id: "E1" }]);
 card._press("home_x_axis");
 assert.deepStrictEqual(plain(last()).slice(2), [{ action: "home", target: "x", config_entry_id: "E1" }]);
 card._toggleLight();
 assert.deepStrictEqual(plain(last()).slice(2), [{ action: "switch", target: "led_cavity_led", value: true, config_entry_id: "E1" }]);
-card._toggleEntity("switch.snapmaker_u1_output_pin_e0_heat_sw");
+card._toggleEntity("switch.u1m_output_pin_e0_heat_sw");
 assert.deepStrictEqual(plain(last()).slice(2), [{ action: "switch", target: "output_pin_e0_heat_sw", value: true, config_entry_id: "E1" }]);
 // a slider from the machine values is rendered
-assert.ok(R().querySelector('input[data-num="number.snapmaker_u1_extruder_target"]'), "Düsen-Regler");
+assert.ok(R().querySelector('input[data-num="number.u1m_extruder_target"]'), "Düsen-Regler");
 
-// 3. Own values beat a Moonraker entity of the same name
+// 3. 2.5.0b3 (#23): a Moonraker entity is never read – not even one with the old name
 states["sensor.snapmaker_u1_printer_state"] = { entity_id: "sensor.snapmaker_u1_printer_state", state: "shutdown", attributes: {} };
 reg["sensor.snapmaker_u1_printer_state"] = { entity_id: "sensor.snapmaker_u1_printer_state", platform: "moonraker" };
 card.hass = hass();
-assert.strictEqual(card._st("sensor.snapmaker_u1_printer_state").state, "ready", "eigene Werte zuerst");
+assert.strictEqual(card._ents.prefix, "u1m", "kein Moonraker-Präfix");
+assert.strictEqual(card._st("sensor.u1m_printer_state").state, "ready", "eigene Werte");
 
-// 4. Machine sensor unavailable (printer off): falls back to the Moonraker entities
+// 4. Machine sensor unavailable (printer off): offline, no fallback to Moonraker entities
 states["sensor.snapmaker_u1_card_printer_values"] = { entity_id: "sensor.snapmaker_u1_card_printer_values", state: "unavailable", attributes: {} };
 card.hass = hass();
-assert.strictEqual(card._st("sensor.snapmaker_u1_printer_state").state, "shutdown", "Rückfall Moonraker");
+assert.strictEqual(card._st("sensor.u1m_printer_state"), undefined, "kein Rückfall auf Moonraker");
+assert.ok(!card._d.online, "offline");
 
-// 5. Older backend without the service: old entity services
+// 5. Without the service (very old backend): no button entities are pressed
 states["sensor.snapmaker_u1_card_printer_values"] = { entity_id: "sensor.snapmaker_u1_card_printer_values", state: "ready", attributes: { values, attrs, entry_id: "E1" } };
 services = {};
 card.hass = hass();
+const before = calls.length;
 card._press("cancel_print");
-assert.deepStrictEqual(plain(last()), ["button", "press", { entity_id: "button.snapmaker_u1_cancel_print" }]);
+assert.strictEqual(calls.length, before, "kein Moonraker-Knopf");
 
 // 6. Stepper temperatures appear once the motors are on (null before): the row is added
 const sys = () => card.shadowRoot.querySelector("[data-su1=stepx]");

@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
@@ -25,7 +26,7 @@ add("sensor.snapmaker_u1_card_druckdateien", "0", { entry_id: "E1", files: [], v
 const OWN = "camera.snapmaker_u1_card_kamera";
 add(OWN, "idle", { entity_picture: "/api/camera_proxy/own?token=B", access_token: "B", mode: "wake" }, "snapmaker_u1_card", "camera");
 
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" }, callService: async () => {} });
+const hass = () => ({ ...asMachine(states, reg), locale: { language: "de" }, callService: async () => {} });
 const make = (cfg = {}) => {
   const c = w.document.createElement("snapmaker-u1-card");
   c.setConfig({ type: "custom:snapmaker-u1-card", ...cfg });
@@ -65,8 +66,8 @@ assert.ok(!R.querySelector("img[data-live]"), "no camera image");
 assert.match(R.querySelector(".no-cam").textContent, /Keine Kamera erkannt/);
 assert.ok(R.querySelector('.no-cam [data-act="light"]'), "light button stays");
 
-// without own camera entity (older integration): Moonraker camera as before
+// 2.5.0b3 (#23): without own camera entity no Moonraker camera (it may belong to another printer)
 delete reg[OWN]; delete states[OWN];
 card = make();
-assert.strictEqual(card._ents.camera, `camera.${P}_webcam`);
+assert.strictEqual(card._ents.camera, null);
 console.log("CAMERA OK – own entity preferred, auto, direct stream only when live, no-camera hint");

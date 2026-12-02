@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.5.0b2";
+  var CARD_VERSION = "2.5.0b3";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -50,6 +50,7 @@
     unknown: ["Unbekannt", ""]
   };
   var LAYER_PALETTE = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#6d4c41"];
+  var MACHINE_NS = "u1m";
   var maintGuideUrl = (lang) => `https://wiki.snapmaker.com/${String(lang || "").startsWith("zh") ? "zh" : "en"}/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide`;
   var MAINT_LABELS = {
     plate: "Druckplatte reinigen",
@@ -72,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.a8833ac1.json",
-    "fr": "fr.4504a17c.json",
-    "it": "it.87288158.json",
-    "nl": "nl.27ee349c.json",
-    "pt": "pt.7f4ada04.json",
-    "tr": "tr.3f62b340.json",
-    "zh": "zh.fface7ef.json"
+    "es": "es.9d3efa30.json",
+    "fr": "fr.495e6905.json",
+    "it": "it.d138d993.json",
+    "nl": "nl.df72b301.json",
+    "pt": "pt.ab9cf7c6.json",
+    "tr": "tr.dd286683.json",
+    "zh": "zh.b2deeb14.json"
   };
 
   // frontend/src/i18n.js
@@ -491,13 +492,9 @@
     "Bildrate (s)": "Frame interval (s)",
     "„Bild veraltet“ ab (s)": "“Image stale” after (s)",
     "Statisches Bild statt Kamera": "Static image instead of camera",
-    "Erweitert": "Advanced",
-    "Moonraker-Präfix": "Moonraker prefix",
-    "WLAN-Tracker": "Wi-Fi tracker",
     "Angezeigte Dateien": "Files shown",
     "Leer = automatisch erkannt": "Empty = detected automatically",
     "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Empty = the first printer set up. With several U1 choose here which one this card shows.",
-    "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Only for entities of the Moonraker integration. Choose the printer above under “Printer”.",
     "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Shows a connection chip in the header",
     "Kopfnamen und Temperatur-Presets im YAML-Editor": "Head names and temperature presets in the YAML editor",
     "Beim Antippen öffnen": "Open on tap",
@@ -634,7 +631,7 @@
     "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Printer coordinates the image covers. Empty = exactly the plate 0, 0, 270, 270. For a photo of the whole printer e.g. -40, -30, 310, 360.",
     "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "No camera detected. The self test in the System tab shows what the integration found.",
     "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Empty = automatic (the integration's camera entity detects live stream or still images itself)",
-    "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Empty = the integration's camera (detects stock and modified firmware), else the Moonraker integration's",
+    "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Empty = the integration's camera (detects stock and modified firmware)",
     "Teil vergrößern": "Zoom to the part",
     "Ganzes Druckbett": "Whole build plate",
     "Druck abbrechen": "Cancel print",
@@ -1052,7 +1049,16 @@
     "Stunde": "Hour",
     "Minute": "Minute",
     "Stunde wählen: innen 0–11, außen 12–23.": "Pick the hour: inner ring 0–11, outer ring 12–23.",
-    "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "A tap snaps to 5 minutes, dragging is exact to the minute."
+    "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "A tap snaps to 5 minutes, dragging is exact to the minute.",
+    // 2.5.0b3: AI camera detection (#22)
+    "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "The camera checks the print and pauses on a defect (e.g. spaghetti). Unlike the entangle detection, which watches the filament path.",
+    "KI-Kamera-Erkennung": "AI camera detection",
+    "Kamera prüft den Druck – nicht der Filamentweg": "The camera checks the print – not the filament path",
+    "Spaghetti": "Spaghetti",
+    "Verschmutztes Bett": "Dirty bed",
+    "Rückstände": "Residue",
+    "Lässt sich nur am Display des Druckers schalten.": "Can only be switched on the printer's display.",
+    "nur am Drucker": "printer only"
   };
 
   // frontend/src/accent.js
@@ -1151,7 +1157,6 @@
     stale_after: "„Bild veraltet“ ab (s)",
     printer_image: "Statisches Bild statt Kamera",
     device: "Drucker",
-    prefix: "Moonraker-Präfix",
     network_tracker: "WLAN-Tracker",
     files_limit: "Angezeigte Dateien",
     navigation_path: "Beim Antippen öffnen",
@@ -1181,9 +1186,8 @@
     light_entities: "Weitere Lampen mit dem Licht-Knopf"
   };
   var FORM_HELPERS = {
-    camera: "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration",
+    camera: "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)",
     device: "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.",
-    prefix: "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.",
     network_tracker: "Zeigt einen Verbindungs-Chip in der Kopfzeile",
     hide: "Kopfnamen und Temperatur-Presets im YAML-Editor",
     layout: "Leer = Reiter. Tablet / Monitor: Kamera, Druckauftrag und Druckköpfe links, Reiter rechts (ab ca. 900 px Breite)",
@@ -1267,11 +1271,8 @@
       title: tr("Erweitert"),
       icon: "mdi:cog-outline",
       schema: [
-        { name: "prefix", selector: { text: {} } },
-        ...mini ? [] : [
-          { name: "network_tracker", selector: { entity: { domain: "device_tracker" } } },
-          { name: "files_limit", selector: { number: { min: 1, max: 100, mode: "box" } } }
-        ]
+        { name: "network_tracker", selector: { entity: { domain: "device_tracker" } } },
+        { name: "files_limit", selector: { number: { min: 1, max: 100, mode: "box" } } }
       ]
     };
     if (section) {
@@ -1311,8 +1312,8 @@
       { name: "printer_name", selector: { text: {} } },
       { name: "accent_color", selector: { color_rgb: {} } },
       { name: "hide_filaments", selector: { boolean: {} } },
-      { name: "navigation_path", selector: { text: {} } },
-      advanced
+      { name: "navigation_path", selector: { text: {} } }
+      // 2.5.0b3: without the Moonraker prefix the mini card has no advanced options left
     ] : [
       ...device,
       { type: "grid", name: "", schema: name },
@@ -1511,31 +1512,25 @@
     /**
      * State of an entity. Since 2.0 the integration reads the printer values itself
      * and hands them over in one sensor (``values``/``attrs``, keyed like the
-     * Moonraker integration's entities): ``<domain>.<prefix>_<key>`` is answered
-     * from there first, the Moonraker integration is only the fallback.
+     * Moonraker integration's entities): ``<domain>.<MACHINE_NS>_<key>`` is answered
+     * from there only. 2.5.0b3 (#23): no fallback to the Moonraker integration – a
+     * missing value (printer off) is simply unknown, never another printer's.
      */
     _st(id) {
       const h = this._hass;
-      if (!h) return void 0;
-      const m = id && this._machine();
-      if (m) {
-        const dot = id.indexOf(".");
-        if (dot > 0 && id.startsWith(m.pre, dot)) {
-          const key = id.slice(dot + m.pre.length);
-          if (Object.prototype.hasOwnProperty.call(m.values, key)) {
-            let e = m.cache.get(id);
-            if (!e) {
-              const real = h.states[id];
-              e = {
-                entity_id: id,
-                state: String(m.values[key]),
-                attributes: { ...real && real.attributes, ...m.attrs[key] || {} }
-              };
-              m.cache.set(id, e);
-            }
-            return e;
-          }
+      if (!h || !id) return void 0;
+      const dot = id.indexOf(".");
+      const pre = `.${this._ents ? this._ents.prefix : MACHINE_NS}_`;
+      if (dot > 0 && id.startsWith(pre, dot)) {
+        const m = this._machine();
+        const key = id.slice(dot + pre.length);
+        if (!m || !Object.prototype.hasOwnProperty.call(m.values, key)) return void 0;
+        let e = m.cache.get(id);
+        if (!e) {
+          e = { entity_id: id, state: String(m.values[key]), attributes: { ...m.attrs[key] || {} } };
+          m.cache.set(id, e);
         }
+        return e;
       }
       return h.states[id];
     }
@@ -1575,7 +1570,7 @@
       const f = m && m.values.filament_feed;
       return f && typeof f === "object" ? f[String(idx)] || null : null;
     }
-    /** Controls through the integration (2.0) instead of the Moonraker integration's entities. */
+    /** Controls through the integration's machine_command service (the only way since 2.5.0b3). */
     _ownControl() {
       const sv = this._hass && this._hass.services && this._hass.services.snapmaker_u1_card;
       return !!(sv && sv.machine_command && this._machine());
@@ -1609,7 +1604,7 @@
       return Number.isNaN(f) ? fb : f;
     }
     _p(n) {
-      return `${this._ents ? this._ents.prefix : "snapmaker_u1"}_${n}`;
+      return `${this._ents ? this._ents.prefix : MACHINE_NS}_${n}`;
     }
     /** Spoolman data from the integration; null if not configured. */
     _spoolman() {
@@ -1714,7 +1709,7 @@
         // Durations in minutes (fmtMin). The unit comes from the entity: users can
         // change the display unit, and the own sensor (min) differs from Moonraker's (h).
         elapsed: this._minutes(`sensor.${P("print_duration")}`, "min", 0),
-        // Remaining/finish time: own sensors (file time profile), else the Moonraker integration
+        // Remaining/finish time: own sensors (file time profile), else the machine values
         remaining: (() => {
           const v = this._ents.remaining && this._minutes(this._ents.remaining, "min");
           return v !== null && v !== void 0 ? v : this._minutes(`sensor.${P("print_time_left")}`, "h", 0);
@@ -1960,7 +1955,6 @@
     _press(name) {
       const own = this._ownControl() && OWN_BUTTONS[name];
       if (own) this._machineCommand(...own);
-      else this._hass.callService("button", "press", { entity_id: `button.${this._p(name)}` });
     }
     /** Key of a machine value for an entity id of the printer (``number.<prefix>_bed_target`` → ``bed_target``). */
     _machineKey(entity) {
@@ -1978,10 +1972,9 @@
       }
       const key = this._machineKey(entity);
       if (key) this._machineCommand("set", key, Number(value));
-      else this._hass.callService("number", "set_value", { entity_id: entity, value: Number(value) });
     }
     // ── Pending commands ──────────────────────────────────────────────────────
-    // Pause parks the head first and the Moonraker integration polls: without
+    // Pause parks the head first and the printer confirms late: without
     // feedback a tap looks ignored. A pending command shows at once that it was
     // sent ("Pausiere …", light already toggled) until the printer confirms it.
     /** key: "pause" | "resume" | "cancel" | "light" | "t:<entity>"; done(d) = confirmed. */
@@ -2123,7 +2116,6 @@
       const want = !this._d.light;
       const light = `light.${this._p("led_cavity_led")}`;
       if (this._machineKey(light)) this._machineCommand("switch", "led_cavity_led", want);
-      else this._hass.callService("light", "toggle", { entity_id: light });
       const extra = (Array.isArray(this._cfg.light_entities) ? this._cfg.light_entities : [this._cfg.light_entities]).filter((e) => typeof e === "string" && e.includes("."));
       if (extra.length) this._hass.callService("homeassistant", want ? "turn_on" : "turn_off", { entity_id: extra });
       if (!this._pending) this._pending = /* @__PURE__ */ new Map();
@@ -3380,7 +3372,7 @@
           <div class="body rows">
             ${this._ents.firmware ? this._row(tr("Firmware"), `<span data-su1="fw">${this._fwText()}</span>`, this._ents.firmware) : ""}
             ${this._ents.live ? this._row(tr("Live-Verbindung"), `<span data-su1="live">${this._liveText()}</span>`, this._ents.live) : ""}
-            ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, `sensor.${this._p("printer_state")}`)}
+            ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, this._ents.machine)}
             ${this._row(tr("Meldung"), `<span data-su1="msg" style="font-family:var(--u1-font)">${esc(d.message || "—")}</span>`)}
             ${this._row(tr("Idle-Status"), `<span data-su1="idle">${esc(d.idleTimeout)}</span>`)}
             ${this._row(tr("MCU Host (Last / Wach)"), `<span data-su1="mcuhost">${num(d.mcuLoad, 2, "%")} / ${num(d.mcuAwake, 2, "%")}</span>`, null, mcuTip)}
@@ -3424,7 +3416,30 @@
         <span class="v"><button type="button" class="chip" data-prefset="${k}" aria-pressed="${p[k] ? "true" : "false"}"${off ? " disabled" : ""}>${p[k] ? tr("An") : tr("Aus")}</button></span></div>`).join("");
       const sen = p.entangle_detect && p.entangle_sensitivity ? `<div class="row"><span class="k">${tr("Empfindlichkeit")}</span>
         <span class="v chip-row">${[["low", tr("Niedrig")], ["medium", tr("Mittel")], ["high", tr("Hoch")]].map(([v, l]) => `<button type="button" class="chip ${p.entangle_sensitivity === v ? "sel" : ""}" data-prefsen="${v}"${off ? " disabled" : ""}>${l}</button>`).join("")}</span></div>` : "";
-      return `<div class="t-label" style="padding-top:8px">${tr("Druckereinstellungen")}</div>${rows}${sen}`;
+      return `<div class="t-label" style="padding-top:8px">${tr("Druckereinstellungen")}</div>${rows}${sen}${this._defectHtml(p, off)}`;
+    }
+    /**
+     * 2.5.0b3 (#22): the camera's AI detection (defect_detection) next to the entangle detection –
+     * main switch, then spaghetti / dirty bed / residue with low | high. Only on firmware that
+     * reports it. The nozzle check cannot be switched by command: shown, not switchable.
+     */
+    _defectHtml(p, off) {
+      if (p.defect_detection === null || p.defect_detection === void 0) return "";
+      const chip = (key, on) => `<button type="button" class="chip" data-prefset="${key}" aria-pressed="${on ? "true" : "false"}"${off ? " disabled" : ""}>${on ? tr("An") : tr("Aus")}</button>`;
+      const main = `<div class="row" title="${esc(tr("Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht."))}">
+        <span class="k defect-k">${tr("KI-Kamera-Erkennung")}<small class="t-label" style="display:block">${tr("Kamera prüft den Druck – nicht der Filamentweg")}</small></span>
+        <span class="v">${chip("defect_detection", p.defect_detection)}</span></div>`;
+      if (!p.defect_detection) return main;
+      const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Verschmutztes Bett")], ["residue", tr("Rückstände")]].filter(([k]) => p[`defect_${k}`] !== null && p[`defect_${k}`] !== void 0);
+      const rows = kinds.map(([k, label]) => {
+        const on = p[`defect_${k}`];
+        const sen = p[`defect_${k}_sensitivity`];
+        const sens = on && sen ? [["low", tr("Niedrig")], ["high", tr("Hoch")]].map(([v, l]) => `<button type="button" class="chip ${sen === v ? "sel" : ""}" data-defectsen="${k}" data-value="${v}"${off ? " disabled" : ""}>${l}</button>`).join("") : "";
+        return `<div class="row defect-row"><span class="k">${label}</span><span class="v chip-row">${sens}${chip(`defect_${k}`, on)}</span></div>`;
+      }).join("");
+      const nozzle = p.defect_nozzle === null || p.defect_nozzle === void 0 ? "" : `<div class="row" title="${esc(tr("Lässt sich nur am Display des Druckers schalten."))}"><span class="k">${tr("Düse")}</span>
+          <span class="v t-label">${p.defect_nozzle ? tr("An") : tr("Aus")} · ${tr("nur am Drucker")}</span></div>`;
+      return main + rows + nozzle;
     }
     /** Switch for the ongoing progress notification (integration, Android phones). */
     _liveNotifyHtml() {
@@ -5827,7 +5842,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .stock-row:focus-visible { outline: 2px solid var(--u1-primary); outline-offset: 2px; }
   .stock-row [data-emptyarch] { flex: none; }
   .chip-row { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .rows .chip[data-prefset], .rows .chip[data-prefsen] { height: 28px; padding: 0 12px; font-size: 12px; cursor: pointer; box-shadow: none; }
+  /* 2.5.0b3 (#22): AI detection – sensitivity chips and on/off chip in one line */
+  .row .k.defect-k { white-space: normal; max-width: 75%; } /* two-line label, not cut off */
+  .rows .chip[data-prefset], .rows .chip[data-prefsen], .rows .chip[data-defectsen] { height: 28px; padding: 0 12px; font-size: 12px; cursor: pointer; box-shadow: none; }
   .rows .chip[aria-pressed="true"], .rows .chip.sel { background: var(--u1-primary-container); color: var(--u1-on-primary-container); border-color: transparent; }
   .dlg-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
   /* ── Settings (2.0) ─────────────────────────────────────────────────── */
@@ -6648,6 +6665,10 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       )));
       const ln = r.querySelector("[data-livenotify]");
       if (ln) ln.addEventListener("click", () => this._hass.callService("switch", "toggle", { entity_id: this._ents.liveNotify }));
+      r.querySelectorAll("[data-defectsen]").forEach((b) => b.addEventListener("click", () => this._call(
+        "set_preference",
+        { preference: `defect_${b.dataset.defectsen}_sensitivity`, value: b.dataset.value }
+      )));
       r.querySelectorAll("[data-prefsen]").forEach((b) => b.addEventListener("click", () => this._call(
         "set_preference",
         { preference: "entangle_sensitivity", value: b.dataset.prefsen }
@@ -11043,22 +11064,13 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       this._entsSource = reg;
       const list = reg ? Object.values(reg) : [];
       const c = this._cfg;
-      let prefix = c.prefix;
-      if (!prefix) {
-        const hit = list.find((e) => e.platform === "moonraker" && /^sensor\..+_printer_state$/.test(e.entity_id));
-        prefix = hit ? hit.entity_id.slice("sensor.".length, -"_printer_state".length) : "snapmaker_u1";
-      }
+      const prefix = MACHINE_NS;
       const ownAll = list.filter((e) => e.platform === DOMAIN);
       const device = c.device || (ownAll.find((e) => e.device_id) || {}).device_id || null;
       const own = device ? ownAll.filter((e) => e.device_id === device) : ownAll;
       const ownKey = (k) => (own.find((e) => e.translation_key === k) || {}).entity_id || null;
       const ownCam = ownKey("camera");
-      let camera = c.camera || ownCam;
-      if (!camera) {
-        const cams = list.filter((e) => e.platform === "moonraker" && e.entity_id.startsWith("camera.") && !/thumbnail/.test(e.entity_id));
-        const mine = cams.find((e) => e.entity_id.startsWith(`camera.${prefix}`)) || cams[0];
-        camera = mine ? mine.entity_id : `camera.${prefix}_kamera`;
-      }
+      const camera = c.camera || ownCam;
       const cam2 = ownKey("camera2");
       const alt = !!(this._camAlt && cam2 && !c.camera);
       this._ents = {
@@ -11304,7 +11316,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           window.history.pushState(null, "", path);
           window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
         } else {
-          this._more(`sensor.${this._p("printer_state")}`);
+          this._more(this._ents.machine);
         }
       });
     }

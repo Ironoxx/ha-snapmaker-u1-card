@@ -1,4 +1,5 @@
-"""Select entities: entangle detection sensitivity (firmware preference) and the top cover mode."""
+"""Select entities: entangle detection sensitivity (firmware preference), the AI detection's
+sensitivities (2.5.0b3) and the top cover mode."""
 
 from __future__ import annotations
 
@@ -10,8 +11,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import U1ConfigEntry
 from .coordinator import U1Coordinator
 from .machine import PURIFIER_MODE_IDS
-from .parsing import ENTANGLE_SENSITIVITIES
-from .sensor import U1Entity, add_when_top_cover
+from .parsing import DEFECT_SELECTS, DEFECT_SENSITIVITIES, ENTANGLE_SENSITIVITIES
+from .sensor import U1Entity, add_when_defect, add_when_top_cover
 
 
 async def async_setup_entry(
@@ -19,6 +20,7 @@ async def async_setup_entry(
 ) -> None:
     """Add the entangle sensitivity select; the top cover mode once a cover is detected."""
     async_add_entities([EntangleSensitivity(entry.runtime_data)])
+    add_when_defect(entry, lambda: async_add_entities([DefectSensitivity(entry.runtime_data, k) for k in DEFECT_SELECTS]))
     add_when_top_cover(entry, lambda: async_add_entities([TopCoverMode(entry.runtime_data)]))
 
 
@@ -41,6 +43,29 @@ class EntangleSensitivity(U1Entity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         await self.coordinator.async_set_preference("entangle_sensitivity", option)
+
+
+class DefectSensitivity(U1Entity, SelectEntity):
+    """2.5.0b3 (#22): low | high for one kind of the camera's AI detection."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: U1Coordinator, key: str) -> None:
+        super().__init__(coordinator, f"pref_{key}")
+        self._key = key
+        self._attr_translation_key = key
+        self._attr_options = list(DEFECT_SENSITIVITIES)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.current_option is not None
+
+    @property
+    def current_option(self) -> str | None:
+        return self.coordinator.data.preferences.get(self._key)
+
+    async def async_select_option(self, option: str) -> None:
+        await self.coordinator.async_set_preference(self._key, option)
 
 
 class TopCoverMode(U1Entity, SelectEntity):

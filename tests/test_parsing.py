@@ -446,3 +446,25 @@ def test_currency_symbol():
     assert p.currency_symbol("try") == "₺"
     assert p.currency_symbol("CHF") == "CHF"  # no symbol: ISO code
     assert p.currency_symbol(None) == "€"
+
+
+def test_defect_detection_parse_and_gcode() -> None:
+    """2.5.0b3 (#22): defect_detection -> flat keys, DEFECT_DETECTION_CONFIG validated."""
+    from custom_components.snapmaker_u1_card import parsing as p
+
+    none = p.parse_preferences({}, None)
+    assert none["defect_detection"] is None and none["defect_noodle_sensitivity"] is None
+    d = p.parse_preferences({}, {"main_enable": False, "noodle": {"enable": True, "check_window": 10, "sensitivity": "high"},
+                                 "clean_bed": {"check_window": 99, "sensitivity": "max"}, "nozzle": {"enable": True}})
+    assert (d["defect_detection"], d["defect_noodle"], d["defect_noodle_sensitivity"], d["defect_noodle_window"]) == (False, True, "high", 10)
+    assert d["defect_clean_bed"] is None and d["defect_clean_bed_window"] is None and d["defect_clean_bed_sensitivity"] is None
+    assert d["defect_residue"] is None and d["defect_nozzle"] is True
+    assert p.preference_gcode("defect_detection", True) == "DEFECT_DETECTION_CONFIG MAIN_ENABLE=1"
+    assert p.preference_gcode("defect_clean_bed", False) == "DEFECT_DETECTION_CONFIG CLEAN_BED_ENABLE=0"
+    assert p.preference_gcode("defect_residue_sensitivity", "low") == "DEFECT_DETECTION_CONFIG RESIDUE_SENSITIVITY=low"
+    assert p.preference_gcode("defect_noodle_window", 20) == "DEFECT_DETECTION_CONFIG NOODLE_CHECK_WINDOW=20"
+    for bad in (("defect_noodle_sensitivity", "medium"), ("defect_noodle_window", 0), ("defect_noodle_window", True),
+                ("defect_noodle", 1), ("defect_nozzle", True)):
+        with pytest.raises(ValueError):
+            p.preference_gcode(*bad)
+

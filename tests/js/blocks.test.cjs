@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { runScripts: "outside-only", pretendToBeVisual: true });
@@ -42,7 +43,7 @@ add("sensor.u1c_druckhistorie", "1", { entry_id: "E1", prints: [{
   spools: [{ slot: 1, spool_id: 3, grams: 40, before: 140, after: 100, booked: true }],
 }] }, "snapmaker_u1_card", "history");
 
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" },
+const hass = () => ({ ...asMachine(states, reg), locale: { language: "de" },
   callService: async () => {} });
 const make = (type, cfg) => {
   const c = w.document.createElement(type);

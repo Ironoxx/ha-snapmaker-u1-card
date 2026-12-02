@@ -847,7 +847,9 @@ export const STYLES = `
   .stock-row:focus-visible { outline: 2px solid var(--u1-primary); outline-offset: 2px; }
   .stock-row [data-emptyarch] { flex: none; }
   .chip-row { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .rows .chip[data-prefset], .rows .chip[data-prefsen] { height: 28px; padding: 0 12px; font-size: 12px; cursor: pointer; box-shadow: none; }
+  /* 2.5.0b3 (#22): AI detection – sensitivity chips and on/off chip in one line */
+  .row .k.defect-k { white-space: normal; max-width: 75%; } /* two-line label, not cut off */
+  .rows .chip[data-prefset], .rows .chip[data-prefsen], .rows .chip[data-defectsen] { height: 28px; padding: 0 12px; font-size: 12px; cursor: pointer; box-shadow: none; }
   .rows .chip[aria-pressed="true"], .rows .chip.sel { background: var(--u1-primary-container); color: var(--u1-on-primary-container); border-color: transparent; }
   .dlg-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
   /* ── Settings (2.0) ─────────────────────────────────────────────────── */

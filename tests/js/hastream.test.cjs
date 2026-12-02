@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "https://abcdef.ui.nabu.casa/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -31,7 +32,7 @@ add("sensor.snapmaker_u1_card_files", "0", { entry_id: "E1", files: [], webrtc: 
 const CAM = "camera.snapmaker_u1_card_camera";
 add(CAM, "streaming", { entity_picture: "/api/camera_proxy/x?token=T", access_token: "T", mode: "live",
   supported_features: 2 }, "snapmaker_u1_card", "camera");
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" },
+const hass = () => ({ ...asMachine(states, reg), locale: { language: "de" },
   callService: async () => ({}), callApi: async () => ({}) });
 const make = (cfg = {}) => {
   const c = w.document.createElement("snapmaker-u1-card");

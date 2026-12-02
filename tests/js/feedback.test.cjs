@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -39,17 +40,19 @@ own("sensor.snapmaker_u1_card_files", "0", { entry_id: "E1", files: [] }, "files
 
 const calls = [];
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: { ...reg },
+  ...asMachine(states, reg),
   locale: { language: "de" }, language: "de",
   callService: async (...a) => { calls.push(a); return {}; },
 });
 const card = w.document.createElement("snapmaker-u1-card");
-card.setConfig({ type: "custom:snapmaker-u1-card", controls_lock: "off", layout: "stack" });
+card.setConfig({ type: "custom:snapmaker-u1-card", controls_lock: "off", layout: "stack", camera: `camera.${P}_webcam` });
 w.document.body.appendChild(card);
 card.addEventListener("hass-notification", (e) => toasts.push(e.detail.message));
 card.hass = hass();
 const R = () => card.shadowRoot.getElementById("u1card");
-const pressed = (name) => calls.some((c) => c[0] === "button" && c[2].entity_id === `button.${P}_${name}`);
+// 2.5.0b3: controls only through the integration's machine_command
+const pressed = (name) => calls.some((c) => c[0] === "snapmaker_u1_card" && c[1] === "machine_command"
+  && c[2].action === name.replace("_print", ""));
 
 // 1. Pause: button turns into "Pausiere …" at once, status too
 R().querySelector("[data-act=pause]").click();
@@ -83,7 +86,7 @@ const light = () => R().querySelector("[data-su1=light]");
 assert.ok(!light().classList.contains("on"));
 const img = R().querySelector("img[data-live]");
 light().click();
-assert.ok(calls.some((c) => c[0] === "light" && c[1] === "toggle"));
+assert.ok(calls.some((c) => c[1] === "machine_command" && c[2].action === "switch" && c[2].target === "led_cavity_led"));
 assert.ok(light().classList.contains("on"), "Licht sofort an");
 card.hass = hass(); // poll still says off
 assert.ok(light().classList.contains("on"), "bleibt an bis bestaetigt");

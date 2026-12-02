@@ -121,7 +121,7 @@ Option *Switch off after idle* (hours, 0 = off): when no print is running, no he
 ## Firmware and self test
 
 - **Update entity "Firmware"**: installed version from the printer (`/machine/system_info`), latest from Snapmaker's release commits of the firmware sources on GitHub (`Snapmaker/u1-moonraker`, `Snapmaker/u1-klipper`), once a day. Updating still happens on the printer (display or Snapmaker app); the entity only reports. Note: Snapmaker may change how it publishes on GitHub; "latest" then stays at the last known version.
-- **Self test** (*System* tab or service `self_test`): printer and Klipper, live connection, firmware, free space on the printer (warning below 500 MiB; 2.4.0b4: also the G-code storage and Home Assistant's media folder with the timelapse backup – warning below 2 GB or 10 %), Moonraker integration, camera (fetches an image), power switch/energy/price entities, notification services, Spoolman, Assist sentences, media folder. ✓ fine, ! note, ✗ error.
+- **Self test** (*System* tab or service `self_test`): printer and Klipper, live connection, firmware, free space on the printer (warning below 500 MiB; 2.4.0b4: also the G-code storage and Home Assistant's media folder with the timelapse backup – warning below 2 GB or 10 %), Moonraker integration (2.5.0b3: only an entry for the same printer counts, as a note), camera (fetches an image), power switch/energy/price entities, notification services, Spoolman, Assist sentences, media folder. ✓ fine, ! note, ✗ error.
 
 ## Statistics per material
 

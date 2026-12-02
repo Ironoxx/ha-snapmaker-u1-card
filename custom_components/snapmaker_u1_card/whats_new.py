@@ -205,6 +205,8 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
         "de": ("Snapmaker U1 Card 2.5 – das ist neu", f"""- **Startzeit neu wählen:** Schnellwahl („In 1 Std.“, „Morgen 07:00“, „Direkt danach“), Tage, Monatskalender und ein Zifferblatt wie beim Handy-Wecker; beim Planen nur noch eine Frage zum Druckbett
 - **Aufträge starten bei günstigem Strom oder PV-Überschuss** (experimentell, Einstellungen → Strom, Standard aus), mit spätester Startzeit und der Rückfrage „Druckbett frei?“
 - **Wartung:** Snapmakers Wartungsanleitung je Punkt verlinkt, auch in der Benachrichtigung und der Aufgabenliste
+- **KI-Kamera-Erkennung** (Spaghetti, verschmutztes Bett, Rückstände) mit Empfindlichkeit in der Karte und als Entitäten
+- **Moonraker-Integration wird nicht mehr gelesen:** ein anderer Klipper-Drucker darin taucht nie mehr in der Karte auf
 - **Assist kann mehr:** Filament je Kopf, Warteschlange, Wartung, Temperaturen – und spricht jetzt auch Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch und Türkisch
 - **Drucke als Kalender** (Option, Standard aus): Historie, laufender und geplante Drucke
 - **Materialstatistik je Jahr**, bleibt auch erhalten, wenn die Druckhistorie am Drucker gelöscht wird
@@ -218,6 +220,8 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
         "en": ("Snapmaker U1 Card 2.5 – what's new", f"""- **New start-time picker:** quick picks ("In 1 h", "Tomorrow 07:00", "Right after"), days, a month calendar and a clock face like a phone alarm; only one bed question when planning
 - **Queued jobs start on cheap power or PV surplus** (experimental, Settings → Power, off by default), with a latest start and the "bed clear?" question
 - **Maintenance:** Snapmaker's maintenance guide linked per item, also in the notification and the to-do list
+- **AI camera detection** (spaghetti, dirty bed, residue) with sensitivity in the card and as entities
+- **The Moonraker integration is no longer read:** another Klipper printer in it never shows up in the card
 - **Assist does more:** filament per head, queue, maintenance, temperatures – and now also speaks Spanish, French, Italian, Dutch, Portuguese and Turkish
 - **Prints as a calendar** (option, off by default): history, running and planned prints
 - **Material statistics per year**, kept even when the printer's history is cleared

@@ -112,7 +112,7 @@ bundled by esbuild into the single file the integration ships:
 | `const.js`, `i18n.js`, `format.js`, `color.js`, `styles.js`, `editor.js` | Shared constants, translations, formatting, colour helpers, CSS, visual editor |
 | `card/card.js` | `SnapmakerU1Card`: lifecycle (config, hass, timers), composed from mixins |
 | `card/*.js` | One mixin per topic: state, controls, tabs (overview, files, control, system, history, timelapse), layer view, layout, rendering, zoom, print dialog, camera, machine controls (bed mesh, top cover, console, head change), settings dialog, WebRTC, the RTSP stream through HA and the printer display (`display.js`) |
-| `card/state.js` `_st()` | 2.0: answers `<domain>.<prefix>_<key>` from the integration's printer values first; real HA states (Moonraker integration) are only the fallback |
+| `card/state.js` `_st()` | 2.0: answers `<domain>.<MACHINE_NS>_<key>` (`u1m`) from the integration's printer values; 2.5.0b3 (#23): only from there – no fallback to real HA states (Moonraker integration), a missing value is unknown |
 | `card/mini.js` | `SnapmakerU1MiniCard`, a subclass without camera |
 
 Rendering rules that matter:

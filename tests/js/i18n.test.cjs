@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { runScripts: "outside-only", pretendToBeVisual: true });
@@ -29,7 +30,7 @@ const tabs = async (lang) => {
   const c = w.document.createElement("snapmaker-u1-card");
   c.setConfig({ type: "custom:snapmaker-u1-card" });
   w.document.body.appendChild(c);
-  c.hass = { states, entities, locale: { language: lang }, callService: async () => {} };
+  c.hass = { ...asMachine(states, entities), locale: { language: lang }, callService: async () => {} };
   for (let i = 0; i < 5; i++) await tick();
   const out = [...c.shadowRoot.querySelectorAll("[data-tab]")].map((b) => b.textContent.trim());
   c.remove();
@@ -100,7 +101,7 @@ const cost = (lang, currency) => {
   const c = w.document.createElement("snapmaker-u1-card");
   c.setConfig({ type: "custom:snapmaker-u1-card" });
   w.document.body.appendChild(c);
-  c.hass = { states: st, entities: en, locale: { language: lang }, config: { currency }, callService: async () => {} };
+  c.hass = { ...asMachine(st, en), locale: { language: lang }, config: { currency }, callService: async () => {} };
   const btn = c.shadowRoot.querySelector('[data-tab="system"]');
   if (btn) btn.click();
   const out = c.shadowRoot.textContent;

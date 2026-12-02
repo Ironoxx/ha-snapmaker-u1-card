@@ -115,7 +115,7 @@ In der Karte unter *System → Selbsttest*: prüft Drucker, Kamera, Strom-Entit�
 
 **Update:** in HACS aktualisieren und Home Assistant neu starten. Einstellungen, Verlauf und Spulenzuordnung bleiben erhalten. Die Integration nicht löschen und neu hinzufügen, das legt einen neuen Eintrag ohne deinen Verlauf an.
 
-**Moonraker-Integration:** seit 2.0 nicht mehr nötig, und am besten verzichtest du darauf. Sie fragt den Drucker zusätzlich zu dieser Integration ab und belastet ihn damit nur für Werte, die die Karte ohnehin schon hat. Ist sie installiert, deaktiviere oder entferne sie; ein Muss ist das nicht, die Karte greift nur darauf zurück, wenn eigene Werte fehlen.
+**Moonraker-Integration:** seit 2.0 nicht mehr nötig, und am besten verzichtest du darauf. Sie fragt den Drucker zusätzlich zu dieser Integration ab und belastet ihn damit nur für Werte, die die Karte ohnehin schon hat. Ist sie installiert, deaktiviere oder entferne sie; seit 2.5.0b3 liest die Karte sie gar nicht mehr (ein anderer Klipper-Drucker darin taucht so nie in der Karte auf).
 
 ## Dokumentation
 

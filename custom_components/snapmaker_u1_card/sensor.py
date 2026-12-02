@@ -100,6 +100,14 @@ def add_when_top_cover(entry: U1ConfigEntry, add: Callable[[], None]) -> None:
     add_when(entry, lambda d: bool(d.purifier and d.purifier.get("present")), add)
 
 
+def add_when_defect(entry: U1ConfigEntry, add: Callable[[], None]) -> None:
+    """2.5.0b3 (#22): call ``add`` once the firmware reports its AI detection (defect_detection).
+
+    Firmware without the object gets no entities that would only ever be unavailable.
+    """
+    add_when(entry, lambda d: (d.preferences or {}).get("defect_detection") is not None, add)
+
+
 def add_when_chamber(entry: U1ConfigEntry, add: Callable[[], None]) -> None:
     """Call ``add`` once a chamber heater (Panda Breath / DragonBreath) shows up."""
     add_when(entry, lambda d: d.chamber is not None, add)

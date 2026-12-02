@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Chamber heater filter"
+      },
+      "defect_detection": {
+        "name": "AI camera detection"
+      },
+      "defect_noodle": {
+        "name": "AI detection: spaghetti"
+      },
+      "defect_clean_bed": {
+        "name": "AI detection: dirty bed"
+      },
+      "defect_residue": {
+        "name": "AI detection: residue"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Cool chamber",
           "preheat": "Preheat chamber",
           "hot": "Hot chamber"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "AI detection: spaghetti – sensitivity",
+        "state": {
+          "low": "Low",
+          "high": "High"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "AI detection: dirty bed – sensitivity",
+        "state": {
+          "low": "Low",
+          "high": "High"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "AI detection: residue – sensitivity",
+        "state": {
+          "low": "Low",
+          "high": "High"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Top cover chamber target"
+      },
+      "defect_noodle_window": {
+        "name": "AI detection: spaghetti – check window"
+      },
+      "defect_clean_bed_window": {
+        "name": "AI detection: dirty bed – check window"
+      },
+      "defect_residue_window": {
+        "name": "AI detection: residue – check window"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Preference",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off or entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off or entangle_sensitivity. AI camera detection: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Value",
-          "description": "true/false; for entangle_sensitivity low, medium or high."
+          "description": "true/false; for entangle_sensitivity low, medium or high. AI detection: sensitivity low or high, check window 1–20."
         },
         "config_entry_id": {
           "name": "Printer",

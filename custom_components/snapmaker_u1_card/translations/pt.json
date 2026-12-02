@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Filtro do aquecedor da câmara"
+      },
+      "defect_detection": {
+        "name": "Deteção IA por câmara"
+      },
+      "defect_noodle": {
+        "name": "Deteção IA: esparguete"
+      },
+      "defect_clean_bed": {
+        "name": "Deteção IA: mesa suja"
+      },
+      "defect_residue": {
+        "name": "Deteção IA: resíduos"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Arrefecer câmara",
           "preheat": "Pré-aquecer câmara",
           "hot": "Câmara quente"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "Deteção IA: esparguete – sensibilidade",
+        "state": {
+          "low": "Baixa",
+          "high": "Alta"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "Deteção IA: mesa suja – sensibilidade",
+        "state": {
+          "low": "Baixa",
+          "high": "Alta"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "Deteção IA: resíduos – sensibilidade",
+        "state": {
+          "low": "Baixa",
+          "high": "Alta"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Alvo da câmara do top cover"
+      },
+      "defect_noodle_window": {
+        "name": "Deteção IA: esparguete – janela de verificação"
+      },
+      "defect_clean_bed_window": {
+        "name": "Deteção IA: mesa suja – janela de verificação"
+      },
+      "defect_residue_window": {
+        "name": "Deteção IA: resíduos – janela de verificação"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Preferência",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off ou entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off ou entangle_sensitivity. Deteção IA por câmara: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Valor",
-          "description": "true/false; para entangle_sensitivity low, medium ou high."
+          "description": "true/false; para entangle_sensitivity low, medium ou high. Deteção IA: sensibilidade low ou high, janela 1–20."
         },
         "config_entry_id": {
           "name": "Impressora",

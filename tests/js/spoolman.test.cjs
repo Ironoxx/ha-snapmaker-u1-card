@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { runScripts: "outside-only", pretendToBeVisual: true });
@@ -48,7 +49,7 @@ const SUGGEST = [
   { key: "f:9", source: "own", filament_id: 9, vendor: "Generic", name: "PLA Silk Bronze", material: "PLA", color: "#6f4c2f", colors: ["#6f4c2f"], weight: 1000 },
   { key: "x:pm", source: "db", external_id: "polymaker_pla_black", vendor: "Polymaker", name: "PolyTerra PLA Black", material: "PLA", color: "#1a1a1a", colors: ["#1a1a1a"], weight: 1000, spool_weight: 140 },
 ];
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg,
+const hass = () => ({ ...asMachine(states, reg),
   callService: async (...a) => { calls.push(JSON.parse(JSON.stringify(a))); },
   fetchWithAuth: async (url) => { fetches.push(url); const q = new URL(url, "http://x").searchParams;
     const n = Number(q.get("layer"));

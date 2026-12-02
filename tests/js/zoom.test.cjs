@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
 const w = dom.window;
@@ -17,9 +18,9 @@ const add = (id, state, attrs = {}, platform = "moonraker", tk) => { states[id] 
 add(`sensor.${P}_printer_state`, "ready");
 add(`sensor.${P}_current_print_state`, "standby");
 add(`sensor.${P}_system_load`, "0.5");
-add(`camera.${P}_webcam`, "idle", {});
+add(`camera.${P}_webcam`, "idle", {}, "snapmaker_u1_card", "camera"); // 2.5.0b3: own camera, no Moonraker camera
 add("sensor.snapmaker_u1_card_filamente", "0", { slots: [], entry_id: "E1", cpu_count: 4 }, "snapmaker_u1_card", "filaments");
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" }, callService: async () => {} });
+const hass = () => ({ ...asMachine(states, reg), locale: { language: "de" }, callService: async () => {} });
 const card = w.document.createElement("snapmaker-u1-card");
 card.setConfig({ type: "custom:snapmaker-u1-card", layout: "scroll" });
 w.document.body.appendChild(card);

@@ -32,6 +32,9 @@
 | `sensor.…_wlan_signal`, `sensor.…_emmc_verschleiss` | 2.3, nur mit der paxx12 Extended Firmware: WLAN-Signal am Drucker in dBm und verbrauchte Lebensdauer des internen Speichers in % (Attribut `pre_eol`: `normal`, `warning`, `urgent`); Diagnose, alle 5 min |
 | `switch.…_filament_automatisch_nachfullen`, `…_nachfullen_ohne_farbprufung`, `…_verhedderungs_erkennung`, `…_licht_aus_nach_dem_druck` | Firmware-Einstellungen (am Drucker gespeichert) |
 | `select.…_empfindlichkeit_verhedderungs_erkennung` | `low`, `medium`, `high` |
+| `switch.…_ki_kamera_erkennung`, `…_ki_erkennung_spaghetti`, `…_ki_erkennung_verschmutztes_bett`, `…_ki_erkennung_ruckstande` | 2.5.0b3 (#22): KI-Erkennung der Kamera (Klipper-Objekt `defect_detection`, `DEFECT_DETECTION_CONFIG`), speichert der Drucker selbst wie am Touchscreen; nur bei Firmware, die sie hat. Nicht die Verhedderungs-Erkennung (die überwacht den Filamentweg). Die Düsenerkennung lässt sich per Befehl nicht schalten – nur Anzeige in der Karte |
+| `select.…_ki_erkennung_<Art>_empfindlichkeit` | 2.5.0b3: `low`, `high` je Art |
+| `number.…_ki_erkennung_<Art>_pruffenster` | 2.5.0b3: Kamerabilder 1–20, standardmäßig deaktiviert |
 | `number.…_flussrate` | Flussrate in % (M221, 50–150), auch während des Drucks |
 | `sensor.…_bettnivellierung_spanne` | höchster minus tiefster Messpunkt des geladenen Bed Mesh in mm; Attribute `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max` |
 | `sensor.…_top_cover`, `number.…_top_cover_abluftlufter`, `number.…_top_cover_umluftlufter` | erst wenn eine Top Cover erkannt wird: Kammermodus (`idle`, `cool`, `preheat`, `hot`), Attribute `exhaust`, `inner`, `inner_rpm`, `filter_hours`, `desired_temp`; Lüfter in % |
@@ -116,7 +119,9 @@ data:
 action: snapmaker_u1_card.set_preference
 data:
   preference: auto_replenish   # replenish_ignore_color | entangle_detect | end_led_off | entangle_sensitivity
-  value: true                  # entangle_sensitivity: low | medium | high
+                               # 2.5.0b3: defect_detection | defect_noodle | defect_clean_bed | defect_residue
+                               #          defect_<Art>_sensitivity | defect_<Art>_window
+  value: true                  # entangle_sensitivity: low | medium | high; defect_…_sensitivity: low | high; defect_…_window: 1–20
 ```
 
 Beides geht an die Firmware (`SET_PRINT_FILAMENT_CONFIG`, `SET_PRINT_PREFERENCES` aus u1-klipper `print_task_config.py`). Der Drucker speichert die Werte selbst, das Display zeigt sie ebenfalls.

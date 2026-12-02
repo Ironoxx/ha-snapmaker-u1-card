@@ -620,6 +620,18 @@
       },
       "chamber_filter": {
         "name": "Filtro del riscaldatore camera"
+      },
+      "defect_detection": {
+        "name": "Rilevamento IA con telecamera"
+      },
+      "defect_noodle": {
+        "name": "Rilevamento IA: spaghetti"
+      },
+      "defect_clean_bed": {
+        "name": "Rilevamento IA: piano sporco"
+      },
+      "defect_residue": {
+        "name": "Rilevamento IA: residui"
       }
     },
     "binary_sensor": {
@@ -648,6 +660,27 @@
           "cool": "Raffredda camera",
           "preheat": "Preriscalda camera",
           "hot": "Camera calda"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "Rilevamento IA: spaghetti – sensibilità",
+        "state": {
+          "low": "Bassa",
+          "high": "Alta"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "Rilevamento IA: piano sporco – sensibilità",
+        "state": {
+          "low": "Bassa",
+          "high": "Alta"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "Rilevamento IA: residui – sensibilità",
+        "state": {
+          "low": "Bassa",
+          "high": "Alta"
         }
       }
     },
@@ -697,6 +730,15 @@
       },
       "top_cover_target": {
         "name": "Obiettivo camera top cover"
+      },
+      "defect_noodle_window": {
+        "name": "Rilevamento IA: spaghetti – finestra di controllo"
+      },
+      "defect_clean_bed_window": {
+        "name": "Rilevamento IA: piano sporco – finestra di controllo"
+      },
+      "defect_residue_window": {
+        "name": "Rilevamento IA: residui – finestra di controllo"
       }
     },
     "button": {
@@ -1081,11 +1123,11 @@
       "fields": {
         "preference": {
           "name": "Preferenza",
-          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off o entangle_sensitivity."
+          "description": "auto_replenish, replenish_ignore_color, entangle_detect, end_led_off o entangle_sensitivity. Rilevamento IA: defect_detection, defect_noodle, defect_clean_bed, defect_residue, defect_…_sensitivity, defect_…_window."
         },
         "value": {
           "name": "Valore",
-          "description": "true/false; per entangle_sensitivity low, medium o high."
+          "description": "true/false; per entangle_sensitivity low, medium o high. Rilevamento IA: sensibilità low o high, finestra 1–20."
         },
         "config_entry_id": {
           "name": "Stampante",

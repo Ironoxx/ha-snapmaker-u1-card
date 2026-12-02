@@ -360,12 +360,10 @@ export default {
   "„Bild veraltet“ ab (s)": "„Beeld verouderd” na (s)",
   "Statisches Bild statt Kamera": "Statische afbeelding in plaats van camera",
   "Erweitert": "Geavanceerd",
-  "Moonraker-Präfix": "Moonraker-prefix",
   "WLAN-Tracker": "Wifi-tracker",
   "Angezeigte Dateien": "Getoonde bestanden",
   "Leer = automatisch erkannt": "Leeg = automatisch gedetecteerd",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Leeg = de eerst ingestelde printer. Met meerdere U1 kies je hier welke deze kaart toont.",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Alleen voor entiteiten van de Moonraker-integratie. De printer kies je hierboven bij ‘Printer’.",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Toont een verbindingschip in de koptekst",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "Kopnamen en temperatuurpresets in de YAML-editor",
   "Beim Antippen öffnen": "Openen bij tikken",
@@ -502,7 +500,7 @@ export default {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Printercoördinaten die de afbeelding beslaat. Leeg = precies de plaat 0, 0, 270, 270. Voor een foto van de hele printer bijv. -40, -30, 310, 360.",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "Geen camera gevonden. De zelftest op het tabblad Systeem toont wat de integratie heeft gevonden.",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Leeg = automatisch (de camera-entiteit van de integratie herkent zelf livebeeld of losse beelden)",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Leeg = de camera van de integratie (herkent originele en aangepaste firmware), anders die van de Moonraker-integratie",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Leeg = de camera van de integratie (herkent originele en aangepaste firmware)",
   "Teil vergrößern": "Inzoomen op het onderdeel",
   "Ganzes Druckbett": "Hele bouwplaat",
   "Druck abbrechen": "Print annuleren",
@@ -918,5 +916,14 @@ export default {
   "Stunde": "Uur",
   "Minute": "Minuut",
   "Stunde wählen: innen 0–11, außen 12–23.": "Kies het uur: binnen 0–11, buiten 12–23.",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Tikken springt naar 5 minuten, slepen is op de minuut."
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "Tikken springt naar 5 minuten, slepen is op de minuut.",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "De camera controleert de print en pauzeert bij een fout (bijv. spaghetti). Anders dan de klitdetectie, die het filamentpad bewaakt.",
+  "KI-Kamera-Erkennung": "AI-camera-detectie",
+  "Kamera prüft den Druck – nicht der Filamentweg": "De camera controleert de print – niet het filamentpad",
+  "Spaghetti": "Spaghetti",
+  "Verschmutztes Bett": "Vuil bed",
+  "Rückstände": "Resten",
+  "Lässt sich nur am Display des Druckers schalten.": "Kan alleen op het display van de printer worden geschakeld.",
+  "nur am Drucker": "alleen op de printer"
 };

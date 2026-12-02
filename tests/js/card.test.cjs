@@ -3,6 +3,7 @@
 const fs = require("fs");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const path = require("path");
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
@@ -59,20 +60,21 @@ add("sensor.snapmaker_u1_card_werkzeugwechsel_druck", "87",
 const calls = [];
 let failNext = null;
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)),
-  entities: reg,
+  ...asMachine(states, reg),
   callService: async (...a) => { calls.push(a); if (failNext) { const e = failNext; failNext = null; throw e; } },
 });
 
 const card = w.document.createElement("snapmaker-u1-card");
-card.setConfig({ type: "custom:snapmaker-u1-card" });
+// 2.5.0b3: the camera comes from the option (no Moonraker camera is picked up any more)
+card.setConfig({ type: "custom:snapmaker-u1-card", camera: `camera.${P}_webcam` });
 w.document.body.appendChild(card);
 card.hass = hass();
 const root = () => card.shadowRoot.getElementById("u1card");
 
 // 1. Auto-detection
-assert.strictEqual(card._ents.prefix, P, "Praefix");
-assert.strictEqual(card._ents.camera, `camera.${P}_webcam`, "Kamera");
+// 2.5.0b3 (#23): no Moonraker prefix any more – machine values only, no Moonraker camera
+assert.strictEqual(card._ents.prefix, "u1m", "Namensraum der Maschinenwerte");
+assert.strictEqual(card._ents.camera, `camera.${P}_webcam`, "Kamera aus der Option");
 assert.strictEqual(card._ents.filaments, "sensor.snapmaker_u1_card_filamente");
 assert.strictEqual(card._ents.files, "sensor.snapmaker_u1_card_druckdateien");
 

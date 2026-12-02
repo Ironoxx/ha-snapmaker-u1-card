@@ -304,3 +304,25 @@ def parse_firmware_config(status: Any) -> dict[str, Any]:
         if items.get(label):
             out[key] = items[label]
     return out
+
+
+def host_of(value: Any) -> str:
+    """Bare host name of an address ("http://192.168.1.5:7125/" → "192.168.1.5"), lower case."""
+    text = str(value or "").strip().lower()
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    text = text.split("/", 1)[0]
+    if text.startswith("["):  # [IPv6]:port
+        return text[1:].split("]", 1)[0]
+    return text.rsplit(":", 1)[0] if text.count(":") == 1 else text
+
+
+def moonraker_entries_for(hass: Any, host: str) -> list[Any]:
+    """2.5.0b3 (#23): config entries of the Moonraker integration that point to this printer.
+
+    The Moonraker integration keeps the address in ``url`` (sometimes ``host``); other
+    Klipper printers in it never count. Only compares stored addresses – no lookups.
+    """
+    own = host_of(host)
+    return [e for e in hass.config_entries.async_entries("moonraker")
+            if own and host_of(e.data.get("url") or e.data.get("host")) == own]

@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/lovelace/0", runScripts: "outside-only", pretendToBeVisual: true });
@@ -24,7 +25,7 @@ const add = (id, state, attrs = {}, platform = "moonraker", tk) => {
 add(`sensor.${P}_printer_state`, "ready");
 add(`sensor.${P}_current_print_state`, "printing");
 add(`sensor.${P}_filename`, "teil.gcode");
-add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A" });
+add(`camera.${P}_webcam`, "idle", { entity_picture: "/api/camera_proxy/cam?token=A", access_token: "A", mode: "live" }, "snapmaker_u1_card", "camera"); // 2.5.0b3: own camera, no Moonraker camera
 add("sensor.snapmaker_u1_card_druckdateien", "0", { entry_id: "E1", files: [], version: "2.4.0b1" }, "snapmaker_u1_card", "files");
 
 add("switch.snapmaker_u1_card_fortschritt", "off", { targets: ["notify.mobile_app_handy"], sent_today: 4, budget: 150 },
@@ -32,9 +33,9 @@ add("switch.snapmaker_u1_card_fortschritt", "off", { targets: ["notify.mobile_ap
 const calls = [];
 const ws = [];
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: reg,
+  ...asMachine(states, reg),
   callWS: async (m) => { ws.push(m); return { path: `${m.path}?authSig=X` }; },
-  services: { snapmaker_u1_card: { camera_wake: {} } },
+  services: { snapmaker_u1_card: { camera_wake: {}, machine_command: {} } },
   locale: { language: "de" }, language: "de",
   callService: async (...a) => { calls.push(a); },
 });
@@ -47,7 +48,8 @@ const make = (cfg = {}) => {
 };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const pressed = (name) => calls.some((c) => c[0] === "button" && c[2].entity_id === `button.${P}_${name}`);
+// 2.5.0b3: the emergency stop goes only through the integration's machine_command
+const pressed = (name) => calls.some((c) => c[1] === "machine_command" && c[2].action === name.replace(/_print$/, ""));
 
 (async () => {
   // 1. Default: emergency stop visible, own dialog instead of window.confirm

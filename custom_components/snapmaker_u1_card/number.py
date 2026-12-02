@@ -4,19 +4,27 @@ Flow is Klipper's M221 and may change during a print. The top cover fans only
 exist while a cover is plugged in; their entities are added the first time the
 firmware reports one (purifier.power_detected), so printers without a cover get
 no dead entities.
+2.5.0b3 (#22): the check windows of the camera's AI detection (frames, 1–20), off by default.
 """
 
 from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import U1ConfigEntry
 from .coordinator import U1Coordinator
 from .machine import FLOW_MAX, FLOW_MIN, PURIFIER_TEMP_MAX
-from .sensor import U1Entity, add_machine, add_when_chamber, add_when_top_cover
+from .parsing import DEFECT_NUMBERS, DEFECT_WINDOW
+from .sensor import (
+    U1Entity,
+    add_machine,
+    add_when_chamber,
+    add_when_defect,
+    add_when_top_cover,
+)
 
 
 async def async_setup_entry(
@@ -29,6 +37,7 @@ async def async_setup_entry(
         [TopCoverFanNumber(coordinator, "exhaust"), TopCoverFanNumber(coordinator, "inner"),
          TopCoverTargetNumber(coordinator)]))
     add_when_chamber(entry, lambda: async_add_entities([ChamberTargetNumber(coordinator)]))
+    add_when_defect(entry, lambda: async_add_entities([DefectWindowNumber(coordinator, k) for k in DEFECT_NUMBERS]))
     # 2.0: target temperatures, part fan and speed factor without the Moonraker integration
     from .machine_entities import (
         PercentNumber,
@@ -39,6 +48,36 @@ async def async_setup_entry(
         **{f"target_{k}": (lambda k=k: TargetNumber(coordinator, k)) for k in heater_keys(m)},
         **{k: (lambda k=k: PercentNumber(coordinator, k)) for k in ("fan_speed", "speed_factor") if k in m},
     }, async_add_entities)
+
+
+class DefectWindowNumber(U1Entity, NumberEntity):
+    """2.5.0b3 (#22): check window of one AI-detection kind (camera frames, 1–20).
+
+    Rarely needed, so disabled by default; the printer stores the value itself.
+    """
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_enabled_default = False
+    _attr_native_min_value = DEFECT_WINDOW[0]
+    _attr_native_max_value = DEFECT_WINDOW[1]
+    _attr_native_step = 1
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator: U1Coordinator, key: str) -> None:
+        super().__init__(coordinator, f"pref_{key}")
+        self._key = key
+        self._attr_translation_key = key
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.native_value is not None
+
+    @property
+    def native_value(self) -> int | None:
+        return self.coordinator.data.preferences.get(self._key)
+
+    async def async_set_native_value(self, value: float) -> None:
+        await self.coordinator.async_set_preference(self._key, int(value))
 
 
 class FlowNumber(U1Entity, NumberEntity):

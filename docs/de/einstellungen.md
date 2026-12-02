@@ -51,7 +51,7 @@ Alle Optionen sind freiwillig und bis auf Kopfnamen und Presets auch im visuelle
 | `state_accent` | `true` | Rahmen in der Theme-Farbe des Zustands (druckt, pausiert, Fehler, fertig) |
 | `camera_height` | automatisch | Höhe des Kamerabilds in px. Leer = Seitenverhältnis des Bildes, höchstens `camera_max_height` |
 | `camera_max_height` | `520` | Obergrenze bei automatischer Höhe in px |
-| `camera` | eigene Kamera | Kamera-Entität. Leer = eigene Kamera der Integration (siehe [Kamera](funktionen.md#kamera)), sonst die der Moonraker-Integration |
+| `camera` | eigene Kamera | Kamera-Entität. Leer = eigene Kamera der Integration (siehe [Kamera](funktionen.md#kamera)); 2.5.0b3: nie die der Moonraker-Integration |
 | `camera_mode` | `auto` | `auto` = die Kamera-Entität entscheidet (Livestream oder Standbilder), `stream` = Stream erzwingen, `still` = Einzelbilder (spart WLAN) |
 | `refresh` | `2` | Sekunden zwischen Einzelbildern (`still` und Rückfall) |
 | `camera_fit` | `contain` | `contain`, `cover`, `fill` |
@@ -71,7 +71,7 @@ Alle Optionen sind freiwillig und bis auf Kopfnamen und Presets auch im visuelle
 | `toolheads` | – | Kopfnamen, z. B. `- name: Links` (Material und Farbe kommen vom Drucker) |
 | `network_tracker` | – | `device_tracker` für einen WLAN-Chip im Kopf |
 | `device` | erster Drucker | 2.4.1: welchen Drucker diese Karte zeigt (Geräte-ID). Bei mehreren U1 im Karten-Editor unter *Drucker* wählen (mit ihrer Adresse aufgelistet) |
-| `prefix`, `camera`, `thumbnail`, `filaments_sensor`, `files_sensor` | automatisch | `prefix` nur für Entitäten der Moonraker-Integration |
+| `camera`, `thumbnail`, `filaments_sensor`, `files_sensor` | automatisch | 2.5.0b3: `prefix` entfällt (in altem YAML ignoriert) |
 
 > **Noch eine U1-Karte installiert?** Die Integration [kbaker827/ha-snapmaker-u1](https://github.com/kbaker827/ha-snapmaker-u1) bringt ebenfalls eine Karte `custom:snapmaker-u1-card` mit; wer zuerst lädt, bekommt den Namen. Diese Karte ist deshalb immer auch als `type: custom:snapmaker-u1-card-ironoxx` erreichbar, der Selbsttest weist darauf hin.
 
@@ -101,7 +101,6 @@ navigation_path: /dashboard-drucker/0   # optional: beim Antippen dorthin, sonst
 | `navigation_path` | – | Ziel beim Antippen |
 | `hide_filaments` | `false` | Filamentreihe ausblenden |
 | `device` | erster Drucker | 2.4.1: welcher Drucker (Karten-Editor: *Drucker*) |
-| `prefix` | automatisch | nur für Entitäten der Moonraker-Integration |
 
 ## Update
 
@@ -133,6 +132,6 @@ Wird eine Seite geladen, während Home Assistant noch startet (Tab oder App bei 
 
 ## Moonraker-Integration (optional)
 
-Seit 2.0 nicht mehr nötig: Die Karte bekommt alle Werte und Steuerungen von dieser Integration. Am besten verzichtest du auf die [Moonraker-Integration](https://github.com/marcolivierarsenault/moonraker-home-assistant) daneben: Sie fragt den Drucker ein zweites Mal ab und belastet ihn nur zusätzlich. Behältst du sie, nimmt die Karte bevorzugt die eigenen Werte und greift nur auf die Moonraker-Entitäten zurück, wenn diese fehlen. Bei mehreren Druckern `device` setzen (Karten-Editor: *Drucker*) und für die Moonraker-Entitäten `prefix`.
+Seit 2.0 nicht mehr nötig: Die Karte bekommt alle Werte und Steuerungen von dieser Integration. Am besten verzichtest du auf die [Moonraker-Integration](https://github.com/marcolivierarsenault/moonraker-home-assistant) daneben: Sie fragt den Drucker ein zweites Mal ab und belastet ihn nur zusätzlich. 2.5.0b3 (#23): Die Karte liest sie gar nicht mehr – keine Werte, keine Kamera, kein Licht daraus, ein anderer Klipper-Drucker darin taucht so nie in der Karte auf. Der Selbsttest erwähnt nur einen Eintrag, der auf denselben U1 zeigt (er fragt den Drucker ein zweites Mal ab). Bei mehreren Druckern `device` setzen (Karten-Editor: *Drucker*).
 
 **Mehrere Drucker (2.4.2):** je Drucker ein Eintrag. Das Gerät jedes Druckers heißt dann wie sein Eintrag (*Snapmaker U1 (192.168.1.50)*; benennst du den Eintrag um, z. B. in *Werkstatt*, folgt das Gerät); mit einem Drucker und dem vorgegebenen Titel bleibt es *Snapmaker U1 Card*. Ein Name, den du dem Gerät selbst gibst, hat immer Vorrang. Entitäts-IDs ändern sich mit dem Namen nie (`…snapmaker_u1_card_…`, der zweite Drucker `…_2`). Benachrichtigungstitel nennen bei mehreren Druckern den Drucker.

@@ -37,6 +37,9 @@ Entity IDs follow the Home Assistant language at setup time; the English names a
 | `update.…_firmware` | installed and latest firmware |
 | `switch.…_auto_replenish_filament`, `…_replenish_ignoring_colour`, `…_filament_entangle_detection`, `…_light_off_after_print` | firmware preferences (stored on the printer) |
 | `select.…_entangle_detection_sensitivity` | `low`, `medium`, `high` |
+| `switch.…_ai_camera_detection`, `…_ai_detection_spaghetti`, `…_ai_detection_dirty_bed`, `…_ai_detection_residue` | 2.5.0b3 (#22): the camera's AI detection (Klipper object `defect_detection`, `DEFECT_DETECTION_CONFIG`), stored by the printer like on the touchscreen; only on firmware that has it. Not the entangle detection (that one watches the filament path). The nozzle check cannot be switched by command – shown in the card only |
+| `select.…_ai_detection_<kind>_sensitivity` | 2.5.0b3: `low`, `high` per kind |
+| `number.…_ai_detection_<kind>_check_window` | 2.5.0b3: camera frames 1–20, disabled by default |
 | `number.…_flow` | flow in % (M221, 50–150), also during a print |
 | `sensor.…_bed_mesh_spread` | highest minus lowest probed point of the loaded bed mesh in mm; attributes `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max` |
 | `sensor.…_top_cover`, `number.…_top_cover_exhaust_fan`, `number.…_top_cover_circulation_fan` | only once a top cover is detected: chamber mode (`idle`, `cool`, `preheat`, `hot`), attributes `exhaust`, `inner`, `inner_rpm`, `filter_hours`, `desired_temp`; fans in % |
@@ -119,7 +122,9 @@ data:
 action: snapmaker_u1_card.set_preference
 data:
   preference: auto_replenish   # replenish_ignore_color | entangle_detect | end_led_off | entangle_sensitivity
-  value: true                  # entangle_sensitivity: low | medium | high
+                               # 2.5.0b3: defect_detection | defect_noodle | defect_clean_bed | defect_residue
+                               #          defect_<kind>_sensitivity | defect_<kind>_window
+  value: true                  # entangle_sensitivity: low | medium | high; defect_…_sensitivity: low | high; defect_…_window: 1–20
 ```
 
 Both go to the firmware (`SET_PRINT_FILAMENT_CONFIG`, `SET_PRINT_PREFERENCES` from u1-klipper `print_task_config.py`). The printer stores the values itself, the display shows them too.

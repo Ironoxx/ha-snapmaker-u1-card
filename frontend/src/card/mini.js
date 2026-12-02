@@ -142,7 +142,7 @@ export class SnapmakerU1MiniCard extends SnapmakerU1Card {
         window.history.pushState(null, "", path);
         window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
       } else {
-        this._more(`sensor.${this._p("printer_state")}`);
+        this._more(this._ents.machine);
       }
     });
   }

@@ -117,7 +117,7 @@ In the card under *System → Self test*: checks printer, camera, power entities
 
 **Updating:** update in HACS and restart Home Assistant. Settings, history and spool assignments are kept. Do not delete and re-add the integration, that starts a new entry without your history.
 
-**Moonraker integration:** not needed since 2.0, and best left out. It queries the printer on top of this integration, which only adds load on the printer for values the card already has. If you have it installed, disable or remove it; it is not required, and the card only falls back to it when its own values are missing.
+**Moonraker integration:** not needed since 2.0, and best left out. It queries the printer on top of this integration, which only adds load on the printer for values the card already has. If you have it installed, disable or remove it; it is not required, and since 2.5.0b3 the card no longer reads it at all (another Klipper printer in it can never show up in the card).
 
 ## Documentation
 

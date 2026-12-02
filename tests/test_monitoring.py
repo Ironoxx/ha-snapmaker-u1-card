@@ -419,6 +419,40 @@ async def test_self_test(hass: HomeAssistant, mock_client, notifications) -> Non
     assert keys["price"]["ok"] is True and "sensor.strompreis" in keys["price"]["detail"]
 
 
+async def test_self_test_moonraker_other_printer(hass: HomeAssistant, mock_client) -> None:
+    """2.5.0b3 (#23): another Klipper printer in the Moonraker integration does not count."""
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    other = MockConfigEntry(domain="moonraker", data={"url": "192.0.2.99", "port": 7125})
+    other.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("sensor", "moonraker", "neptune_state", config_entry=other,
+                                           suggested_object_id="neptune_4_pro_printer_state")
+    await _setup(hass)
+    hass.config.language = "de"
+    run = lambda: hass.services.async_call(DOMAIN, "self_test", {}, blocking=True, return_response=True)  # noqa: E731
+    with patch(f"{API}.rpc", AsyncMock(return_value={"free_space": 9000, "total_space": 9000})):
+        res = await run()
+    check = next(c for c in res["checks"] if c["key"] == "moonraker_integration")
+    assert check["ok"] is True and "Entitäten" not in check["detail"], check
+    # the same U1 in the Moonraker integration: a hint, it polls the printer a second time
+    MockConfigEntry(domain="moonraker", data={"url": "http://192.0.2.10:7125", "port": 7125}).add_to_hass(hass)
+    with patch(f"{API}.rpc", AsyncMock(return_value={"free_space": 9000, "total_space": 9000})):
+        res = await run()
+    check = next(c for c in res["checks"] if c["key"] == "moonraker_integration")
+    assert check["ok"] is None and "zusätzlich" in check["detail"], check
+
+
+def test_host_of() -> None:
+    from custom_components.snapmaker_u1_card.coordinator.helpers import host_of
+
+    assert host_of("http://192.0.2.10:7125/") == "192.0.2.10"
+    assert host_of("U1.local") == "u1.local"
+    assert host_of("[fe80::1]:7125") == "fe80::1"
+    assert host_of("fe80::1") == "fe80::1"
+    assert host_of(None) == ""
+
+
 async def test_self_test_spoolman_reachable(hass: HomeAssistant, mock_client, notifications) -> None:
     """Reachable Spoolman without changes must not be reported as unreachable."""
     with patch("custom_components.snapmaker_u1_card.api.SpoolmanClient.info",

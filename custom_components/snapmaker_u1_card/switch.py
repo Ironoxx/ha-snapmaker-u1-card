@@ -6,6 +6,8 @@ Automations should therefore switch this entity, not the switch behind it.
 
 Preferences: auto-replenish, replenish ignoring colour, entangle detection and
 LED off after the print. The firmware stores them itself (print_task_config).
+2.5.0b3 (#22): the camera's AI detection (defect_detection: main switch, spaghetti,
+dirty bed, residue) – stored by the printer too, only on firmware that has it.
 """
 
 from __future__ import annotations
@@ -36,8 +38,8 @@ from .const import (
     DEFAULT_AUTO_OFF_TEMP,
 )
 from .coordinator import U1Coordinator
-from .parsing import PRINTER_PREFERENCES
-from .sensor import U1Entity, add_when
+from .parsing import DEFECT_SWITCHES, PRINTER_PREFERENCES
+from .sensor import U1Entity, add_when, add_when_defect
 
 
 async def async_setup_entry(
@@ -50,6 +52,8 @@ async def async_setup_entry(
         entities.append(PowerSwitch(coordinator))
     entities.append(LiveNotifySwitch(coordinator))
     async_add_entities(entities)
+    # 2.5.0b3 (#22): the camera's AI detection – main switch and the three kinds
+    add_when_defect(entry, lambda: async_add_entities([PreferenceSwitch(coordinator, key) for key in DEFECT_SWITCHES]))
     add_when(entry, lambda d: bool(d.chamber and d.chamber.get("filter") is not None),
              lambda: async_add_entities([ChamberFilterSwitch(coordinator)]))
 

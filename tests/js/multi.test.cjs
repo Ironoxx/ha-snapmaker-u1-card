@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
@@ -31,7 +32,7 @@ const devices = {
   dev2: { id: "dev2", name: "Snapmaker U1 Card", name_by_user: "Werkstatt", configuration_url: "http://192.168.1.51" },
 };
 const calls = [];
-const hass = () => ({ states: JSON.parse(JSON.stringify(states)), entities: reg, devices, user: { is_admin: true },
+const hass = () => ({ ...asMachine(states, reg), devices, user: { is_admin: true },
   callService: async (...a) => { calls.push(a); }, callWS: async () => ({}) });
 
 const make = (cfg) => {
@@ -81,5 +82,26 @@ const make = (cfg) => {
   for (const id of Object.keys(reg)) if (reg[id].device_id === "dev2") delete reg[id];
   ha.hass = hass();
   assert.ok(!Card.getConfigForm().schema.some((s) => s.name === "device"), "ein Drucker: keine Auswahl");
+
+  // 2.5.0b3 (#23): another Klipper printer in the Moonraker integration is never read
+  const nep = (id, state) => {
+    states[id] = { entity_id: id, state, attributes: {} };
+    reg[id] = { entity_id: id, platform: "moonraker" };
+  };
+  nep("sensor.neptune_4_pro_printer_state", "ready");
+  nep("sensor.neptune_4_pro_current_print_state", "printing");
+  nep("sensor.neptune_4_pro_extruder_temperature", "215");
+  states["camera.neptune_4_pro_webcam"] = { entity_id: "camera.neptune_4_pro_webcam", state: "idle", attributes: {} };
+  reg["camera.neptune_4_pro_webcam"] = { entity_id: "camera.neptune_4_pro_webcam", platform: "moonraker" };
+  const off = w.document.createElement("snapmaker-u1-card");
+  off.setConfig({ type: "custom:snapmaker-u1-card" });
+  w.document.body.appendChild(off);
+  // U1 off: no machine values; the raw states (asMachine would turn the Neptune into values)
+  off.hass = { states: JSON.parse(JSON.stringify(states)), entities: reg, devices, user: { is_admin: true },
+    callService: async () => {}, callWS: async () => ({}) };
+  assert.strictEqual(off._ents.prefix, "u1m", "kein Präfix des anderen Druckers");
+  assert.strictEqual(off._ents.camera, null, "keine Kamera des anderen Druckers");
+  assert.ok(!off._d.online && !off._d.active, "U1 aus: offline, nicht der Druck des Neptune");
+  assert.strictEqual(off._d.heads[0].temp, null, "keine Düsentemperatur des Neptune");
   console.log("MULTI PRINTER OK");
 })().catch((e) => { console.error(e); process.exit(1); });

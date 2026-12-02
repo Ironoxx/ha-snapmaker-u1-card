@@ -24,7 +24,7 @@ export const SystemMixin = (Base) => class extends Base {
           <div class="body rows">
             ${this._ents.firmware ? this._row(tr("Firmware"), `<span data-su1="fw">${this._fwText()}</span>`, this._ents.firmware) : ""}
             ${this._ents.live ? this._row(tr("Live-Verbindung"), `<span data-su1="live">${this._liveText()}</span>`, this._ents.live) : ""}
-            ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, `sensor.${this._p("printer_state")}`)}
+            ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, this._ents.machine)}
             ${this._row(tr("Meldung"), `<span data-su1="msg" style="font-family:var(--u1-font)">${esc(d.message || "—")}</span>`)}
             ${this._row(tr("Idle-Status"), `<span data-su1="idle">${esc(d.idleTimeout)}</span>`)}
             ${this._row(tr("MCU Host (Last / Wach)"), `<span data-su1="mcuhost">${num(d.mcuLoad, 2, "%")} / ${num(d.mcuAwake, 2, "%")}</span>`, null, mcuTip)}
@@ -70,7 +70,35 @@ export const SystemMixin = (Base) => class extends Base {
     const sen = p.entangle_detect && p.entangle_sensitivity ? `<div class="row"><span class="k">${tr("Empfindlichkeit")}</span>
         <span class="v chip-row">${[["low", tr("Niedrig")], ["medium", tr("Mittel")], ["high", tr("Hoch")]].map(([v, l]) =>
           `<button type="button" class="chip ${p.entangle_sensitivity === v ? "sel" : ""}" data-prefsen="${v}"${off ? " disabled" : ""}>${l}</button>`).join("")}</span></div>` : "";
-    return `<div class="t-label" style="padding-top:8px">${tr("Druckereinstellungen")}</div>${rows}${sen}`;
+    return `<div class="t-label" style="padding-top:8px">${tr("Druckereinstellungen")}</div>${rows}${sen}${this._defectHtml(p, off)}`;
+  }
+
+  /**
+   * 2.5.0b3 (#22): the camera's AI detection (defect_detection) next to the entangle detection –
+   * main switch, then spaghetti / dirty bed / residue with low | high. Only on firmware that
+   * reports it. The nozzle check cannot be switched by command: shown, not switchable.
+   */
+  _defectHtml(p, off) {
+    if (p.defect_detection === null || p.defect_detection === undefined) return "";
+    const chip = (key, on) => `<button type="button" class="chip" data-prefset="${key}" aria-pressed="${on ? "true" : "false"}"${off ? " disabled" : ""}>${on ? tr("An") : tr("Aus")}</button>`;
+    const main = `<div class="row" title="${esc(tr("Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht."))}">
+        <span class="k defect-k">${tr("KI-Kamera-Erkennung")}<small class="t-label" style="display:block">${tr("Kamera prüft den Druck – nicht der Filamentweg")}</small></span>
+        <span class="v">${chip("defect_detection", p.defect_detection)}</span></div>`;
+    if (!p.defect_detection) return main;
+    const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Verschmutztes Bett")], ["residue", tr("Rückstände")]]
+      .filter(([k]) => p[`defect_${k}`] !== null && p[`defect_${k}`] !== undefined);
+    const rows = kinds.map(([k, label]) => {
+      const on = p[`defect_${k}`];
+      const sen = p[`defect_${k}_sensitivity`];
+      const sens = on && sen ? [["low", tr("Niedrig")], ["high", tr("Hoch")]].map(([v, l]) =>
+        `<button type="button" class="chip ${sen === v ? "sel" : ""}" data-defectsen="${k}" data-value="${v}"${off ? " disabled" : ""}>${l}</button>`).join("") : "";
+      // same row shape as the entangle sensitivity: chips in one chip row, on/off last
+      return `<div class="row defect-row"><span class="k">${label}</span><span class="v chip-row">${sens}${chip(`defect_${k}`, on)}</span></div>`;
+    }).join("");
+    const nozzle = p.defect_nozzle === null || p.defect_nozzle === undefined ? ""
+      : `<div class="row" title="${esc(tr("Lässt sich nur am Display des Druckers schalten."))}"><span class="k">${tr("Düse")}</span>
+          <span class="v t-label">${p.defect_nozzle ? tr("An") : tr("Aus")} · ${tr("nur am Drucker")}</span></div>`;
+    return main + rows + nozzle;
   }
 
   /** Switch for the ongoing progress notification (integration, Android phones). */

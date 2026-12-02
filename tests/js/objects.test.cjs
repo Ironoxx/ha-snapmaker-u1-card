@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
+const { asMachine } = require("./machine-fixture.cjs");
 
 const src = fs.readFileSync(path.join(__dirname, "../../custom_components/snapmaker_u1_card/frontend/snapmaker-u1-card.js"), "utf8");
 const dom = new JSDOM(`<!doctype html><body></body>`, { url: "http://ha.local/", runScripts: "outside-only", pretendToBeVisual: true });
@@ -35,7 +36,7 @@ let exclude = {
 };
 const calls = [];
 const hass = () => ({
-  states: JSON.parse(JSON.stringify(states)), entities: reg, locale: { language: "de" },
+  ...asMachine(states, reg), locale: { language: "de" },
   callService: async (...a) => { calls.push(a); },
   fetchWithAuth: async (url) => {
     const q = new URL(url, "http://x").searchParams;

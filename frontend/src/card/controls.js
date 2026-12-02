@@ -47,8 +47,8 @@ const MAIN_STEP = {
 export const ControlsMixin = (Base) => class extends Base {
   _press(name) {
     const own = this._ownControl() && OWN_BUTTONS[name];
+    // 2.5.0b3: only through the integration (no Moonraker buttons; printer off = nothing to press)
     if (own) this._machineCommand(...own);
-    else this._hass.callService("button", "press", { entity_id: `button.${this._p(name)}` });
   }
 
   /** Key of a machine value for an entity id of the printer (``number.<prefix>_bed_target`` → ``bed_target``). */
@@ -70,11 +70,10 @@ export const ControlsMixin = (Base) => class extends Base {
     }
     const key = this._machineKey(entity);
     if (key) this._machineCommand("set", key, Number(value));
-    else this._hass.callService("number", "set_value", { entity_id: entity, value: Number(value) });
   }
 
   // ── Pending commands ──────────────────────────────────────────────────────
-  // Pause parks the head first and the Moonraker integration polls: without
+  // Pause parks the head first and the printer confirms late: without
   // feedback a tap looks ignored. A pending command shows at once that it was
   // sent ("Pausiere …", light already toggled) until the printer confirms it.
   /** key: "pause" | "resume" | "cancel" | "light" | "t:<entity>"; done(d) = confirmed. */
@@ -214,7 +213,6 @@ export const ControlsMixin = (Base) => class extends Base {
     const want = !this._d.light;
     const light = `light.${this._p("led_cavity_led")}`;
     if (this._machineKey(light)) this._machineCommand("switch", "led_cavity_led", want);
-    else this._hass.callService("light", "toggle", { entity_id: light });
     // 2.4: further lights (e.g. a WLED strip) follow the chamber light
     const extra = (Array.isArray(this._cfg.light_entities) ? this._cfg.light_entities : [this._cfg.light_entities])
       .filter((e) => typeof e === "string" && e.includes("."));
@@ -321,7 +319,7 @@ export const ControlsMixin = (Base) => class extends Base {
   }
 
   _more(entityId) {
-    // values from the integration without a Moonraker entity: no more-info dialog to open
+    // machine values (u1m_…) have no entity of their own: no more-info dialog to open
     if (this._hass && !this._hass.states[entityId]) return;
     this.dispatchEvent(new CustomEvent("hass-more-info", {
       detail: { entityId }, bubbles: true, composed: true,

@@ -53,6 +53,57 @@ async def test_preference_entities_and_service(hass: HomeAssistant, mock_client,
                                            {"preference": "entangle_sensitivity", "value": True}, blocking=True)
 
 
+DEFECT = {"main_enable": True, "sen_high_factor": 0.2, "sen_low_factor": 0.5,
+          "clean_bed": {"enable": True, "check_window": 3, "sensitivity": "low"},
+          "noodle": {"enable": True, "check_window": 10, "sensitivity": "low"},
+          "residue": {"enable": False, "check_window": 10, "sensitivity": "low"},
+          "nozzle": {"enable": False, "sensitivity": "low"}}
+
+
+async def test_defect_detection_entities_and_service(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.5.0b3 (#22): the camera's AI detection (values of #22, stock firmware 2.1.2)."""
+    mock_client["query"].return_value["defect_detection"] = DEFECT
+    entry = await _setup(hass)
+    assert hass.states.get("switch.snapmaker_u1_card_ai_camera_detection").state == "on"
+    assert hass.states.get("switch.snapmaker_u1_card_ai_detection_spaghetti").state == "on"
+    assert hass.states.get("switch.snapmaker_u1_card_ai_detection_residue").state == "off"
+    assert hass.states.get("select.snapmaker_u1_card_ai_detection_dirty_bed_sensitivity").state == "low"
+    prefs = hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["preferences"]
+    assert prefs["defect_noodle_window"] == 10 and prefs["defect_nozzle"] is False
+    # the check windows are there, but disabled by default
+    from homeassistant.helpers import entity_registry as er
+    win = er.async_get(hass).async_get("number.snapmaker_u1_card_ai_detection_spaghetti_check_window")
+    assert win is not None and win.disabled_by is not None
+
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        await hass.services.async_call("switch", "turn_off",
+                                       {"entity_id": "switch.snapmaker_u1_card_ai_camera_detection"}, blocking=True)
+        gcode.assert_awaited_with("DEFECT_DETECTION_CONFIG MAIN_ENABLE=0")
+        await hass.services.async_call("select", "select_option",
+                                       {"entity_id": "select.snapmaker_u1_card_ai_detection_spaghetti_sensitivity",
+                                        "option": "high"}, blocking=True)
+        gcode.assert_awaited_with("DEFECT_DETECTION_CONFIG NOODLE_SENSITIVITY=high")
+        await hass.services.async_call(DOMAIN, "set_preference",
+                                       {"preference": "defect_residue", "value": "true"}, blocking=True)
+        gcode.assert_awaited_with("DEFECT_DETECTION_CONFIG RESIDUE_ENABLE=1")
+        await hass.services.async_call(DOMAIN, "set_preference",
+                                       {"preference": "defect_clean_bed_window", "value": "5"}, blocking=True)
+        gcode.assert_awaited_with("DEFECT_DETECTION_CONFIG CLEAN_BED_CHECK_WINDOW=5")
+        for bad in (("defect_noodle_sensitivity", "medium"), ("defect_noodle_window", 21),
+                    ("defect_noodle_window", True), ("defect_noodle", "maybe")):
+            with pytest.raises(Exception):
+                await hass.services.async_call(DOMAIN, "set_preference",
+                                               {"preference": bad[0], "value": bad[1]}, blocking=True)
+        assert gcode.await_count == 4
+    assert entry.runtime_data.data.preferences["defect_detection"] is True
+
+
+async def test_defect_detection_absent_no_entities(hass: HomeAssistant, mock_client, notifications) -> None:
+    """Firmware without defect_detection: no AI-detection entities at all."""
+    await _setup(hass)
+    assert not [s for s in hass.states.async_entity_ids() if "ai_" in s]
+
+
 async def test_preferences_unavailable_on_old_firmware(hass: HomeAssistant, mock_client, notifications) -> None:
     await _setup(hass)
     assert hass.states.get("switch.snapmaker_u1_card_auto_replenish_filament").state == "unavailable"

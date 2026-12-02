@@ -420,10 +420,8 @@ export const EN = {
   "Skalierung": "Scaling", "Einpassen": "Fit", "Füllen": "Fill", "Strecken": "Stretch",
   "Bildhöhe (px)": "Image height (px)", "Bildrate (s)": "Frame interval (s)",
   "„Bild veraltet“ ab (s)": "“Image stale” after (s)", "Statisches Bild statt Kamera": "Static image instead of camera",
-  "Erweitert": "Advanced", "Moonraker-Präfix": "Moonraker prefix", "WLAN-Tracker": "Wi-Fi tracker",
   "Angezeigte Dateien": "Files shown", "Leer = automatisch erkannt": "Empty = detected automatically",
   "Leer = der erste eingerichtete Drucker. Bei mehreren U1 hier wählen, welchen diese Karte zeigt.": "Empty = the first printer set up. With several U1 choose here which one this card shows.",
-  "Nur für Entitäten der Moonraker-Integration. Den Drucker wählst du oben unter „Drucker“.": "Only for entities of the Moonraker integration. Choose the printer above under “Printer”.",
   "Zeigt einen Verbindungs-Chip in der Kopfzeile": "Shows a connection chip in the header",
   "Kopfnamen und Temperatur-Presets im YAML-Editor": "Head names and temperature presets in the YAML editor",
   "Beim Antippen öffnen": "Open on tap", "Filamente ausblenden": "Hide filaments",
@@ -548,7 +546,7 @@ export const EN = {
   "Welche Druckerkoordinaten das Bild abdeckt. Leer = genau die Platte 0, 0, 270, 270. Für ein Foto des ganzen Druckers z. B. -40, -30, 310, 360.": "Printer coordinates the image covers. Empty = exactly the plate 0, 0, 270, 270. For a photo of the whole printer e.g. -40, -30, 310, 360.",
   "Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.": "No camera detected. The self test in the System tab shows what the integration found.",
   "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)": "Empty = automatic (the integration's camera entity detects live stream or still images itself)",
-  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware), sonst die der Moonraker-Integration": "Empty = the integration's camera (detects stock and modified firmware), else the Moonraker integration's",
+  "Leer = Kamera der Integration (erkennt Stock- und angepasste Firmware)": "Empty = the integration's camera (detects stock and modified firmware)",
   "Teil vergrößern": "Zoom to the part", "Ganzes Druckbett": "Whole build plate",
   "Druck abbrechen": "Cancel print", "Weiterdrucken": "Keep printing",
   "Anzeigen, mit Rückfrage": "Show, with confirmation", "Gesichert: 1 s gedrückt halten": "Guarded: hold for 1 s",
@@ -959,5 +957,14 @@ export const EN = {
   "Stunde": "Hour",
   "Minute": "Minute",
   "Stunde wählen: innen 0–11, außen 12–23.": "Pick the hour: inner ring 0–11, outer ring 12–23.",
-  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "A tap snaps to 5 minutes, dragging is exact to the minute."
+  "Antippen rastet auf 5 Minuten, Ziehen ist minutengenau.": "A tap snaps to 5 minutes, dragging is exact to the minute.",
+  // 2.5.0b3: AI camera detection (#22)
+  "Die Kamera prüft den Druck und pausiert bei einem Fehler (z. B. Spaghetti). Anders als die Verhedderungs-Erkennung, die den Filamentweg überwacht.": "The camera checks the print and pauses on a defect (e.g. spaghetti). Unlike the entangle detection, which watches the filament path.",
+  "KI-Kamera-Erkennung": "AI camera detection",
+  "Kamera prüft den Druck – nicht der Filamentweg": "The camera checks the print – not the filament path",
+  "Spaghetti": "Spaghetti",
+  "Verschmutztes Bett": "Dirty bed",
+  "Rückstände": "Residue",
+  "Lässt sich nur am Display des Druckers schalten.": "Can only be switched on the printer's display.",
+  "nur am Drucker": "printer only"
 };
