@@ -350,15 +350,9 @@ class UpkeepMixin:
         return {"ok": ok, "time": dt_util.now().isoformat(), "checks": checks}
 
     async def _self_test_more(self, add: Any, t: Any, paxx: bool) -> None:
-        """2.4: power switch and meter, Spoolman per head, paxx12 health, printer clock,
+        """2.4: power meter, Spoolman per head, paxx12 health, printer clock,
         maintenance due, status light blueprint."""
-        # power switch and power meter
-        switch = self.options.get(CONF_POWER_SWITCH)
-        if switch:
-            st = self.hass.states.get(switch)
-            usable = st is not None and st.state not in ("unavailable", "unknown")
-            add("power_switch", usable, t(f"Netzschalter {switch}: {st.state if st else 'fehlt'}",
-                                          f"Power switch {switch}: {st.state if st else 'missing'}"))
+        # power meter (the power switch is checked once above, with "not set up")
         meter = self.options.get(CONF_POWER_SENSOR)
         if meter:
             st = self.hass.states.get(meter)

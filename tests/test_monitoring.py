@@ -640,6 +640,8 @@ async def test_self_test_more(hass: HomeAssistant, mock_client) -> None:
         res = await hass.services.async_call(DOMAIN, "self_test", {}, blocking=True, return_response=True)
     keys = {c["key"]: c for c in res["checks"]}
     assert keys["power_switch"]["ok"] is True
+    # 2.5.0: the power switch is listed once (it used to appear twice)
+    assert [c["key"] for c in res["checks"]].count("power_switch") == 1
     assert keys["clock"]["ok"] is None and "300" in keys["clock"]["detail"]
     assert keys["maintenance"]["ok"] is None and "Düse" in keys["maintenance"]["detail"]
     assert keys["blueprint"]["ok"] is None, "installed, no automation yet"
