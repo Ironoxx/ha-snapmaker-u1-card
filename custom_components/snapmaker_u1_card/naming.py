@@ -55,7 +55,10 @@ def async_refresh_device_names(hass: HomeAssistant) -> None:
     """
     reg = dr.async_get(hass)
     for entry in hass.config_entries.async_entries(DOMAIN):
-        device = reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+        # this entry's own device; async_get_device(identifiers=…) is deprecated since HA 2026.12
+        # (identifiers no longer unique across entries) – the per-entry lookup works on every version
+        device = next((d for d in dr.async_entries_for_config_entry(reg, entry.entry_id)
+                       if (DOMAIN, entry.entry_id) in d.identifiers), None)
         name = device_name(hass, entry)
         if device is not None and device.name != name:
             reg.async_update_device(device.id, name=name)

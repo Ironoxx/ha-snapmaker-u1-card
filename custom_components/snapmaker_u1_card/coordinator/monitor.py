@@ -116,12 +116,14 @@ class PrintMonitorMixin:
             state = self._previews[key] = {"status": "parsing", "file": filename, "store": store}
             self.hass.async_create_background_task(self._parse_preview(key, filename, state), f"{DOMAIN} preview")
             self._drop_old_previews()
-        state["used"] = time.time()
+        else:
+            # least recently used first: move the key to the end (dict order, no clock –
+            # time.time() can tie or step back between two quick requests)
+            self._previews[key] = self._previews.pop(key)
         return state
 
     def _drop_old_previews(self) -> None:
-        done = sorted((k for k, v in self._previews.items() if v["status"] != "parsing"),
-                      key=lambda k: self._previews[k].get("used", 0))
+        done = [k for k, v in self._previews.items() if v["status"] != "parsing"]
         for k in done[:max(0, len(self._previews) - PREVIEW_KEEP)]:
             store = self._previews.pop(k)["store"]
             self.hass.async_add_executor_job(store.unlink, True)

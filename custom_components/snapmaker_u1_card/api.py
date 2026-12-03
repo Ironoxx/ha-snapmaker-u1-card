@@ -512,14 +512,16 @@ class MoonrakerClient:
         """Single JSON-RPC call; the connection is closed afterwards.
 
         Moonraker keeps sending notify_* messages on the same connection;
-        only the response with the matching id counts.
+        only the response with the matching id counts. No heartbeat: the call is short and
+        ``response_timeout`` ends it anyway – and with aiohttp 3.14 (HA 2026.12) a heartbeat
+        timer could be re-armed by data arriving while the socket closes and outlive it.
         """
         req_id = next(self._ids)
         payload = {"jsonrpc": "2.0", "method": method, "params": params or {}, "id": req_id}
         url = f"ws://{self.host}:{self.port}/websocket"
         try:
             async with self._session.ws_connect(
-                url, headers=self._headers, heartbeat=20,
+                url, headers=self._headers,
                 timeout=aiohttp.ClientWSTimeout(ws_close=10),
             ) as ws:
                 await ws.send_json(payload)

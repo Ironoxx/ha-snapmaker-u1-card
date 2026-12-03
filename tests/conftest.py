@@ -75,6 +75,14 @@ else:
                 return None
             monkeypatch.setattr(MoonrakerClient, "proc_stats", _empty)
             monkeypatch.setattr(MoonrakerClient, "job_queue_state", _none)
+        # JSON-RPC over the websocket (e.g. shutting the host down after auto-off): no network
+        # in tests. HA 2026.12's test plugin fails a test that even tries to open a socket;
+        # tests that need answers patch rpc themselves (that patch wins over this one).
+        from custom_components.snapmaker_u1_card.api import MoonrakerClient as _Client, MoonrakerError
+
+        async def _no_rpc(self, *args, **kwargs):
+            raise MoonrakerError("no network in tests")
+        monkeypatch.setattr(_Client, "rpc", _no_rpc)
         yield
 
 

@@ -26,7 +26,9 @@ async def _add(hass: HomeAssistant, host: str, title: str | None = None) -> Mock
 
 
 def _device(hass: HomeAssistant, entry) -> dr.DeviceEntry:
-    return dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    # per-entry lookup (async_get_device(identifiers=…) is deprecated since HA 2026.12)
+    return next(d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+                if (DOMAIN, entry.entry_id) in d.identifiers)
 
 
 async def test_one_printer_keeps_the_name(hass: HomeAssistant, mock_client) -> None:
