@@ -312,15 +312,12 @@ async def test_send_gcode(hass: HomeAssistant, mock_client, notifications) -> No
 
 # ── Nozzles (1.6.0b4) ───────────────────────────────────────────────────────
 def test_nozzles() -> None:
-    from custom_components.snapmaker_u1_card.machine import nozzle_mismatches, parse_nozzles
+    from custom_components.snapmaker_u1_card.machine import parse_nozzles
     status = {"extruder": {"nozzle_diameter": 0.4, "nozzle_volume_type": "standard"},
               "extruder1": {"nozzle_diameter": 0.6, "nozzle_volume_type": "high_flow"},
               "extruder2": {"nozzle_diameter": 0.0}, "extruder3": {}}
     heads = parse_nozzles(status)
     assert heads == [{"diameter": 0.4, "type": "standard"}, {"diameter": 0.6, "type": "high_flow"}, None, None]
-    # filament 0 -> head 0 fine, filament 1 (0.4) -> head 1 (0.6) mismatch, unknown values ignored
-    assert nozzle_mismatches([0.4, 0.4, None], {0: 0, 1: 1, 2: 2}, heads) == [
-        {"filament": 1, "head": 1, "file": 0.4, "head_nozzle": 0.6}]
 
 
 def test_file_nozzle_from_metadata() -> None:

@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 *.pyc
 *.zip
+
+# screenshots made while testing (docs use docs/screenshots/)
+/*.png

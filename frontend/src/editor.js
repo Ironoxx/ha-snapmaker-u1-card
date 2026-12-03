@@ -32,7 +32,6 @@ export const FORM_LABELS = {
   device: "Drucker",
   network_tracker: "WLAN-Tracker", files_limit: "Angezeigte Dateien",
   navigation_path: "Beim Antippen öffnen", hide_filaments: "Filamente ausblenden",
-  unlock_controls: "Regler nicht sperren",
   controls_lock: "Sperre für Regler",
   emergency_stop: "Not-Halt",
   layer_view: "Schichtansicht",

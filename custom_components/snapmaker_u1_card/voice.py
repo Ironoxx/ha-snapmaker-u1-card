@@ -53,7 +53,6 @@ INTENT_MAINTENANCE = "SnapmakerU1Maintenance"
 INTENT_TEMPERATURE = "SnapmakerU1Temperature"
 MARKER = "# snapmaker_u1_card: automatisch erzeugt"
 FILENAME = f"{DOMAIN}.yaml"
-LANGS = ("de", "en", "es", "fr", "it", "nl", "pt", "tr")
 
 # ── Sentences ───────────────────────────────────────────────────────────────
 # {head} is 1-4, {heater} bed | chamber | nozzle (lists below, per language).

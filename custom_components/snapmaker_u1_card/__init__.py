@@ -54,6 +54,7 @@ from .const import (
     SERVICE_SET_PREFERENCE,
     SERVICE_SET_SPOOL,
     SERVICE_START_PRINT,
+    START_WHEN,
     THUMB_URL,
 )
 from .coordinator import U1Coordinator
@@ -108,7 +109,7 @@ QUEUE_ADD_SCHEMA = vol.Schema({
     # 2.4.0b4: start right after the running/earlier job (always with the bed question)
     vol.Optional("after_prev", default=False): cv.boolean,
     # 2.5: start when power is cheap / PV surplus is enough; start_at is then the latest start
-    vol.Optional("start_when"): vol.In(["cheap", "pv"]),
+    vol.Optional("start_when"): vol.In(START_WHEN),
     vol.Optional(ATTR_ENTRY): cv.string,
 })
 JOB_SCHEMA = vol.Schema({vol.Required("job_id"): cv.string, vol.Optional(ATTR_ENTRY): cv.string})

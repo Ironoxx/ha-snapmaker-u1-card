@@ -29,7 +29,6 @@ _LOGGER = logging.getLogger(__name__)
 
 ARCHIVE_DIR = "snapmaker_u1"
 MEDIA_PREFIX = f"media-source://media_source/local/{ARCHIVE_DIR}"
-ARCHIVE_LIST = 30
 
 
 def media_root(media_dirs: dict[str, str], config_path: str) -> Path:

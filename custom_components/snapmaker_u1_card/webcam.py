@@ -45,7 +45,6 @@ from .screen import is_screen
 
 _LOGGER = logging.getLogger(__name__)
 
-MODES = ("live", "still", "wake", "none")
 STREAM_RETRY_S = 300  # live stream failed: still images, try the stream again after this
 FIRST_FRAME_S = 8  # a stream may need a few seconds for its first frame (camera starting, busy WiFi)
 STREAM_TRIES = 2

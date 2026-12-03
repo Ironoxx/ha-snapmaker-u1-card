@@ -289,7 +289,6 @@ MOVE_FEED = {"x": 6000, "y": 6000, "z": 600}
 MOVE_CLEAR_Z = 30.0
 # front = low Y (the docks are at the back, behind Y 270)
 MOVE_PRESETS = {"center": (135.0, 135.0), "front": (135.0, 20.0)}
-MOVE_STEPS = (0.1, 1.0, 10.0, 50.0)
 
 
 def move_gcode(position: Any, homed: Any, axis: str | None = None, distance: float | None = None,
@@ -333,9 +332,6 @@ def move_gcode(position: Any, homed: Any, axis: str | None = None, distance: flo
 
 
 # ── Nozzles ────────────────────────────────────────────────────────────────
-NOZZLE_TYPES = ("standard", "high_flow")
-
-
 def parse_nozzles(status: dict[str, Any] | None) -> list[dict[str, Any] | None]:
     """Per head: {"diameter": 0.4, "type": "standard" | "high_flow" | ...}; None if not reported.
 
@@ -352,24 +348,6 @@ def parse_nozzles(status: dict[str, Any] | None) -> list[dict[str, Any] | None]:
             continue
         vtype = ext.get("nozzle_volume_type")
         out.append({"diameter": round(float(dia), 2), "type": vtype if isinstance(vtype, str) and vtype else None})
-    return out
-
-
-def nozzle_mismatches(file_nozzles: list[float | None], mapping: dict[int, int],
-                      heads: list[dict[str, Any] | None]) -> list[dict[str, Any]]:
-    """Filaments whose head has another nozzle diameter than the file was sliced for.
-
-    ``file_nozzles[i]`` is the slicer's nozzle for logical filament i,
-    ``mapping`` logical filament -> head, ``heads`` the printer's nozzles.
-    """
-    out: list[dict[str, Any]] = []
-    for fil, head in sorted(mapping.items()):
-        want = file_nozzles[fil] if 0 <= fil < len(file_nozzles) else None
-        have = heads[head] if 0 <= head < len(heads) else None
-        if want is None or not have:
-            continue
-        if abs(float(want) - float(have["diameter"])) > 0.001:
-            out.append({"filament": fil, "head": head, "file": round(float(want), 2), "head_nozzle": have["diameter"]})
     return out
 
 
