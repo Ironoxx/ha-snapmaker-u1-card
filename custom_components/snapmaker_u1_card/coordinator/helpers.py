@@ -37,6 +37,7 @@ RESULT_TEXT = {
     "chamber_ready": "Kammer ist warm",
     "cancel_confirm": "Druck abbrechen?",
     "maintenance": "Wartung fällig",
+    "idle_off": "Wird gleich ausgeschaltet",
 }
 RESULT_TEXT_EN = {
     "complete": "Print finished",
@@ -54,6 +55,7 @@ RESULT_TEXT_EN = {
     "chamber_ready": "Chamber is warm",
     "cancel_confirm": "Cancel print?",
     "maintenance": "Maintenance due",
+    "idle_off": "Switching off soon",
 }
 
 

@@ -116,7 +116,9 @@ Im Reiter *Steuerung*: Ist- und Solltemperatur der aktiven Köpfe und des Betts 
 
 ## Leerlauf-Abschaltung
 
-Option *Ausschalten nach Leerlauf* (Stunden, 0 = aus): Läuft kein Druck, ist keine Heizung an (auch kein Vorheizen am Display) und ist das länger her als eingestellt, fährt die Integration den Drucker sauber herunter und schaltet die Steckdose aus. Die Firmware selbst kennt nur `idle_timeout` (Heizung und Motoren aus nach 10 min), schaltet aber nie ab.
+Option *Ausschalten nach Leerlauf* (Minuten, 0 = aus; bis 2.5.1 in Stunden, alte Werte werden umgerechnet): Läuft kein Druck, ist keine Heizung an (auch kein Vorheizen am Display) und ist das länger her als eingestellt, fährt die Integration den Drucker sauber herunter und schaltet die Steckdose aus. Das gilt auch direkt nach dem Einschalten, wenn dann nichts gestartet wird. 5 Minuten vorher kommt die Benachrichtigung *Wird gleich ausgeschaltet* mit dem Knopf *Anlassen* (startet die Zeit neu) – an Gruppe 1, unabhängig von den gewählten Anlässen, und nur bei mehr als 10 Minuten Leerlaufzeit. Die Firmware selbst kennt nur `idle_timeout` (Heizung und Motoren aus nach 10 min), schaltet aber nie ab.
+
+**Benachrichtigungen kommen spät?** Seit 2.5.2 gehen alle Ereignis-Benachrichtigungen mit hoher Priorität raus (Android `priority: high`, `ttl: 0`; iOS *zeitkritisch* für Fehler, Pause, Meldungen, Spule, Warteschlange und die Ausschalt-Warnung). Kommen sie trotzdem erst beim Entsperren an, in Android die Akku-Optimierung für die Companion-App ausschalten (*Einstellungen → Apps → Home Assistant → Akku → Nicht eingeschränkt*); bei iOS in den Mitteilungen *Zeitkritische Mitteilungen* erlauben.
 
 ## Firmware und Selbsttest
 

@@ -312,7 +312,7 @@ async def test_file_management(hass: HomeAssistant, mock_client, notifications) 
 
 
 async def test_idle_power_off(hass: HomeAssistant, mock_client) -> None:
-    entry = await _setup(hass, idle_off_hours=2)
+    entry = await _setup(hass, idle_off_minutes=120)
     coord = entry.runtime_data
     with patch.object(type(coord), "async_power_off", AsyncMock()) as off:
         await _refresh(hass, entry)
@@ -327,6 +327,50 @@ async def test_idle_power_off(hass: HomeAssistant, mock_client) -> None:
         await _refresh(hass, entry)
         await hass.async_block_till_done()
         off.assert_awaited_with(reason="idle")
+
+
+async def test_idle_warning_and_keep_on(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.5.2: switched on, nothing started -> warning 5 min before, "Keep on" restarts the clock."""
+    entry = await _setup(hass, idle_off_minutes=30, notify_targets=["notify.mobile_app_handy"],
+                         notify_events=["error"])
+    hass.config.language = "de"
+    coord = entry.runtime_data
+    with patch.object(type(coord), "async_power_off", AsyncMock()) as off:
+        await _refresh(hass, entry)
+        coord._idle_since = time.time() - 20 * 60  # 10 min left: no warning yet
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        assert _sent(notifications, "Wird gleich ausgeschaltet") == []
+        coord._idle_since = time.time() - 26 * 60  # 4 min left: warning (always group 1)
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        warn = _sent(notifications, "Wird gleich ausgeschaltet")
+        assert len(warn) == 1, "the warning goes out once"
+        data = warn[0].data["data"]
+        assert "Ausschalten in 4 min" in warn[0].data["message"]
+        assert data["priority"] == "high" and data["ttl"] == 0
+        assert data["push"]["interruption-level"] == "time-sensitive"
+        assert data["actions"][0]["action"] == f"SU1_KEEPON_{entry.entry_id}"
+        hass.bus.async_fire("mobile_app_notification_action", {"action": f"SU1_KEEPON_{entry.entry_id}"})
+        await hass.async_block_till_done()
+        assert coord._idle_since > time.time() - 5 and not coord._idle_warned
+        off.assert_not_called()
+        coord._idle_since = time.time() - 31 * 60
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        off.assert_awaited_with(reason="idle")
+
+
+async def test_idle_hours_migrated(hass: HomeAssistant) -> None:
+    """Before 2.5.2 the option was in hours: still read, and shown/saved as minutes."""
+    from custom_components.snapmaker_u1_card.config_flow import nest_options
+    from custom_components.snapmaker_u1_card.const import idle_off_minutes
+
+    assert idle_off_minutes({"idle_off_hours": 2}) == 120
+    assert idle_off_minutes({"idle_off_hours": 2, "idle_off_minutes": 15}) == 15
+    assert idle_off_minutes({}) == 0
+    assert nest_options({"idle_off_hours": 3})["power"]["idle_off_minutes"] == 180
 
 
 async def test_firmware_update_entity(hass: HomeAssistant, mock_client) -> None:

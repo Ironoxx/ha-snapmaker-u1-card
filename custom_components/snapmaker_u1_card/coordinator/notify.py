@@ -159,14 +159,15 @@ class NotifyMixin:
     def _notify_targets(self, event: str) -> list[tuple[str, str | None]]:
         """(service, Android channel) for ``event`` over both groups, each target once.
 
-        Group 1 as before (job queue and the cancel question always); group 2 (2.3,
+        Group 1 as before (job queue, the cancel question and – 2.5.2 – the warning
+        before the idle shutdown always); group 2 (2.3,
         #15) with its own events and its own Android channel, so it can ring with
         another sound even on the same phone. The cancel question goes to group 2
         when it gets "paused" (that is where the Cancel button was).
         """
         groups = [
             (self.options.get(CONF_NOTIFY) or [], self.options.get(CONF_NOTIFY_EVENTS, DEFAULT_NOTIFY_EVENTS),
-             ("queue", "cancel_confirm"), None),
+             ("queue", "cancel_confirm", "idle_off"), None),
             (self.options.get(CONF_NOTIFY2) or [], self.options.get(CONF_NOTIFY2_EVENTS, DEFAULT_NOTIFY2_EVENTS),
              (), NOTIFY2_CHANNEL),
         ]
@@ -218,10 +219,15 @@ class NotifyMixin:
             data["actions"] = actions
         if event in ("error", "paused") and self._errors:
             message = f"{error_text(self._errors[0], self.hass.config.language)}\n{message}"
-        if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm"):
+        # 2.5.2: every event notification is delivered at once. Without priority high /
+        # ttl 0, Android (FCM) holds normal messages back in Doze until the phone is
+        # picked up or HA is opened. Only the live progress (progress.py) stays normal.
+        data["priority"] = "high"
+        data["ttl"] = 0
+        if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm",
+                     "queue", "idle_off"):
+            # iOS: breaks through focus modes – only for what needs someone soon
             data["push"] = {"interruption-level": "time-sensitive"}
-            data["priority"] = "high"
-            data["ttl"] = 0
         for service, channel in targets:
             payload = {**data, "channel": channel} if channel else data
             self.hass.async_create_task(
@@ -257,6 +263,9 @@ class NotifyMixin:
             # 2.5.0b2: opens Snapmaker's maintenance guide (companion app "URI" action)
             return [{"action": "URI", "title": t("Anleitung", "Guide"),
                      "uri": maint_guide_url(self.hass.config.language)}]
+        if event == "idle_off":
+            # 2.5.2: postpone the idle shutdown
+            return [{"action": self._action_id("KEEPON"), "title": t("Anlassen", "Keep on")}]
         if event == "cancel_confirm":
             return [{"action": self._action_id("CANCEL_CONFIRM"), "title": t("Ja, abbrechen", "Yes, cancel"),
                      "destructive": "true"}]
@@ -288,6 +297,10 @@ class NotifyMixin:
                 if job is None or job.get("sched") != "confirm":
                     return
                 await self.confirm_job(job["id"])
+                return
+            elif name == "KEEPON":
+                # 2.5.2: from the warning before the idle shutdown
+                self.keep_on()
                 return
             elif name == "LIGHT":
                 light = self._light_entity()

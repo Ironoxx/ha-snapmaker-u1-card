@@ -201,6 +201,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._chamber_notified: tuple[str, float] | None = None  # (device, target) already reported warm
         self._chamber_primed = False  # first look done (no message for a chamber already warm at start)
         self._idle_since: float | None = None  # idle shutdown
+        self._idle_warned = False  # 2.5.2: warning before the idle shutdown already sent
         self._unsub_action = None
         self._backup_task: asyncio.Task | None = None
         self._unsub_wake: Any = None  # camera wake-up timer (printer.py)
@@ -601,7 +602,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             self.auto_off_armed = None
             # 2.4.2 (#21): the idle clock only counts while the printer is online – switched on
             # again (plug button, app, power cut) it must not still hold the time from before
-            self._idle_since = None
+            self._reset_idle()
             self.webcam.reset()
             self.webcam2.reset()
             self.screen.reset()
@@ -632,7 +633,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             # Offline is not an integration error: the power switch must remain
             # usable while the printer is off.
             _LOGGER.debug("Printer not reachable: %s", err)
-            self._idle_since = None  # 2.4.2 (#21): unreachable is not "idle", see above
+            self._reset_idle()  # 2.4.2 (#21): unreachable is not "idle", see above
             self.webcam.reset()
             self.webcam2.reset()
             self.screen.reset()

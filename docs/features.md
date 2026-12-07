@@ -116,7 +116,9 @@ In the *Control* tab: actual and target temperature of the active heads and the 
 
 ## Idle shutdown
 
-Option *Switch off after idle* (hours, 0 = off): when no print is running, no heater is on (including preheating on the display) and that has lasted longer than configured, the integration shuts the printer down cleanly and switches off the plug. The firmware itself only knows `idle_timeout` (heaters and motors off after 10 min) but never powers off.
+Option *Switch off after idle* (minutes, 0 = off; hours up to 2.5.1, old values are converted): when no print is running, no heater is on (including preheating on the display) and that has lasted longer than configured, the integration shuts the printer down cleanly and switches off the plug. This also applies right after switching on when nothing is started then. 5 minutes before, the notification *Switching off soon* comes with the button *Keep on* (restarts the time) – to group 1 regardless of the chosen events, and only with more than 10 minutes of idle time. The firmware itself only knows `idle_timeout` (heaters and motors off after 10 min) but never powers off.
+
+**Notifications arrive late?** Since 2.5.2 every event notification goes out with high priority (Android `priority: high`, `ttl: 0`; iOS *time sensitive* for error, pause, printer messages, spool, queue and the switch-off warning). If they still only arrive when you unlock the phone, turn off battery optimisation for the companion app on Android (*Settings → Apps → Home Assistant → Battery → Unrestricted*); on iOS allow *Time Sensitive Notifications*.
 
 ## Firmware and self test
 

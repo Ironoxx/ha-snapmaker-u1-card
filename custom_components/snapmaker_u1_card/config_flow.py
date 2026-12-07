@@ -46,6 +46,7 @@ from .const import (
     CONF_FILAMENT_PRICES,
     CONF_FILES_LIMIT,
     CONF_IDLE_OFF,
+    CONF_IDLE_OFF_HOURS,
     CONF_LAST_LAYERS,
     CONF_LIVE_BUDGET,
     CONF_LIVE_IMAGE,
@@ -97,6 +98,7 @@ from .const import (
     LIVE_IMAGES,
     NOTIFY_EVENTS,
     SPOOL_RESTORE_MODES,
+    idle_off_minutes,
 )
 from .parsing import FILAMENT_PRICE_KEYS, currency_symbol
 from .stats import MAINTENANCE_ITEMS, MAINTENANCE_MONTHS
@@ -155,7 +157,7 @@ def _options_schema(notify_services: list[str], currency: str | None = None) -> 
             vol.Required(CONF_AUTO_OFF, default=DEFAULT_AUTO_OFF): selector.BooleanSelector(),
             vol.Required(CONF_AUTO_OFF_TEMP, default=DEFAULT_AUTO_OFF_TEMP): _box(30, 100, 1, "°C"),
             vol.Required(CONF_AUTO_OFF_DELAY, default=DEFAULT_AUTO_OFF_DELAY): _box(0, 240, 1, "min"),
-            vol.Required(CONF_IDLE_OFF, default=DEFAULT_IDLE_OFF): _box(0, 72, 1, "h"),
+            vol.Required(CONF_IDLE_OFF, default=DEFAULT_IDLE_OFF): _box(0, 4320, 5, "min"),
             # 2.5: queued jobs that wait for cheap power / PV surplus (both empty = off)
             vol.Optional(CONF_PRICE_CHEAP): _box(0, PRICE_MAX_KWH, 0.001, f"{cur}/kWh"),
             vol.Optional(CONF_PV_SURPLUS): selector.EntitySelector(
@@ -319,6 +321,9 @@ def nest_options(options: dict[str, Any]) -> dict[str, dict[str, Any]]:
         opts[f"maint_{key}"] = value
     for key, value in (opts.pop(CONF_MAINTENANCE_MONTHS, {}) or {}).items():
         opts[f"maint_m_{key}"] = value
+    hours = opts.pop(CONF_IDLE_OFF_HOURS, None)
+    if hours is not None and CONF_IDLE_OFF not in opts:  # before 2.5.2: hours -> minutes
+        opts[CONF_IDLE_OFF] = int(idle_off_minutes({CONF_IDLE_OFF_HOURS: hours}))
     groups = {
         SEC_POWER: (CONF_POWER_SWITCH, CONF_POWER_SENSOR, CONF_ENERGY_SENSOR, CONF_ENERGY_PRICE, CONF_ENERGY_PRICE_FIXED,
                     CONF_SHUTDOWN_HOST, CONF_AUTO_ON, CONF_AUTO_OFF, CONF_AUTO_OFF_TEMP,

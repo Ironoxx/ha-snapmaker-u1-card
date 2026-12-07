@@ -209,10 +209,10 @@ async def test_config_flow_guided(hass: HomeAssistant, mock_client) -> None:
         assert "power_switch" in {str(k) for k in result["data_schema"].schema}
         # auto-on without a switch: refused right on this page
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {
-            "shutdown_host": True, "auto_on": True, "auto_off": False, "auto_off_temp": 50, "auto_off_delay": 5, "idle_off_hours": 0})
+            "shutdown_host": True, "auto_on": True, "auto_off": False, "auto_off_temp": 50, "auto_off_delay": 5, "idle_off_minutes": 0})
         assert result["step_id"] == "guided_power" and result["errors"] == {"base": "auto_needs_switch"}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {
-            "shutdown_host": True, "auto_on": False, "auto_off": False, "auto_off_temp": 50, "auto_off_delay": 5, "idle_off_hours": 0})
+            "shutdown_host": True, "auto_on": False, "auto_off": False, "auto_off_temp": 50, "auto_off_delay": 5, "idle_off_minutes": 0})
         assert result["step_id"] == "guided_notify"
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {
             "notify_targets": ["notify.mobile_app_handy"], "notify_events": ["complete", "error"]})

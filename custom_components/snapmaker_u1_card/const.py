@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.5.1"
+VERSION = "2.5.2b1"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -58,8 +58,19 @@ DEFAULT_NOTIFY_EVENTS = ["complete", "error", "paused", "alert", "spool_low", "s
 DEFAULT_NOTIFY2_EVENTS = ["error", "paused", "alert", "spool_runout"]
 CONF_BED_COOL = "bed_cool_temp"
 DEFAULT_BED_COOL = 35  # °C: the PEI plate releases the part
-CONF_IDLE_OFF = "idle_off_hours"
+# 2.5.2: idle shutdown in minutes (also right after switching on when no print starts);
+# the old hours option is still read until the options are saved once
+CONF_IDLE_OFF = "idle_off_minutes"
+CONF_IDLE_OFF_HOURS = "idle_off_hours"  # before 2.5.2
 DEFAULT_IDLE_OFF = 0  # 0 = off
+IDLE_WARN_S = 300  # push notification this many seconds before the idle shutdown
+
+
+def idle_off_minutes(options: dict) -> float:
+    """Idle shutdown in minutes; falls back to the old hours option (before 2.5.2)."""
+    if CONF_IDLE_OFF in options:
+        return float(options.get(CONF_IDLE_OFF) or 0)
+    return float(options.get(CONF_IDLE_OFF_HOURS) or 0) * 60
 RUNOUT_WARN_MIN = 30  # Spool runs out in less than x min -> push notification
 EVENT_NOTIFY_ACTION = "mobile_app_notification_action"
 # Snapmaker publishes the firmware sources with commits "Release firmware version x.y.z"

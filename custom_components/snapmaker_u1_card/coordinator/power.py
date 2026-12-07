@@ -17,24 +17,22 @@ from ..const import (
     CONF_AUTO_OFF,
     CONF_AUTO_OFF_DELAY,
     CONF_AUTO_OFF_TEMP,
-    CONF_IDLE_OFF,
     CONF_SHUTDOWN_HOST,
     DEFAULT_AUTO_OFF_DELAY,
     DEFAULT_AUTO_OFF_TEMP,
-    DEFAULT_IDLE_OFF,
     DEFAULT_SHUTDOWN_HOST,
     DOMAIN,
+    IDLE_WARN_S,
     POWER_ON_TIMEOUT_S,
     SHUTDOWN_MAX_S,
     SHUTDOWN_SETTLE_S,
+    idle_off_minutes,
 )
 from ..i18n import tr
 from ..parsing import (
     ACTIVE_PRINT_STATES,
     EXTRUDER_OBJECTS,
 )
-
-_LOGGER = logging.getLogger(__name__)
 from .data import U1Data
 from .helpers import (
     BOOT_POLL_S,
@@ -62,27 +60,54 @@ class PowerMixin:
         return str(machine.get("idle_timeout_state") or "").lower() == "printing"
 
     def _check_idle_off(self, data: U1Data) -> None:
-        """Idle shutdown: x hours without a print and without heating -> shut down, power off.
+        """Idle shutdown: x minutes without a print and without heating -> shut down, power off.
 
         The firmware only knows idle_timeout (heaters/motors off) but never
         powers off. Any heater with a target > 0 (e.g. preheating on the
-        display) and any print resets the clock.
+        display) and any print resets the clock. 2.5.2: in minutes, so it also
+        covers "switched on, but nothing was started"; IDLE_WARN_S before the
+        shutdown a push notification with a "Keep on" button goes out (once).
         """
-        hours = float(self.options.get(CONF_IDLE_OFF, DEFAULT_IDLE_OFF) or 0)
+        minutes = idle_off_minutes(self.options)
         now = time.time()
-        if hours <= 0 or not self.power_switch or not data.online:
-            self._idle_since = None
+        if minutes <= 0 or not self.power_switch or not data.online:
+            self._reset_idle()
             return
         busy = (data.print_state in ACTIVE_PRINT_STATES or self._print_state.get("active")
                 or any(t > 0 for t in data.targets) or self._klipper_busy(data)
                 or self.shutting_down or self.powering_on)
         if busy or self._idle_since is None:
-            self._idle_since = now
+            self._reset_idle(now)
             return
-        if now - self._idle_since >= hours * 3600:
-            self._idle_since = None
-            _LOGGER.info("Idle for %.1f h: switching the printer off", hours)
+        limit = minutes * 60
+        idle = now - self._idle_since
+        if idle >= limit:
+            self._reset_idle()
+            _LOGGER.info("Idle for %.0f min: switching the printer off", minutes)
             self.hass.async_create_task(self.async_power_off(reason="idle"), f"{DOMAIN} idle off")
+            return
+        # Warn only when the limit is clearly longer than the warning time itself
+        if not self._idle_warned and limit > 2 * IDLE_WARN_S and idle >= limit - IDLE_WARN_S:
+            self._idle_warned = True
+            self._notify_idle_off(round(idle / 60), round((limit - idle) / 60))
+
+    def _reset_idle(self, since: float | None = None) -> None:
+        """Restart (or stop) the idle clock; a new warning may go out afterwards."""
+        self._idle_since = since
+        self._idle_warned = False
+
+    def keep_on(self) -> None:
+        """2.5.2: "Keep on" from the warning notification: the idle clock starts again."""
+        if self._idle_since is not None:
+            self._reset_idle(time.time())
+            _LOGGER.info("Idle shutdown postponed from the notification")
+
+    def _notify_idle_off(self, idle_min: int, left_min: int) -> None:
+        """Push notification before the idle shutdown."""
+        de = self.hass.config.language.lower().startswith("de")
+        text = (f"Seit {idle_min} min kein Druck – Ausschalten in {left_min} min." if de
+                else f"No print for {idle_min} min – switching off in {left_min} min.")
+        self._notify("idle_off", {"text": text, "named": True, "no_image": True})
 
     def _check_auto_off(self, data: U1Data) -> None:
         """Auto-off after a print: wait for the delay and for all heaters to cool down."""
