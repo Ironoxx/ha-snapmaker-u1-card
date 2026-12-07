@@ -60,11 +60,13 @@ The screenshots show the German interface; the card and the integration follow t
 | ![Print details](docs/screenshots/druckdetail.png) | ![Self test](docs/screenshots/selbsttest.png) |
 | **Exclude an object during the print** | **Timelapse player** |
 | ![Exclude object](docs/screenshots/objekte.png) | ![Timelapse](docs/screenshots/zeitraffer.png) |
-| **Print start with filament mapping** | **Spool labels with QR code** |
-| ![Print start](docs/screenshots/druckstart.png) | ![Spool labels](docs/screenshots/etiketten.png) |
+| **Print start: slicer settings, filament mapping, options** | **G-code preview before printing** |
+| ![Print start](docs/screenshots/druckstart.png) | ![G-code preview](docs/screenshots/gcode-vorschau.png) |
+| **Start time: quick picks, days and a clock face** | **Spool labels with QR code** |
+| ![Start time](docs/screenshots/startzeit.png) | ![Spool labels](docs/screenshots/etiketten.png) |
 
 <details>
-<summary>Mini card and section cards, spools, settings, notifications, phone</summary>
+<summary>Mini card and section cards, spools, queue, statistics, settings, notifications, phone</summary>
 
 <p>
 <img src="docs/screenshots/mini.png" width="230" alt="Mini card while printing" />
@@ -75,6 +77,10 @@ The screenshots show the German interface; the card and the integration follow t
 | Spool in Spoolman | New spool with catalogue suggestions |
 |---|---|
 | ![Spool](docs/screenshots/spule.png) | ![New spool](docs/screenshots/neue-spule.png) |
+
+![Queue with a planned start](docs/screenshots/warteschlange.png)
+
+![Statistics: prints, time, filament, tool changes](docs/screenshots/statistik.png)
 
 ![Settings in the card](docs/screenshots/einstellungen.png)
 

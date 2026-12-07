@@ -58,11 +58,13 @@ Das funktioniert lokal, über VPN und über Nabu Casa gleich.
 | ![Druckdetails](docs/screenshots/druckdetail.png) | ![Selbsttest](docs/screenshots/selbsttest.png) |
 | **Objekt im Druck auslassen** | **Zeitraffer-Player** |
 | ![Objekt auslassen](docs/screenshots/objekte.png) | ![Zeitraffer](docs/screenshots/zeitraffer.png) |
-| **Druckstart mit Filamentzuordnung** | **Spulen-Etiketten mit QR-Code** |
-| ![Druckstart](docs/screenshots/druckstart.png) | ![Etiketten](docs/screenshots/etiketten.png) |
+| **Druckstart: Slicer-Einstellungen, Filamentzuordnung, Optionen** | **G-Code-Vorschau vor dem Druck** |
+| ![Druckstart](docs/screenshots/druckstart.png) | ![G-Code-Vorschau](docs/screenshots/gcode-vorschau.png) |
+| **Startzeit: Schnellwahl, Tage und Zifferblatt** | **Spulen-Etiketten mit QR-Code** |
+| ![Startzeit](docs/screenshots/startzeit.png) | ![Etiketten](docs/screenshots/etiketten.png) |
 
 <details>
-<summary>Mini-Karte und Bausteine, Spulen, Einstellungen, Benachrichtigungen, Handy</summary>
+<summary>Mini-Karte und Bausteine, Spulen, Warteschlange, Statistik, Einstellungen, Benachrichtigungen, Handy</summary>
 
 <p>
 <img src="docs/screenshots/mini.png" width="230" alt="Mini-Karte beim Drucken" />
@@ -73,6 +75,10 @@ Das funktioniert lokal, über VPN und über Nabu Casa gleich.
 | Spule in Spoolman | Neue Spule mit Vorschlägen aus dem Katalog |
 |---|---|
 | ![Spule](docs/screenshots/spule.png) | ![Neue Spule](docs/screenshots/neue-spule.png) |
+
+![Warteschlange mit geplantem Start](docs/screenshots/warteschlange.png)
+
+![Statistik: Drucke, Zeit, Filament, Werkzeugwechsel](docs/screenshots/statistik.png)
 
 ![Einstellungen in der Karte](docs/screenshots/einstellungen.png)
 
