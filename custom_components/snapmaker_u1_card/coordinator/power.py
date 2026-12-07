@@ -245,7 +245,11 @@ class PowerMixin:
         except MoonrakerError as err:
             # Stock firmware: Moonraker calls "sudo systemctl poweroff". If that is
             # missing on the device, power is cut as with the rocker switch.
-            _LOGGER.warning("machine.shutdown refused (%s), switching off after %s s", err, SHUTDOWN_SETTLE_S)
+            # 2.5.1: expected on some firmware (e.g. paxx12) – warn once per run, then debug,
+            # so every auto-off does not add a warning to the log. The self test shows it too.
+            log = _LOGGER.debug if self._shutdown_warned else _LOGGER.warning
+            self._shutdown_warned = True
+            log("machine.shutdown refused (%s), switching off after %s s", err, SHUTDOWN_SETTLE_S)
             self.last_shutdown = f"refused: {err}"[:200]
             await asyncio.sleep(SHUTDOWN_SETTLE_S)
             return

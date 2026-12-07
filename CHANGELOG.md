@@ -4,6 +4,122 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.5.1
+
+Bugfix release for 2.5 – everything from 2.5.0 below.
+
+**Fixed in 2.5.1**
+- Switching off with *Shut the printer down before cutting power* on firmware that refuses `machine.shutdown` (e.g. paxx12) wrote a warning to the log at every auto-off; now once per Home Assistant run, then only at debug level. The self test still shows the last result.
+- Security update of a development tool (minimatch, only used by the linter – nothing that ships to Home Assistant).
+- Tests now run against Home Assistant 2026.10 with Python 3.14 (before: 2026.2); the release workflow no longer reports a failure on the beta branch when a final goes out.
+
+**2.5 – what's new**
+
+**Note when updating**
+- The card **no longer reads the Moonraker integration** (#23): values, controls, camera and light come only from this integration (as since 2.0). The card option `prefix` is gone and is ignored in old YAML. If you used the Moonraker integration's camera in the card, set it with `camera:`. You only need the Moonraker integration for its own entities – it polls the printer a second time; the self test now only mentions an entry for the same U1.
+
+**AI camera detection and Moonraker (#22, #23)**
+- **AI camera detection** (#22): main switch and the three kinds *spaghetti*, *dirty bed* and *residue*, each with sensitivity *low/high*, in the card's printer settings right below the entangle detection (with a note that the camera checks the print, not the filament path), plus entities: switches, one select per kind and the check windows (1–20 frames, disabled by default). Read in the same printer query as before (no extra request); set with `DEFECT_DETECTION_CONFIG`, stored by the printer like on its touchscreen. Only on firmware that reports `defect_detection` (stock 2.1.2 does). The nozzle check cannot be switched by command – shown only. Service `set_preference` takes the new keys too.
+- **The Moonraker integration is no longer read** (#23): the card took a "prefix" from the first Moonraker printer – with another Klipper printer in it (e.g. an Elegoo Neptune), a switched-off U1 could show that printer's state and values, and *Klipper* in the system panel opened its entity. Now values, controls, camera and light come only from this integration; a U1 that is off is simply offline. The card option `prefix` is gone (ignored in old YAML).
+- **Self test**: the Moonraker check only looks at entries with the same address as the U1 – such an entry is a note (it polls the printer a second time), others never count.
+
+**Planning and notifications**
+- **Start-time picker** instead of the browser's date field (its "Clear" button and small calendar are gone): quick picks *In 1 h · Today 20:00 · Today 22:00 · Tomorrow 07:00 · Right after*, then *Own time* with *today / tomorrow / the day after*, a month calendar and a **clock face like Android's alarm** – hours on a double ring (inside 0–11, outside 12–23), then the minutes; a tap snaps to 5 minutes, dragging is minute-exact, keys ±1 / ±5. Above it one line *Start: tomorrow 07:30 (in 9 h 36 min)* with ✕. A time in the past cannot be planned.
+- **One bed question when planning**: *Ask at the start time whether the bed is clear* (default) or *The bed is empty now – start at the start time without asking*. The checkbox *Bed is empty and the printer free* is only shown for printing now. A print that ends before the start still leaves its part on the bed – then it asks anyway.
+- **Shorter notifications** for planned jobs, e.g. *Box · 07:30: bed clear?*, *Box · 07:30: previous print done – clear the bed*, *Box: start 07:30 missed – start it in the card* (the name is no longer repeated in a second line).
+- **Cheap power / PV surplus is experimental**: marked in the options (with a warning), in the print dialog and in the queue. Please check the first starts yourself and best set a latest start.
+- **Snapmaker's maintenance guide** ([U1 core components maintenance guide](https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide), Chinese page for zh) linked per maintenance item in the card, as the button *Guide* in the *Maintenance due* notification (companion app) and in the description of the to-do list. Only links, nothing copied.
+
+**Start on cheap power or PV surplus (experimental)**
+- In the print dialog: *Start when … power is cheap / PV surplus is enough*. The job starts once the energy price is at or below your limit, or the PV surplus covers a print – each for 5 minutes, so a short dip or a gap in the clouds does not start it. An optional *latest start* starts it anyway. Then the same bed rules as for a start time (question with camera image; never onto a part left on the bed).
+- Set up under Settings → Power: *“Cheap power” below* (against the price the integration already uses: price entity or energy dashboard) and/or *PV surplus sensor* with *PV surplus needed* (empty = the average power of your past prints). The card offers only what is set up and shows the current price/surplus.
+- Only the state changes of these two entities are followed, and only while such a job waits – no polling. Service `queue_add`: `start_when: cheap | pv`.
+
+**Assist**
+- New: "Which filament is in head 2?" (material, vendor, Spoolman spool and rest), "What is in the queue?", "Is maintenance due?", "How hot is the bed / chamber / nozzle?"; the status also says when the print will be done.
+- Sentences and answers now also in **Spanish, French, Italian, Dutch, Portuguese and Turkish** (before: German, English).
+- With several printers every printer answers with its name. Answers come from data the integration has; cancelling, starting and switching off stay off-limits by voice.
+
+**Calendar**
+- Option *Prints as a calendar* (Files section): past prints (result, filament, cost), the running print and planned jobs in a Home Assistant calendar.
+
+**Statistics**
+- **Material table per year** (chips *All · 2026 · 2025 …*). The integration keeps each year's table, so past years survive a cleared printer history; *All* adds them up.
+
+**Card**
+- **Settings with the printer off**: *Settings* next to *Switch on* on the "printer is off" screen (admins). paxx12's own settings show "printer off" instead of waiting for the printer.
+
+**Notifications per printer (from 2.4.2b1)**
+- **Last layers** notification (#20, thanks bemble): option *“Last layers” notification*, 1 = the final layer, its own event next to *Almost done*.
+- **A name per printer**: with several printers or a renamed entry the device is named after its entry; entity IDs never change; notifications name the printer.
+
+**Fixed (already in 2.4.2)**
+- **Idle shutdown** (#21, thanks Beenay25): a printer switched on outside the card (plug button, app, scene, after a power cut) was switched off again about 15 seconds later with *Switch off after idle* set. The idle clock now only counts while the printer is online.
+
+**Also**
+- Compatible with Home Assistant 2026.12: device lookup without the deprecated `async_get_device(identifiers=…)`, short RPC calls without websocket heartbeat (aiohttp 3.14), layer previews dropped strictly least recently used.
+- Self test lists the power switch once.
+- Clean-up: unused constants and functions, 12 unused card translations, editor label of the old `unlock_controls`; the card editor's *Advanced* section had no English label.
+
+### Deutsch
+
+Bugfix-Version für 2.5 – alles aus 2.5.0 steht unten.
+
+**Behoben in 2.5.1**
+- Ausschalten mit *Drucker vor dem Abschalten herunterfahren* bei Firmware, die `machine.shutdown` ablehnt (z. B. paxx12), schrieb bei jedem automatischen Ausschalten eine Warnung ins Log; jetzt einmal je Home-Assistant-Lauf, danach nur noch auf Debug-Ebene. Der Selbsttest zeigt das letzte Ergebnis weiterhin.
+- Sicherheitsupdate eines Entwicklungswerkzeugs (minimatch, nur vom Linter genutzt – nichts davon landet in Home Assistant).
+- Die Tests laufen jetzt gegen Home Assistant 2026.10 mit Python 3.14 (vorher 2026.2); der Release-Ablauf meldet beim Final keinen Fehler mehr auf dem Beta-Zweig.
+
+**2.5 – das ist neu**
+
+**Hinweis beim Update**
+- Die Karte **liest die Moonraker-Integration nicht mehr** (#23): Werte, Steuerung, Kamera und Licht kommen nur noch aus dieser Integration (wie seit 2.0). Die Kartenoption `prefix` entfällt und wird in altem YAML ignoriert. Wer die Kamera der Moonraker-Integration in der Karte genutzt hat, setzt sie mit `camera:`. Die Moonraker-Integration brauchst du nur noch für ihre eigenen Entitäten – sie fragt den Drucker ein zweites Mal ab; der Selbsttest erwähnt nur noch einen Eintrag für denselben U1.
+
+**KI-Kamera-Erkennung und Moonraker (#22, #23)**
+- **KI-Kamera-Erkennung** (#22): Hauptschalter und die drei Arten *Spaghetti*, *verschmutztes Bett* und *Rückstände*, je mit Empfindlichkeit *niedrig/hoch*, in den Druckereinstellungen der Karte direkt unter der Verhedderungs-Erkennung (mit Hinweis, dass die Kamera den Druck prüft, nicht den Filamentweg), dazu Entitäten: Schalter, je Art eine Auswahl und die Prüffenster (1–20 Bilder, standardmäßig deaktiviert). Gelesen in derselben Druckerabfrage wie bisher (keine zusätzliche Anfrage); gesetzt mit `DEFECT_DETECTION_CONFIG`, der Drucker speichert sie wie am Touchscreen. Nur bei Firmware, die `defect_detection` meldet (Stock 2.1.2 tut das). Die Düsenerkennung lässt sich per Befehl nicht schalten – nur Anzeige. Der Dienst `set_preference` kennt die neuen Schlüssel ebenfalls.
+- **Die Moonraker-Integration wird nicht mehr gelesen** (#23): Die Karte nahm einen „Präfix“ vom ersten Moonraker-Drucker – mit einem anderen Klipper-Drucker darin (z. B. Elegoo Neptune) konnte ein ausgeschalteter U1 dessen Zustand und Werte zeigen, und *Klipper* im Systembereich öffnete dessen Entität. Jetzt kommen Werte, Steuerung, Kamera und Licht nur noch aus dieser Integration; ein ausgeschalteter U1 ist einfach offline. Die Kartenoption `prefix` entfällt (in altem YAML ignoriert).
+- **Selbsttest**: Die Moonraker-Prüfung betrachtet nur Einträge mit derselben Adresse wie der U1 – so ein Eintrag ist ein Hinweis (er fragt den Drucker ein zweites Mal ab), andere zählen nie.
+
+**Planen und Benachrichtigungen**
+- **Startzeit-Auswahl** statt des Datumsfelds des Browsers (kein „Leeren“ und kein kleiner Kalender mehr): Schnellwahl *In 1 Std. · Heute 20:00 · Heute 22:00 · Morgen 07:00 · Direkt danach*, dann *Eigene Zeit* mit *heute / morgen / übermorgen*, einem Monatskalender und einem **Zifferblatt wie beim Android-Wecker** – Stunden auf einem Doppelring (innen 0–11, außen 12–23), danach die Minuten; Antippen rastet auf 5 Minuten, Ziehen ist minutengenau, Tastatur ±1 / ±5. Darüber eine Zeile *Start: morgen 07:30 (in 9 h 36 min)* mit ✕. Eine Zeit in der Vergangenheit lässt sich nicht planen.
+- **Nur eine Bett-Frage beim Planen**: *Zur Startzeit fragen, ob das Druckbett frei ist* (Standard) oder *Druckbett ist jetzt leer – zur Startzeit ohne Rückfrage starten*. Das Häkchen *Druckbett ist leer und der Drucker frei* gibt es nur noch beim direkten Drucken. Endet vor dem Start ein anderer Druck, liegt sein Teil noch auf dem Bett – dann wird trotzdem gefragt.
+- **Kürzere Benachrichtigungen** für geplante Aufträge, z. B. *Box · 07:30: Druckbett frei?*, *Box · 07:30: Vorheriger Druck fertig – Bett räumen*, *Box: Start 07:30 verpasst – in der Karte starten* (der Name steht nicht mehr doppelt in einer zweiten Zeile).
+- **Günstiger Strom / PV-Überschuss ist experimentell**: markiert in den Optionen (mit Warnung), im Druckdialog und in der Warteschlange. Bitte die ersten Starts selbst prüfen und am besten einen spätesten Start setzen.
+- **Snapmakers Wartungsanleitung** ([U1 core components maintenance guide](https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide), für zh die chinesische Seite) verlinkt je Wartungspunkt in der Karte, als Knopf *Anleitung* in der Benachrichtigung *Wartung fällig* (Companion-App) und in der Beschreibung der Aufgabenliste. Nur Links, nichts kopiert.
+
+**Starten bei günstigem Strom oder PV-Überschuss (experimentell)**
+- Im Druckdialog: *Starten, wenn … Strom günstig ist / PV-Überschuss reicht*. Der Auftrag startet, sobald der Strompreis bei oder unter deiner Grenze liegt oder der PV-Überschuss einen Druck deckt – jeweils 5 Minuten lang, damit ein kurzer Ausreißer oder eine Wolkenlücke nicht startet. Ein optionaler *spätester Start* startet ihn trotzdem. Danach dieselben Bett-Regeln wie bei einer Startzeit (Rückfrage mit Kamerabild; nie auf ein liegengebliebenes Teil).
+- Einrichten unter Einstellungen → Strom: *„Günstiger Strom“ unter* (gegen den Preis, den die Integration ohnehin nutzt: Preis-Entität oder Energie-Dashboard) und/oder *PV-Überschuss-Sensor* mit *Nötiger PV-Überschuss* (leer = mittlere Leistung deiner bisherigen Drucke). Die Karte bietet nur an, was eingerichtet ist, und zeigt den aktuellen Preis bzw. Überschuss.
+- Verfolgt werden nur Zustandsänderungen dieser beiden Entitäten, und nur, solange so ein Auftrag wartet – kein Abfragen im Takt. Dienst `queue_add`: `start_when: cheap | pv`.
+
+**Assist**
+- Neu: „Welches Filament ist in Kopf 2?“ (Material, Hersteller, Spoolman-Spule und Rest), „Was steht in der Warteschlange?“, „Ist Wartung fällig?“, „Wie warm ist das Bett / die Kammer / die Düse?“; der Status sagt auch, wann der Druck fertig ist.
+- Sätze und Antworten jetzt auch auf **Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch und Türkisch** (bisher Deutsch, Englisch).
+- Bei mehreren Druckern antwortet jeder mit seinem Namen. Die Antworten kommen aus Daten der Integration; Abbrechen, Starten und Ausschalten bleiben per Sprache tabu.
+
+**Kalender**
+- Option *Drucke als Kalender* (Abschnitt Dateien): vergangene Drucke (Ergebnis, Filament, Kosten), der laufende Druck und geplante Aufträge in einem Home-Assistant-Kalender.
+
+**Statistik**
+- **Materialtabelle je Jahr** (Chips *Gesamt · 2026 · 2025 …*). Die Integration hebt die Tabelle jedes Jahres auf, vergangene Jahre überstehen also eine gelöschte Druckhistorie am Drucker; *Gesamt* zählt sie zusammen.
+
+**Karte**
+- **Einstellungen bei ausgeschaltetem Drucker**: *Einstellungen* neben *Einschalten* in der Ansicht „Drucker ist aus“ (Admins). Die paxx12-Einstellungen zeigen „Drucker aus“, statt auf den Drucker zu warten.
+
+**Benachrichtigungen je Drucker (aus 2.4.2b1)**
+- Benachrichtigung **Letzte Schichten** (#20, danke bemble): Option *Benachrichtigung „Letzte Schichten“*, 1 = die letzte Schicht, eigener Anlass neben *Gleich fertig*.
+- **Ein Name je Drucker**: Mit mehreren Druckern oder umbenanntem Eintrag heißt das Gerät wie sein Eintrag; Entitäts-IDs ändern sich nie; Benachrichtigungen nennen den Drucker.
+
+**Behoben (schon in 2.4.2)**
+- **Abschalten bei Leerlauf** (#21, danke Beenay25): Ein außerhalb der Karte eingeschalteter Drucker (Knopf am Zwischenstecker, App, Szene, nach Stromausfall) wurde mit *Ausschalten nach Leerlauf* nach etwa 15 Sekunden wieder ausgeschaltet. Die Leerlauf-Uhr zählt jetzt nur, solange der Drucker online ist.
+
+**Außerdem**
+- Kompatibel mit Home Assistant 2026.12: Gerätesuche ohne das veraltete `async_get_device(identifiers=…)`, kurze RPC-Aufrufe ohne Websocket-Heartbeat (aiohttp 3.14), Ebenenvorschauen werden streng nach letzter Nutzung verworfen.
+- Der Selbsttest zeigt den Netzschalter nur noch einmal.
+- Aufgeräumt: ungenutzte Konstanten und Funktionen, 12 ungenutzte Übersetzungen der Karte, Editor-Beschriftung des alten `unlock_controls`; dem Bereich *Erweitert* im Karten-Editor fehlte die englische Beschriftung.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.5.0
 
 Planning a print gets its own start-time picker and can wait for cheap power or PV surplus (experimental), Assist answers more questions, prints show up in a calendar, the material statistics per year, the camera's AI detection can be switched in the card – and the card no longer reads the Moonraker integration. Every new option is off by default and nothing polls the printer more often. Tested with Home Assistant 2026.12. Thanks bggsolar (#22, #23), Beenay25 (#21) and bemble (#20) for the reports.

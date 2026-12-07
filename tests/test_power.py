@@ -221,6 +221,15 @@ async def test_power_off_when_shutdown_refused(hass: HomeAssistant, mock_client)
         await asyncio.wait_for(hass.async_block_till_done(), 5)
     assert hass.states.get(SWITCH).state == "off"
     assert hass.states.get(OWN_SWITCH).attributes["last_shutdown"].startswith("refused: sudo")
+    # 2.5.1: warned once per run, the next refusal only at debug level
+    coord = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    assert coord._shutdown_warned
+    with patch(f"{API}.rpc", AsyncMock(side_effect=MoonrakerError("sudo: a password is required"))), \
+         patch(f"{COORD}.SHUTDOWN_SETTLE_S", 0.01), \
+         patch("custom_components.snapmaker_u1_card.coordinator.power._LOGGER") as log:
+        await coord._shutdown_host()
+    log.warning.assert_not_called()
+    log.debug.assert_called_once()
     # Without asking the printer (option off): no shutdown
 
 

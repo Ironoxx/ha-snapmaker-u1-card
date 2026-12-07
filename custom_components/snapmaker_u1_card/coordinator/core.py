@@ -152,6 +152,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self.spools = SpoolManager(None, None, DEFAULT_SPOOLMAN_DEDUCT)
         # Result of the last shutdown: clean | refused: <reason> | skipped
         self.last_shutdown: str | None = None
+        self._shutdown_warned = False  # 2.5.1: "machine.shutdown refused" warned once per run
         self._power_task: asyncio.Task | None = None
         self.queue = JobQueue(None)
         self.maintenance = Maintenance(None)
