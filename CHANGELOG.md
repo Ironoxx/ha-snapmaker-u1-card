@@ -4,9 +4,9 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
-## 2.5.2b1
+## 2.5.2
 
-Bugfix beta for 2.5 – everything from 2.5.0 below.
+Bugfix release for 2.5 – everything from 2.5.0 below.
 
 **Fixed in 2.5.2**
 - **Printer switched on but nothing started stayed on**: *Switch off after idle* is now set in **minutes** (before: hours, a stored value is converted, e.g. 2 h → 120 min), so a short time such as 30 min also catches "switched on, but no print". 5 minutes before switching off the notification **Switching off soon** comes with the button **Keep on** (restarts the time); it goes to group 1 regardless of the chosen events, only with more than 10 minutes of idle time.
@@ -67,7 +67,7 @@ Bugfix beta for 2.5 – everything from 2.5.0 below.
 
 ### Deutsch
 
-Bugfix-Beta für 2.5 – alles aus 2.5.0 steht unten.
+Bugfix-Version für 2.5 – alles aus 2.5.0 steht unten.
 
 **Behoben in 2.5.2**
 - **Eingeschaltet, aber nichts gestartet – der Drucker blieb an**: *Ausschalten nach Leerlauf* wird jetzt in **Minuten** eingestellt (vorher Stunden, ein gespeicherter Wert wird umgerechnet, z. B. 2 h → 120 min), damit fängt eine kurze Zeit wie 30 min auch „eingeschaltet, aber kein Druck“ ab. 5 Minuten vor dem Ausschalten kommt die Benachrichtigung **Wird gleich ausgeschaltet** mit dem Knopf **Anlassen** (startet die Zeit neu); sie geht an Gruppe 1, unabhängig von den gewählten Anlässen, und nur bei mehr als 10 Minuten Leerlaufzeit.
