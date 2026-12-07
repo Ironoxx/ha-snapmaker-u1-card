@@ -337,7 +337,8 @@ async def test_gcode_preview(hass: HomeAssistant, mock_client, hass_client, noti
         client = await hass_client()
         url = f"/api/{DOMAIN}/layers/{entry.entry_id}"
         first = await (await client.get(f"{url}?file=a.gcode&layer=1")).json()
-        assert first["status"] == "parsing" and first["preview"] is True
+        # the parse runs in the background: on a fast runner it may already be done
+        assert first["status"] in ("parsing", "ready") and first["preview"] is True
         await hass.async_block_till_done(wait_background_tasks=True)
         body = await (await client.get(f"{url}?file=a.gcode&layer=2")).json()
         assert body["status"] == "ready" and body["layer"] == 2 and body["total"] == 3
