@@ -54,15 +54,31 @@ The screenshots show the German interface; the card and the integration follow t
 | ![Control](docs/screenshots/steuerung.png) | ![History](docs/screenshots/verlauf.png) |
 | **Files with thumbnails** | **System, maintenance and diagnostics** |
 | ![Files](docs/screenshots/dateien.png) | ![System](docs/screenshots/system.png) |
+| **Spoolman stock** | **Print head: spool, weighing, load/unload** |
+| ![Spoolman](docs/screenshots/spoolman.png) | ![Print head](docs/screenshots/kopf.png) |
+| **Print details from the history** | **Self test** |
+| ![Print details](docs/screenshots/druckdetail.png) | ![Self test](docs/screenshots/selbsttest.png) |
 | **Exclude an object during the print** | **Timelapse player** |
 | ![Exclude object](docs/screenshots/objekte.png) | ![Timelapse](docs/screenshots/zeitraffer.png) |
-| **Print start with filament mapping** | **Self test** |
-| ![Print start](docs/screenshots/druckstart.png) | ![Self test](docs/screenshots/selbsttest.png) |
+| **Print start with filament mapping** | **Spool labels with QR code** |
+| ![Print start](docs/screenshots/druckstart.png) | ![Spool labels](docs/screenshots/etiketten.png) |
 
 <details>
-<summary>Settings in the card, notifications, phone</summary>
+<summary>Mini card and section cards, spools, settings, notifications, phone</summary>
+
+<p>
+<img src="docs/screenshots/mini.png" width="230" alt="Mini card while printing" />
+<img src="docs/screenshots/mini-filament.png" width="216" alt="Mini card with the loaded filaments" />
+<img src="docs/screenshots/baustein.png" width="215" alt="Section card: running print" />
+</p>
+
+| Spool in Spoolman | New spool with catalogue suggestions |
+|---|---|
+| ![Spool](docs/screenshots/spule.png) | ![New spool](docs/screenshots/neue-spule.png) |
 
 ![Settings in the card](docs/screenshots/einstellungen.png)
+
+![Result photo of a finished print](docs/screenshots/ergebnisfoto.png)
 
 ![Notifications on Android: first layer, print finished with result photo, live progress](docs/screenshots/benachrichtigungen.png)
 

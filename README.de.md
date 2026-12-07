@@ -52,15 +52,31 @@ Das funktioniert lokal, über VPN und über Nabu Casa gleich.
 | ![Steuerung](docs/screenshots/steuerung.png) | ![Verlauf](docs/screenshots/verlauf.png) |
 | **Dateien mit Vorschaubildern** | **System, Wartung und Diagnose** |
 | ![Dateien](docs/screenshots/dateien.png) | ![System](docs/screenshots/system.png) |
+| **Spoolman-Bestand** | **Druckkopf: Spule, Wiegen, Laden/Entladen** |
+| ![Spoolman](docs/screenshots/spoolman.png) | ![Druckkopf](docs/screenshots/kopf.png) |
+| **Druckdetails aus dem Verlauf** | **Selbsttest** |
+| ![Druckdetails](docs/screenshots/druckdetail.png) | ![Selbsttest](docs/screenshots/selbsttest.png) |
 | **Objekt im Druck auslassen** | **Zeitraffer-Player** |
 | ![Objekt auslassen](docs/screenshots/objekte.png) | ![Zeitraffer](docs/screenshots/zeitraffer.png) |
-| **Druckstart mit Filamentzuordnung** | **Selbsttest** |
-| ![Druckstart](docs/screenshots/druckstart.png) | ![Selbsttest](docs/screenshots/selbsttest.png) |
+| **Druckstart mit Filamentzuordnung** | **Spulen-Etiketten mit QR-Code** |
+| ![Druckstart](docs/screenshots/druckstart.png) | ![Etiketten](docs/screenshots/etiketten.png) |
 
 <details>
-<summary>Einstellungen in der Karte, Benachrichtigungen, Handy</summary>
+<summary>Mini-Karte und Bausteine, Spulen, Einstellungen, Benachrichtigungen, Handy</summary>
+
+<p>
+<img src="docs/screenshots/mini.png" width="230" alt="Mini-Karte beim Drucken" />
+<img src="docs/screenshots/mini-filament.png" width="216" alt="Mini-Karte mit den geladenen Filamenten" />
+<img src="docs/screenshots/baustein.png" width="215" alt="Baustein-Karte: laufender Druck" />
+</p>
+
+| Spule in Spoolman | Neue Spule mit Vorschlägen aus dem Katalog |
+|---|---|
+| ![Spule](docs/screenshots/spule.png) | ![Neue Spule](docs/screenshots/neue-spule.png) |
 
 ![Einstellungen in der Karte](docs/screenshots/einstellungen.png)
+
+![Ergebnisfoto eines fertigen Drucks](docs/screenshots/ergebnisfoto.png)
 
 ![Benachrichtigungen unter Android: erste Schicht, Druck fertig mit Ergebnisfoto, laufender Fortschritt](docs/screenshots/benachrichtigungen.png)
 
