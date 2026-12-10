@@ -621,6 +621,8 @@ def migrate_print_state(state: dict[str, Any] | None) -> dict[str, Any]:
         "timelapses": [v for v in state.get("timelapses") or [] if isinstance(v, dict)],
         # 2.5: yearly material tables (long-term statistics, stats.merge_material_years)
         "material_years": state["material_years"] if isinstance(state.get("material_years"), dict) else {},
+        # 2.6 (#32): chosen quiet mode (kept until set back to normal)
+        "silent_mode": state["silent_mode"] if state.get("silent_mode") in ("reduced", "quiet") else None,
     }
 
 

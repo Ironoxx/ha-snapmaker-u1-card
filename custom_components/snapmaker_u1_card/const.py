@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.5.2"
+VERSION = "2.6.0b1"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -50,6 +50,12 @@ DEFAULT_SHUTDOWN_HOST = True
 DEFAULT_AUTO_OFF = False
 DEFAULT_AUTO_OFF_TEMP = 50
 DEFAULT_AUTO_OFF_DELAY = 5  # minutes
+# 2.6: below this the inside of a closed U1 (electronics) often stays warm -> auto-off never fired
+AUTO_OFF_TEMP_MIN = 35
+# 2.6: cooling has stalled (hottest heater no longer drops by COOL_STEP within COOL_STALL_S)
+# -> counts as cooled down, also in a warm room or in summer
+COOL_STALL_S = 1800
+COOL_STEP = 1.0
 DEFAULT_AUTO_ON = False
 NOTIFY_EVENTS = ("complete", "cancelled", "error", "paused", "alert", "first_layer", "almost_done", "last_layers",
                  "spool_low", "spool_runout", "bed_cool", "maintenance", "chamber_ready")

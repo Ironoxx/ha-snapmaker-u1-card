@@ -2,6 +2,7 @@
 auto-on/-off and the timelapse proxy."""
 
 import asyncio
+import time
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -329,6 +330,31 @@ async def test_full_print_cycle(hass: HomeAssistant, mock_client, notifications,
     cost = hass.states.get("sensor.snapmaker_u1_card_cost_print")
     assert float(cost.state) == pytest.approx(0.47) and cost.attributes["result"] == "complete"
     assert hass.states.get("sensor.snapmaker_u1_card_print_history").state == "1"
+
+
+
+async def test_auto_off_cooling_stalled(hass: HomeAssistant, mock_client) -> None:
+    """2.6: limit at least 35 °C; nozzles stuck at 36 °C for 30 min count as cooled down."""
+    entry = await _setup(hass, auto_off=True, auto_off_delay=0, auto_off_temp=30)
+    coord = entry.runtime_data
+    _status(mock_client, "printing", "a.gcode", temps=220.0)
+    await _refresh(hass, entry)
+    _status(mock_client, "complete", "a.gcode", temps=36.0)
+    with patch.object(type(coord), "async_power_off", AsyncMock()) as off:
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        assert coord.auto_off_armed is not None and coord._auto_off_logged
+        off.assert_not_called()
+        coord._cool = (36.0, time.time() - 29 * 60)  # 29 min without dropping: keep waiting
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        off.assert_not_called()
+        coord._cool = (36.0, time.time() - 31 * 60)
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        off.assert_awaited_with(reason="auto")
+    assert coord.auto_off_armed is None and coord._cool is None
 
 
 async def test_notify_events_filter(hass: HomeAssistant, mock_client, notifications) -> None:

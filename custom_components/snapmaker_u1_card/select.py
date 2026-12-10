@@ -1,5 +1,5 @@
 """Select entities: entangle detection sensitivity (firmware preference), the AI detection's
-sensitivities (2.5.0b3) and the top cover mode."""
+sensitivities (2.5.0b3), the top cover mode and the quiet mode (2.6)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import U1ConfigEntry
 from .coordinator import U1Coordinator
-from .machine import PURIFIER_MODE_IDS
+from .machine import PURIFIER_MODE_IDS, SILENT_MODES
 from .parsing import DEFECT_SELECTS, DEFECT_SENSITIVITIES, ENTANGLE_SENSITIVITIES
-from .sensor import U1Entity, add_when_defect, add_when_top_cover
+from .sensor import U1Entity, add_when, add_when_defect, add_when_top_cover
 
 
 async def async_setup_entry(
@@ -22,6 +22,34 @@ async def async_setup_entry(
     async_add_entities([EntangleSensitivity(entry.runtime_data)])
     add_when_defect(entry, lambda: async_add_entities([DefectSensitivity(entry.runtime_data, k) for k in DEFECT_SELECTS]))
     add_when_top_cover(entry, lambda: async_add_entities([TopCoverMode(entry.runtime_data)]))
+    # 2.6 (#32): once the printer reports its top speed
+    add_when(entry, lambda d: "max_velocity" in d.machine, lambda: async_add_entities([SilentMode(entry.runtime_data)]))
+
+
+class SilentMode(U1Entity, SelectEntity):
+    """2.6 (#32): normal | reduced | quiet – limits the top speed (fast travel moves).
+
+    Stays chosen (also after a restart of the printer) until it is set back to normal.
+    """
+
+    _attr_translation_key = "silent_mode"
+    _attr_icon = "mdi:volume-low"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "silent_mode")
+        self._attr_options = list(SILENT_MODES)
+
+    @property
+    def current_option(self) -> str:
+        return self.coordinator.silent_mode
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"max_velocity": self.coordinator.data.machine.get("max_velocity"),
+                "configured_velocity": self.coordinator.velocity_config}
+
+    async def async_select_option(self, option: str) -> None:
+        await self.coordinator.async_set_silent_mode(option)
 
 
 class EntangleSensitivity(U1Entity, SelectEntity):

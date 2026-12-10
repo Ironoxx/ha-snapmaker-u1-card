@@ -147,6 +147,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._last_state: str | None = None
         # Auto-off: time of the print end from which switching off is allowed.
         self.auto_off_armed: float | None = None
+        # 2.6: auto-off – (hottest heater, since) of the cooling, wait reason logged
+        self._cool: tuple[float, float] | None = None
+        self._auto_off_logged = False
         self.shutting_down = False
         self.powering_on = False
         self.spools = SpoolManager(None, None, DEFAULT_SPOOLMAN_DEDUCT)
@@ -169,6 +172,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._starting = False
         self._cpu_count: int | None = None
         self._cpu_tried = False
+        # 2.6 (#32): configured top speed (printer.max_velocity), read once per power-on
+        self.velocity_config: float | None = None
+        self._silent_at = 0.0
         # 2.0: Klipper objects of this printer and the last polled status (machine values)
         self._objects: list[str] | None = None
         self._poll_status: dict[str, Any] = {}
@@ -561,6 +567,17 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         if self.spools.enabled and self.spools.due(SPOOLMAN_INTERVAL_S):
             await self.spools.async_refresh()
 
+    async def _read_velocity_config(self) -> None:
+        """2.6 (#32): the configured top speed – what quiet mode "normal" restores."""
+        try:
+            st = await self.client.query_objects("configfile", fields={"configfile": ("settings",)})
+        except MoonrakerError:
+            return
+        printer = ((st.get("configfile") or {}).get("settings") or {}).get("printer") or {}
+        vel = printer.get("max_velocity")
+        if isinstance(vel, (int, float)) and vel > 0:
+            self.velocity_config = float(vel)
+
     def _offline(self) -> U1Data:
         """Data snapshot while the printer is off: keep the last known values."""
         # Re-read firmware/cores after switching on (update on the printer)
@@ -784,6 +801,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                 self._cpu_count = await self.client.cpu_count()
             except MoonrakerError:
                 pass
+            await self._read_velocity_config()
             try:
                 # Moonraker's own [spoolman] (paxx12 SpoolLink or by hand) books usage itself
                 comps = set(await self.client.components())
@@ -813,5 +831,6 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._prev = data
         self._check_auto_off(data)
         self._check_idle_off(data)
+        self._check_silent_mode(data)
         return data
 

@@ -253,7 +253,8 @@ async def test_static_paths_serve_card_and_thumbnail(hass: HomeAssistant, hass_c
 async def test_tool_changes(hass: HomeAssistant, mock_client) -> None:
     entry = await _setup(hass)
     q = mock_client["query"]
-    assert "print_stats" in q.await_args.kwargs["fields"]
+    # 2.6: the last query may be the one-time configfile read (quiet mode)
+    assert any("print_stats" in (c.kwargs.get("fields") or {}) for c in q.await_args_list)
     total = hass.states.get("sensor.snapmaker_u1_card_tool_changes")
     assert total.state == "1000"
     assert total.attributes["heads"][1]["switches"] == 200

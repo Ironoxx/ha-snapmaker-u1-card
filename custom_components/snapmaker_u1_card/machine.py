@@ -428,3 +428,22 @@ def console_responses(store: list[dict[str, Any]] | None, script: str, limit: in
         if e.get("type") == "response":
             out.append(str(e.get("message", "")))
     return out[-limit:]
+
+
+# 2.6 (#32): quiet mode – limits the top speed (SET_VELOCITY_LIMIT VELOCITY=…); the loud
+# part are the fast travel moves, slow moves and the print speed itself stay as they are.
+# Values from donjo3's tests (#32). Normal = the printer's configured max_velocity.
+SILENT_MODES = ("normal", "reduced", "quiet")
+SILENT_VELOCITY = {"reduced": 240, "quiet": 170}
+
+
+def silent_velocity(mode: str, configured: float | None) -> float | None:
+    """Top speed for a quiet-mode level; None = unknown (normal without the configured value)."""
+    if mode == "normal":
+        return configured
+    level = SILENT_VELOCITY[mode]
+    return min(level, configured) if configured else level
+
+
+def silent_gcode(velocity: float) -> str:
+    return f"SET_VELOCITY_LIMIT VELOCITY={velocity:.0f}"

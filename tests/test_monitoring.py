@@ -691,3 +691,53 @@ async def test_self_test_more(hass: HomeAssistant, mock_client) -> None:
     assert keys["blueprint"]["ok"] is None, "installed, no automation yet"
     # 2.4.0b4: free space on the printer (0.5 of 8 GB) and of the media folder (only with the backup)
     assert keys["disk_printer"]["ok"] is False and "0.5 GB" in keys["disk_printer"]["detail"]
+
+
+async def test_print_start_time_and_active_nozzle(hass: HomeAssistant, mock_client) -> None:
+    """2.6 (#28, #33): start timestamp, print time in whole minutes, active nozzle temperature."""
+    entry = await _setup(hass)
+    st = _status(mock_client, "printing", "a.gcode", temps=200.0, print_duration=3725.0)
+    st["extruder1"]["target"] = 210.0
+    st["toolhead"] = {"extruder": "extruder1"}
+    await _refresh(hass, entry)
+    await _refresh(hass, entry)
+    assert hass.states.get("sensor.snapmaker_u1_card_print_time").state == "62"
+    started = hass.states.get("sensor.snapmaker_u1_card_print_started").state
+    assert started not in ("unknown", "unavailable") and started.endswith("+00:00")
+    active = hass.states.get("sensor.snapmaker_u1_card_active_nozzle_temperature")
+    assert active is not None, [s.entity_id for s in hass.states.async_all("sensor")]
+    assert active.state == "200.0" and active.attributes["head"] == 2 and active.attributes["target"] == 210.0
+    _status(mock_client, "complete", "a.gcode", temps=40.0)
+    await _refresh(hass, entry)
+    assert hass.states.get("sensor.snapmaker_u1_card_print_time").state == "unknown"
+    assert hass.states.get("sensor.snapmaker_u1_card_print_started").state == "unknown"
+
+
+async def test_silent_mode(hass: HomeAssistant, mock_client) -> None:
+    """2.6 (#32): quiet mode limits the top speed, stays chosen, normal restores the config."""
+    st = mock_client["query"].return_value
+    st["toolhead"] = {"extruder": "extruder", "max_velocity": 500.0}
+    st["configfile"] = {"settings": {"printer": {"max_velocity": 500.0}}}
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    await _refresh(hass, entry)
+    assert coord.velocity_config == 500.0
+    ent = "select.snapmaker_u1_card_quiet_mode"
+    assert hass.states.get(ent).state == "normal"
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        await hass.services.async_call("select", "select_option", {"entity_id": ent, "option": "quiet"}, blocking=True)
+        gcode.assert_awaited_with("SET_VELOCITY_LIMIT VELOCITY=170")
+        assert hass.states.get(ent).state == "quiet"
+        # firmware restart: limit back at 500 -> applied again (rate-limited)
+        coord._silent_at = 0.0
+        gcode.reset_mock()
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        gcode.assert_awaited_with("SET_VELOCITY_LIMIT VELOCITY=170")
+        gcode.reset_mock()
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+        gcode.assert_not_awaited()  # not again within SILENT_REAPPLY_S
+        await hass.services.async_call("select", "select_option", {"entity_id": ent, "option": "normal"}, blocking=True)
+        gcode.assert_awaited_with("SET_VELOCITY_LIMIT VELOCITY=500")
+    assert coord._print_state["silent_mode"] is None

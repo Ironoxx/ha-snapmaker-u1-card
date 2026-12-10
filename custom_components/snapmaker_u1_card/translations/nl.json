@@ -515,6 +515,12 @@
       "finish": {
         "name": "Eindtijd"
       },
+      "print_start": {
+        "name": "Printstart"
+      },
+      "print_time": {
+        "name": "Printtijd"
+      },
       "bed_mesh": {
         "name": "Spreiding bedmesh"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Temperatuur nozzle {head}"
+      },
+      "active_nozzle_temperature": {
+        "name": "Temperatuur actieve nozzle"
       },
       "cavity_temperature": {
         "name": "Kamertemperatuur"
@@ -660,6 +669,14 @@
           "cool": "Kamer koelen",
           "preheat": "Kamer voorverwarmen",
           "hot": "Hete kamer"
+        }
+      },
+      "silent_mode": {
+        "name": "Stille modus",
+        "state": {
+          "normal": "Normaal",
+          "reduced": "Verminderd (240 mm/s)",
+          "quiet": "Stil (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

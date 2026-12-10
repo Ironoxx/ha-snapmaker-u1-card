@@ -515,6 +515,12 @@
       "finish": {
         "name": "Finish time"
       },
+      "print_start": {
+        "name": "Print started"
+      },
+      "print_time": {
+        "name": "Print time"
+      },
       "bed_mesh": {
         "name": "Bed mesh spread"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Nozzle {head} temperature"
+      },
+      "active_nozzle_temperature": {
+        "name": "Active nozzle temperature"
       },
       "cavity_temperature": {
         "name": "Chamber temperature"
@@ -660,6 +669,14 @@
           "cool": "Cool chamber",
           "preheat": "Preheat chamber",
           "hot": "Hot chamber"
+        }
+      },
+      "silent_mode": {
+        "name": "Quiet mode",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Reduced (240 mm/s)",
+          "quiet": "Quiet (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

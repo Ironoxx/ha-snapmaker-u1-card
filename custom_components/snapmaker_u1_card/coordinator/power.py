@@ -14,10 +14,13 @@ from ..api import (
     MoonrakerError,
 )
 from ..const import (
+    AUTO_OFF_TEMP_MIN,
     CONF_AUTO_OFF,
     CONF_AUTO_OFF_DELAY,
     CONF_AUTO_OFF_TEMP,
     CONF_SHUTDOWN_HOST,
+    COOL_STALL_S,
+    COOL_STEP,
     DEFAULT_AUTO_OFF_DELAY,
     DEFAULT_AUTO_OFF_TEMP,
     DEFAULT_SHUTDOWN_HOST,
@@ -110,7 +113,12 @@ class PowerMixin:
         self._notify("idle_off", {"text": text, "named": True, "no_image": True})
 
     def _check_auto_off(self, data: U1Data) -> None:
-        """Auto-off after a print: wait for the delay and for all heaters to cool down."""
+        """Auto-off after a print: wait for the delay and for all heaters to cool down.
+
+        2.6: the limit is at least AUTO_OFF_TEMP_MIN (a stored 30 °C counts as 35 °C),
+        and a cooling that has stalled for COOL_STALL_S counts as done – in a closed U1
+        the nozzles can stay around 30 °C for hours. What it waits for is logged once.
+        """
         if self.auto_off_armed is None or self.shutting_down:
             return
         if (
@@ -118,25 +126,54 @@ class PowerMixin:
             or self._print_state.get("active")
             or not self.options.get(CONF_AUTO_OFF)
         ):
-            self.auto_off_armed = None
+            self._disarm_auto_off()
             return
         # A target > 0 means somebody is heating up (e.g. a start on the display
         # while print_stats still reports the old state).
         if any(t > 0 for t in data.targets):
+            self._cool = None
             return
         # Calibration or a macro after the print: the delay starts again once it is done
         if self._klipper_busy(data):
             self.auto_off_armed = time.time()
+            self._cool = None
             return
         delay = float(self.options.get(CONF_AUTO_OFF_DELAY, DEFAULT_AUTO_OFF_DELAY)) * 60
-        limit = float(self.options.get(CONF_AUTO_OFF_TEMP, DEFAULT_AUTO_OFF_TEMP))
-        if time.time() - self.auto_off_armed < delay:
+        limit = max(float(self.options.get(CONF_AUTO_OFF_TEMP, DEFAULT_AUTO_OFF_TEMP)), AUTO_OFF_TEMP_MIN)
+        now = time.time()
+        if now - self.auto_off_armed < delay:
             return
-        if not data.temperatures or max(data.temperatures) >= limit:
+        if not data.temperatures:
             return
-        _LOGGER.info("Auto-off: print finished, all heaters below %s °C", limit)
-        self.auto_off_armed = None
+        hottest = max(data.temperatures)
+        if hottest >= limit:
+            if not self._cooling_stalled(hottest, now):
+                self._log_auto_off_wait(f"heaters at {hottest:.0f} °C, limit {limit:.0f} °C")
+                return
+            _LOGGER.info("Auto-off: print finished, cooling stalled at %.0f °C (limit %.0f °C) for %d min",
+                         hottest, limit, COOL_STALL_S // 60)
+        else:
+            _LOGGER.info("Auto-off: print finished, all heaters below %s °C", limit)
+        self._disarm_auto_off()
         self.hass.async_create_task(self.async_power_off(reason="auto"))
+
+    def _cooling_stalled(self, hottest: float, now: float) -> bool:
+        """True once the hottest heater has not dropped by COOL_STEP for COOL_STALL_S."""
+        if self._cool is None or hottest <= self._cool[0] - COOL_STEP:
+            self._cool = (hottest, now)  # still cooling: new reference point
+            return False
+        return now - self._cool[1] >= COOL_STALL_S
+
+    def _log_auto_off_wait(self, reason: str) -> None:
+        """Log once per print what auto-off is waiting for (nothing was visible before)."""
+        if not self._auto_off_logged:
+            self._auto_off_logged = True
+            _LOGGER.info("Auto-off waits: %s", reason)
+
+    def _disarm_auto_off(self) -> None:
+        self.auto_off_armed = None
+        self._cool = None
+        self._auto_off_logged = False
 
     # ── Power ───────────────────────────────────────────────────────────────
     async def async_power_on(self, wait: bool = False) -> None:

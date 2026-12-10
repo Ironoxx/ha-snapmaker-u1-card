@@ -4,6 +4,46 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.6.0b1
+
+Beta. Quiet mode, sensors for the active nozzle and the print time, and a more reliable auto-off after a print. Includes everything from 2.5.2. The quiet mode is *Normal* by default and nothing of it adds requests to the printer (one read of the configuration at power-on).
+
+**Quiet mode** (#32, thanks donjo3)
+- New select *Quiet mode*: **Normal**, **Reduced** (240 mm/s), **Quiet** (170 mm/s). It limits the top speed (`SET_VELOCITY_LIMIT VELOCITY=…`): the loud fast travel moves get slower, slow moves and the print speed stay, so a print takes only a little longer.
+- Stays chosen until set back to *Normal*, also after a printer restart or when a G-code raises the limit again (then it is set again, at most every 30 s). *Normal* restores the printer's configured `max_velocity`.
+- The tool change speeds are fixed configuration of the firmware and cannot be changed at runtime.
+
+**New sensors**
+- **Active nozzle temperature** (#28, thanks lp55): temperature of the nozzle on the carriage, attributes `head` and `target`.
+- **Print started** and **Print time** (#33, thanks lp55): start of the running print as a timestamp (HA shows "2 hours ago") and the print time so far in whole minutes (without pauses). Both empty outside a print, at most one new state per minute.
+
+**Auto-off after a print**
+- Inside a closed U1 the nozzles often stay around 30 °C for hours – with a limit of 30 °C the printer never switched off. Now the limit is at least **35 °C** (a stored 30 °C counts as 35 °C), and if the hottest heater has not dropped by 1 °C for **30 minutes**, the cooling counts as done anyway.
+- What auto-off waits for is logged once (info).
+
+Please check: *Quiet mode* during a print (travel moves audibly slower, attribute `max_velocity`), back to *Normal*; the new sensors during a print; auto-off with a low limit.
+
+### Deutsch
+
+Beta. Leisemodus, Sensoren für die aktive Düse und die Druckzeit und ein zuverlässigeres Auto-Aus nach dem Druck. Enthält alles aus 2.5.2. Der Leisemodus steht standardmäßig auf *Normal*, und nichts davon fragt den Drucker zusätzlich ab (einmal die Konfiguration beim Einschalten).
+
+**Leisemodus** (#32, danke donjo3)
+- Neue Auswahl *Leisemodus*: **Normal**, **Reduziert** (240 mm/s), **Leise** (170 mm/s). Begrenzt die Höchstgeschwindigkeit (`SET_VELOCITY_LIMIT VELOCITY=…`): Die lauten schnellen Leerfahrten werden langsamer, langsame Fahrten und die Druckgeschwindigkeit bleiben, der Druck dauert also nur wenig länger.
+- Bleibt gewählt, bis wieder *Normal* gewählt wird – auch nach einem Neustart des Druckers oder wenn ein G-Code das Limit wieder hochsetzt (dann wird es neu gesetzt, höchstens alle 30 s). *Normal* stellt das eingestellte `max_velocity` des Druckers wieder her.
+- Die Geschwindigkeiten beim Kopfwechsel sind feste Konfiguration der Firmware und zur Laufzeit nicht änderbar.
+
+**Neue Sensoren**
+- **Aktive Düse Temperatur** (#28, danke lp55): Temperatur der Düse auf dem Schlitten, Attribute `head` und `target`.
+- **Druckstart** und **Druckzeit** (#33, danke lp55): Start des laufenden Drucks als Zeitstempel (HA zeigt „vor 2 Stunden“) und bisherige Druckzeit in ganzen Minuten (ohne Pausen). Außerhalb eines Drucks leer, höchstens ein neuer Zustand pro Minute.
+
+**Auto-Aus nach dem Druck**
+- Im geschlossenen U1 bleiben die Düsen oft stundenlang bei etwa 30 °C – mit 30 °C als Grenze schaltete der Drucker nie aus. Jetzt ist die Grenze mindestens **35 °C** (gespeicherte 30 °C zählen als 35 °C), und fällt die heißeste Heizung **30 Minuten** lang nicht mehr um 1 °C, gilt die Abkühlung trotzdem als fertig.
+- Worauf Auto-Aus wartet, steht einmal im Log (info).
+
+Bitte testen: *Leisemodus* während eines Drucks (Leerfahrten hörbar langsamer, Attribut `max_velocity`), zurück auf *Normal*; die neuen Sensoren im Druck; Auto-Aus mit niedriger Grenze.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.5.2
 
 Bugfix release for 2.5 – everything from 2.5.0 below.

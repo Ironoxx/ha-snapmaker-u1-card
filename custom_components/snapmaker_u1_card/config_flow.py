@@ -24,6 +24,7 @@ from .api import (
     SpoolmanClient,
 )
 from .const import (
+    AUTO_OFF_TEMP_MIN,
     CAMERA_WAKE_MODES,
     CONF_ALMOST_DONE,
     CONF_API_KEY,
@@ -155,7 +156,7 @@ def _options_schema(notify_services: list[str], currency: str | None = None) -> 
             vol.Required(CONF_SHUTDOWN_HOST, default=DEFAULT_SHUTDOWN_HOST): selector.BooleanSelector(),
             vol.Required(CONF_AUTO_ON, default=DEFAULT_AUTO_ON): selector.BooleanSelector(),
             vol.Required(CONF_AUTO_OFF, default=DEFAULT_AUTO_OFF): selector.BooleanSelector(),
-            vol.Required(CONF_AUTO_OFF_TEMP, default=DEFAULT_AUTO_OFF_TEMP): _box(30, 100, 1, "°C"),
+            vol.Required(CONF_AUTO_OFF_TEMP, default=DEFAULT_AUTO_OFF_TEMP): _box(AUTO_OFF_TEMP_MIN, 100, 1, "°C"),
             vol.Required(CONF_AUTO_OFF_DELAY, default=DEFAULT_AUTO_OFF_DELAY): _box(0, 240, 1, "min"),
             vol.Required(CONF_IDLE_OFF, default=DEFAULT_IDLE_OFF): _box(0, 4320, 5, "min"),
             # 2.5: queued jobs that wait for cheap power / PV surplus (both empty = off)

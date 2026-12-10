@@ -515,6 +515,12 @@
       "finish": {
         "name": "Hora de finalización"
       },
+      "print_start": {
+        "name": "Inicio de la impresión"
+      },
+      "print_time": {
+        "name": "Tiempo de impresión"
+      },
       "bed_mesh": {
         "name": "Diferencia de la malla de cama"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Temperatura de la boquilla {head}"
+      },
+      "active_nozzle_temperature": {
+        "name": "Temperatura de la boquilla activa"
       },
       "cavity_temperature": {
         "name": "Temperatura de la cámara"
@@ -660,6 +669,14 @@
           "cool": "Enfriar cámara",
           "preheat": "Precalentar cámara",
           "hot": "Cámara caliente"
+        }
+      },
+      "silent_mode": {
+        "name": "Modo silencioso",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Reducido (240 mm/s)",
+          "quiet": "Silencioso (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

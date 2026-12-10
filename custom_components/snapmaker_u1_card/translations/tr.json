@@ -515,6 +515,12 @@
       "finish": {
         "name": "Bitiş zamanı"
       },
+      "print_start": {
+        "name": "Baskı başlangıcı"
+      },
+      "print_time": {
+        "name": "Baskı süresi"
+      },
       "bed_mesh": {
         "name": "Tabla ağı farkı"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Nozul {head} sıcaklığı"
+      },
+      "active_nozzle_temperature": {
+        "name": "Aktif nozul sıcaklığı"
       },
       "cavity_temperature": {
         "name": "Kabin sıcaklığı"
@@ -660,6 +669,14 @@
           "cool": "Kabini soğut",
           "preheat": "Kabini ön ısıt",
           "hot": "Sıcak kabin"
+        }
+      },
+      "silent_mode": {
+        "name": "Sessiz mod",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Azaltılmış (240 mm/s)",
+          "quiet": "Sessiz (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

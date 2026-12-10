@@ -515,6 +515,12 @@
       "finish": {
         "name": "Fertig um"
       },
+      "print_start": {
+        "name": "Druckstart"
+      },
+      "print_time": {
+        "name": "Druckzeit"
+      },
       "bed_mesh": {
         "name": "Bettnivellierung Spanne"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Düse {head} Temperatur"
+      },
+      "active_nozzle_temperature": {
+        "name": "Aktive Düse Temperatur"
       },
       "cavity_temperature": {
         "name": "Innenraumtemperatur"
@@ -660,6 +669,14 @@
           "cool": "Kammer kühlen",
           "preheat": "Kammer vorheizen",
           "hot": "Heiße Kammer"
+        }
+      },
+      "silent_mode": {
+        "name": "Leisemodus",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Reduziert (240 mm/s)",
+          "quiet": "Leise (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

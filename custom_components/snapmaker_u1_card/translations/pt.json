@@ -515,6 +515,12 @@
       "finish": {
         "name": "Hora de conclusão"
       },
+      "print_start": {
+        "name": "Início da impressão"
+      },
+      "print_time": {
+        "name": "Tempo de impressão"
+      },
       "bed_mesh": {
         "name": "Amplitude da malha da mesa"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Temperatura do bico {head}"
+      },
+      "active_nozzle_temperature": {
+        "name": "Temperatura do bico ativo"
       },
       "cavity_temperature": {
         "name": "Temperatura da câmara"
@@ -660,6 +669,14 @@
           "cool": "Arrefecer câmara",
           "preheat": "Pré-aquecer câmara",
           "hot": "Câmara quente"
+        }
+      },
+      "silent_mode": {
+        "name": "Modo silencioso",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Reduzido (240 mm/s)",
+          "quiet": "Silencioso (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

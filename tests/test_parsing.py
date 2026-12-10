@@ -282,7 +282,7 @@ def test_migrate_print_state_from_41():
     new = p.migrate_print_state(old)
     assert new["active"] == {"file": "a", "started": 1.0, "start": {"switches": 50}}
     assert p.migrate_print_state(None) == {"active": None, "last": None, "history": [], "files": [], "timelapses": [],
-                                           "material_years": {}}
+                                           "material_years": {}, "silent_mode": None}
     # last print from 4.1.x ends up in the history
     last = {"file": "x", "result": "complete"}
     assert p.migrate_print_state({"last": last})["history"] == [last]

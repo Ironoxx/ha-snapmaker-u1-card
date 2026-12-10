@@ -51,6 +51,7 @@ async def async_setup_entry(
     entities += [HistorySensor(coordinator), TimelapsesSensor(coordinator)]
     entities += [QueueSensor(coordinator), StatisticsSensor(coordinator), MaintenanceSensor(coordinator),
                  ErrorsSensor(coordinator), RemainingSensor(coordinator), FinishSensor(coordinator),
+                 PrintStartSensor(coordinator), PrintTimeSensor(coordinator),
                  BedMeshSensor(coordinator)]
     if entry.options.get(CONF_ENERGY_SENSOR):
         entities.append(PrintEnergySensor(coordinator))
@@ -62,6 +63,7 @@ async def async_setup_entry(
     add_when_chamber(entry, lambda: async_add_entities([ChamberSensor(coordinator)]))
     # 2.0: own machine values (no Moonraker integration needed)
     from .machine_entities import (
+        ActiveNozzleSensor,
         LayerSensor,
         MachineSensor,
         MachineStateSensor,
@@ -77,6 +79,8 @@ async def async_setup_entry(
             "print_state": lambda: PrintStateSensor(coordinator), "layer": lambda: LayerSensor(coordinator)}
         for k in heater_keys(m):
             out[f"temp_{k}"] = lambda k=k: TemperatureSensor(coordinator, k)
+        if "extruder_temperature" in m:  # 2.6 (#28)
+            out["temp_active_nozzle"] = lambda: ActiveNozzleSensor(coordinator)
         if "cavity_temp" in m:
             out["temp_cavity"] = lambda: TemperatureSensor(coordinator, "cavity")
         if "cpu_temp" in m:
@@ -671,6 +675,52 @@ class FinishSensor(U1Entity, SensorEntity):
             return None
         # rounded to the minute: otherwise a new state on every poll
         return datetime.fromtimestamp(round(d.eta / 60) * 60, UTC)
+
+
+def _printing(data: Any) -> bool:
+    return data.print_state in ("printing", "paused")
+
+
+class PrintStartSensor(U1Entity, SensorEntity):
+    """2.6 (#33): start of the running print; HA shows it as "2 hours ago".
+
+    Changes once per print – no new state every second like a counting duration.
+    """
+
+    _attr_translation_key = "print_start"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_icon = "mdi:clock-start"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "print_start")
+
+    @property
+    def native_value(self) -> datetime | None:
+        d = self.coordinator.data
+        started = (d.prints.get("active") or {}).get("started")
+        if not _printing(d) or not isinstance(started, (int, float)):
+            return None
+        return datetime.fromtimestamp(started, UTC)
+
+
+class PrintTimeSensor(U1Entity, SensorEntity):
+    """2.6 (#33): print time so far (Klipper's print_duration, without pauses), in whole minutes."""
+
+    _attr_translation_key = "print_time"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:timer-outline"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "print_time")
+
+    @property
+    def native_value(self) -> int | None:
+        d = self.coordinator.data
+        dur = d.print_duration
+        # whole minutes: at most one new state per minute (recorder)
+        return int(dur // 60) if _printing(d) and isinstance(dur, (int, float)) else None
 
 
 class BedMeshSensor(U1Entity, SensorEntity):

@@ -35,7 +35,7 @@ STATIC_FIELDS: dict[str, list[str] | None] = {
     "print_stats": ["state", "filename", "info", "print_duration", "total_duration", "filament_used", "message"],
     "virtual_sdcard": ["file_position", "progress"],
     "display_status": ["progress", "message"],
-    "toolhead": ["extruder", "position", "homed_axes"],
+    "toolhead": ["extruder", "position", "homed_axes", "max_velocity"],
     "gcode_move": ["speed_factor", "speed", "extrude_factor"],
     "idle_timeout": ["state"],
     "webhooks": ["state", "state_message"],
@@ -266,6 +266,9 @@ def build(status: dict[str, Any], extras: dict[str, Any] | None = None) -> tuple
     if isinstance(pos, list) and len(pos) >= 3:
         for axis, val in zip("xyz", pos[:3], strict=False):
             put(f"toolhead_position_{axis}", _round(val, 2), unit_of_measurement="mm")
+
+    # 2.6 (#32): current top speed (quiet mode lowers it)
+    put("max_velocity", _round(th.get("max_velocity"), 0), unit_of_measurement="mm/s")
 
     gm = status.get("gcode_move") or {}
     sf = _num(gm.get("speed_factor"))

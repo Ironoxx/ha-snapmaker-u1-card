@@ -515,6 +515,12 @@
       "finish": {
         "name": "Heure de fin"
       },
+      "print_start": {
+        "name": "Début de l'impression"
+      },
+      "print_time": {
+        "name": "Durée d'impression"
+      },
       "bed_mesh": {
         "name": "Écart du maillage du plateau"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Température de la buse {head}"
+      },
+      "active_nozzle_temperature": {
+        "name": "Température de la buse active"
       },
       "cavity_temperature": {
         "name": "Température de l’enceinte"
@@ -660,6 +669,14 @@
           "cool": "Refroidir l’enceinte",
           "preheat": "Préchauffer l’enceinte",
           "hot": "Enceinte chaude"
+        }
+      },
+      "silent_mode": {
+        "name": "Mode silencieux",
+        "state": {
+          "normal": "Normal",
+          "reduced": "Réduit (240 mm/s)",
+          "quiet": "Silencieux (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

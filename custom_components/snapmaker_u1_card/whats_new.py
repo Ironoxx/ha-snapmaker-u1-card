@@ -232,6 +232,25 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
 Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.5.0)
 
 ⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
+    },    "2.6": {
+        "de": ("Snapmaker U1 Card 2.6 – das ist neu", f"""- **Leisemodus** (Normal, Reduziert, Leise): begrenzt die schnellen, lauten Leerfahrten, die Druckgeschwindigkeit bleibt – gut für Drucke über Nacht
+- **Neue Sensoren:** Temperatur der aktiven Düse, Druckstart und bisherige Druckzeit
+- **Auto-Aus nach dem Druck zuverlässiger:** schaltet auch aus, wenn der Drucker im warmen Raum nicht ganz abkühlt; Grenze mindestens 35 °C
+- **Ausschalten nach Leerlauf** in Minuten, auch direkt nach dem Einschalten, mit Benachrichtigung und „Anlassen“ vorher (2.5.2)
+- **Benachrichtigungen kommen sofort an**, auch bei gesperrtem Handy (2.5.2)
+
+Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.6.0)
+
+⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
+        "en": ("Snapmaker U1 Card 2.6 – what's new", f"""- **Quiet mode** (normal, reduced, quiet): limits the fast, loud travel moves while the print speed stays – nice for overnight prints
+- **New sensors:** active nozzle temperature, print start and print time so far
+- **More reliable auto-off after a print:** also switches off when the printer does not quite cool down in a warm room; limit at least 35 °C
+- **Switch off after idle** in minutes, also right after switching on, with a notification and "Keep on" before (2.5.2)
+- **Notifications arrive at once**, also with the phone locked (2.5.2)
+
+Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.6.0)
+
+⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
     },
 }
 

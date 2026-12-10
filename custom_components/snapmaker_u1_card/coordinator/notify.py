@@ -136,6 +136,7 @@ class NotifyMixin:
             and self.power_switch
             and summary.get("result") in AUTO_OFF_RESULTS
         ):
+            self._disarm_auto_off()  # 2.6: fresh cooling reference and wait log
             self.auto_off_armed = time.time()
             _LOGGER.info("Auto-off armed after %s", summary.get("file"))
 

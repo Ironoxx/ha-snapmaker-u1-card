@@ -515,6 +515,12 @@
       "finish": {
         "name": "Ora di fine"
       },
+      "print_start": {
+        "name": "Inizio stampa"
+      },
+      "print_time": {
+        "name": "Tempo di stampa"
+      },
       "bed_mesh": {
         "name": "Escursione della mesh del piano"
       },
@@ -539,6 +545,9 @@
       },
       "nozzle_temperature": {
         "name": "Temperatura ugello {head}"
+      },
+      "active_nozzle_temperature": {
+        "name": "Temperatura ugello attivo"
       },
       "cavity_temperature": {
         "name": "Temperatura della camera"
@@ -660,6 +669,14 @@
           "cool": "Raffredda camera",
           "preheat": "Preriscalda camera",
           "hot": "Camera calda"
+        }
+      },
+      "silent_mode": {
+        "name": "Modalità silenziosa",
+        "state": {
+          "normal": "Normale",
+          "reduced": "Ridotta (240 mm/s)",
+          "quiet": "Silenziosa (170 mm/s)"
         }
       },
       "defect_noodle_sensitivity": {

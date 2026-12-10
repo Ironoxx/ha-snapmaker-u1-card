@@ -17,11 +17,13 @@
 | `sensor.…_energie_druck` | kWh des laufenden bzw. letzten Drucks (nur mit Energiezähler) |
 | `sensor.…_kosten_druck` | Stromkosten bisher bzw. Gesamtkosten des letzten Drucks; Attribute `energy_cost`, `filament_cost` |
 | `sensor.…_druckhistorie` | Anzahl, Attribut `prints` mit den letzten 20 Drucken |
+| `sensor.…_druckstart` / `sensor.…_druckzeit` | 2.6 (#33): Start des laufenden Drucks (Zeitstempel, HA zeigt „vor 2 Stunden“) und bisherige Druckzeit in ganzen Minuten (Klippers `print_duration`, ohne Pausen); außerhalb eines Drucks leer |
 | `sensor.…_zeitraffer` | Anzahl, Attribut `videos`; mit Sicherung `archive` (gesicherte Videos, Status) |
 | `sensor.…_warteschlange` | Anzahl Aufträge, Attribut `jobs` (id, Datei, Zuordnung, Optionen, Pause) |
 | `sensor.…_druckstunden` | Druckstunden gesamt (Moonraker), Attribute `months`, `totals`, `top_files` |
 | `sensor.…_druckerwerte` | 2.0: Zustand von Klipper, Attribute `values` (alle Druckerwerte für die Karte, benannt wie die Entitäten der Moonraker-Integration: `bed_temperature`, `extruder1_target`, `cavity_fan`, `led_cavity_led` …) und `attrs` (Einheit, Reglerbereich). Wird nicht aufgezeichnet |
 | `sensor.…_betttemperatur`, `sensor.…_duse_1_temperatur` … `_4_…`, `sensor.…_innenraumtemperatur` | 2.0: Temperaturen |
+| `sensor.…_aktive_duse_temperatur` | 2.6 (#28): Temperatur der Düse auf dem Schlitten (`toolhead.extruder`), Attribute `head` (1–4) und `target` |
 | `sensor.…_fortschritt`, `sensor.…_druckstatus`, `sensor.…_schicht` | 2.0: Fortschritt in %, Druckzustand (`standby`, `printing`, `paused`, `complete`, `cancelled`, `error`), aktuelle Schicht (Attribut `total_layer`) |
 | `sensor.…_maschinenstatus` | 2.2: was der Drucker gerade macht, auch außerhalb eines Drucks (Snapmakers `machine_state_manager`): `idle`, `printing`, `xyz_offset_calibrate`, `bed_leveling`, `flow_calibration`, `shaper_calibrate`, `upgrading`, `abnormal`, `screws_tilt_adjust`, `auto_load`, `auto_unload`, `manual_load`, `park_point_calibration`, `homing_origin_calibration`; Attribute `action` (aktueller Schritt, z. B. `wait_nozzle_cooling`), `head` (1–4), `needs_user` (das Display wartet auf eine Bestätigung) |
 | `number.…_bett_solltemperatur`, `number.…_duse_1_solltemperatur` … `_4_…`, `number.…_bauteillufter`, `number.…_geschwindigkeit` | 2.0: Solltemperaturen, Bauteillüfter, Geschwindigkeit |
@@ -39,6 +41,7 @@
 | `sensor.…_bettnivellierung_spanne` | höchster minus tiefster Messpunkt des geladenen Bed Mesh in mm; Attribute `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max` |
 | `sensor.…_top_cover`, `number.…_top_cover_abluftlufter`, `number.…_top_cover_umluftlufter` | erst wenn eine Top Cover erkannt wird: Kammermodus (`idle`, `cool`, `preheat`, `hot`), Attribute `exhaust`, `inner`, `inner_rpm`, `filter_hours`, `desired_temp`; Lüfter in % |
 | `select.…_top_cover_modus`, `number.…_top_cover_kammer_soll` | Modus der Top Cover (`idle`, `cool`, `preheat`, `hot`) und ihr Kammer-Soll in °C |
+| `select.…_leisemodus` | 2.6 (#32): `normal`, `reduced` (240 mm/s), `quiet` (170 mm/s) – begrenzt die Höchstgeschwindigkeit mit `SET_VELOCITY_LIMIT VELOCITY=…`: die lauten schnellen Leerfahrten werden langsamer, langsame Fahrten und die Druckgeschwindigkeit bleiben. Bleibt gewählt (auch nach einem Neustart des Druckers, wird dann neu gesetzt), bis wieder `normal` gewählt wird; das stellt das eingestellte `printer.max_velocity` wieder her. Attribute `max_velocity` (aktuell), `configured_velocity`. Die Geschwindigkeiten beim Kopfwechsel sind feste Konfiguration und zur Laufzeit nicht änderbar |
 
 Das Attribut `head_states` von `sensor.…_filamente` sagt pro Kopf, ob er `parked` (im Dock) oder `active` (auf dem Schlitten) ist.
 

@@ -26,9 +26,11 @@ Entity IDs follow the Home Assistant language at setup time; the English names a
 | `sensor.…_printer_messages` | number of open firmware messages, attribute `errors` with text, hint and raw code (2.3: text in de, en, es, fr, it, nl, pt, tr), attribute `log` with the last 15 messages (time, text) |
 | `sensor.…_wlan_signal`, `sensor.…_emmc_wear` | 2.3, only with the paxx12 Extended Firmware: WLAN signal at the printer in dBm and used lifetime of the internal storage in % (attribute `pre_eol`: `normal`, `warning`, `urgent`); diagnostic, every 5 min |
 | `sensor.…_time_remaining` / `sensor.…_finish_time` | remaining time and expected end of the running print |
+| `sensor.…_print_started` / `sensor.…_print_time` | 2.6 (#33): start of the running print (timestamp, HA shows "2 hours ago") and print time so far in whole minutes (Klipper's `print_duration`, without pauses); empty outside a print |
 | `binary_sensor.…_live_connection` | live subscription to Moonraker up or not |
 | `sensor.…_printer_values` | 2.0: state of Klipper, attributes `values` (all printer values for the card, named like the Moonraker integration's entities: `bed_temperature`, `extruder1_target`, `cavity_fan`, `led_cavity_led` …) and `attrs` (unit, slider range). Not recorded |
 | `sensor.…_bed_temperature`, `sensor.…_nozzle_1_temperature` … `_4_…`, `sensor.…_chamber_temperature` | 2.0: temperatures |
+| `sensor.…_active_nozzle_temperature` | 2.6 (#28): temperature of the nozzle on the carriage (`toolhead.extruder`), attributes `head` (1–4) and `target` |
 | `sensor.…_progress`, `sensor.…_print_state`, `sensor.…_layer` | 2.0: progress in % (2.3: within the G-code only, without the slicer's header with its thumbnails and the config block at the end, like Mainsail/Fluidd), print state (`standby`, `printing`, `paused`, `complete`, `cancelled`, `error`), current layer (attribute `total_layer`) |
 | `sensor.…_machine_state` | 2.2: what the printer is doing, also outside a print (Snapmaker's `machine_state_manager`): `idle`, `printing`, `xyz_offset_calibrate`, `bed_leveling`, `flow_calibration`, `shaper_calibrate`, `upgrading`, `abnormal`, `screws_tilt_adjust`, `auto_load`, `auto_unload`, `manual_load`, `park_point_calibration`, `homing_origin_calibration`; attributes `action` (current step, e.g. `wait_nozzle_cooling`), `head` (1–4), `needs_user` (the display waits for a confirmation) |
 | `number.…_bed_target`, `number.…_nozzle_1_target` … `_4_…`, `number.…_part_cooling_fan`, `number.…_speed_factor` | 2.0: target temperatures, part fan, speed |
@@ -44,6 +46,7 @@ Entity IDs follow the Home Assistant language at setup time; the English names a
 | `sensor.…_bed_mesh_spread` | highest minus lowest probed point of the loaded bed mesh in mm; attributes `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max` |
 | `sensor.…_top_cover`, `number.…_top_cover_exhaust_fan`, `number.…_top_cover_circulation_fan` | only once a top cover is detected: chamber mode (`idle`, `cool`, `preheat`, `hot`), attributes `exhaust`, `inner`, `inner_rpm`, `filter_hours`, `desired_temp`; fans in % |
 | `select.…_top_cover_mode`, `number.…_top_cover_chamber_target` | top cover mode (`idle`, `cool`, `preheat`, `hot`) and its chamber target in °C |
+| `select.…_quiet_mode` | 2.6 (#32): `normal`, `reduced` (240 mm/s), `quiet` (170 mm/s) – limits the top speed with `SET_VELOCITY_LIMIT VELOCITY=…`, so the loud fast travel moves get slower while slow moves and the print speed stay; stays chosen (also after a printer restart, it is applied again) until set back to `normal`, which restores the configured `printer.max_velocity`. Attributes `max_velocity` (now), `configured_velocity`. The tool change speeds are fixed configuration and cannot be changed at runtime |
 
 The attribute `head_states` of `sensor.…_filaments` says per head whether it is `parked` or `active` (on the carriage).
 

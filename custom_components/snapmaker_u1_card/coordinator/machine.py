@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -22,6 +23,8 @@ from ..machine import (
     pick_gcode,
     purifier_gcode,
     purifier_mode_gcode,
+    silent_gcode,
+    silent_velocity,
 )
 from ..machine_status import (
     HOME_AXES,
@@ -37,6 +40,9 @@ _LOGGER = logging.getLogger(__name__)
 
 # Head changes and console commands may home X/Y or heat first: give them time.
 LONG_GCODE_S = 180
+# 2.6 (#32): the firmware or the G-code reset the top speed -> apply the quiet mode again,
+# at most this often
+SILENT_REAPPLY_S = 30
 
 # 2.2: why loading/unloading is not possible right now (machine_status.filament_check)
 FILAMENT_REASONS = {
@@ -60,6 +66,49 @@ MOVE_REASONS = {
 
 class MachineMixin:
     """Machine controls: flow, top cover fans, picking/parking heads and the G-code console."""
+
+    # ── 2.6 (#32): quiet mode ─────────────────────────────────────────────
+    @property
+    def silent_mode(self) -> str:
+        return self._print_state.get("silent_mode") or "normal"
+
+    async def async_set_silent_mode(self, mode: str) -> None:
+        """Set and remember the quiet mode; normal restores the configured top speed."""
+        velocity = silent_velocity(mode, self.velocity_config)
+        if velocity is None:
+            raise HomeAssistantError(tr(
+                self.hass, "Die eingestellte Höchstgeschwindigkeit des Druckers ist unbekannt.",
+                "The printer's configured top speed is unknown."))
+        await self._run_gcode(silent_gcode(velocity))
+        self._silent_at = time.monotonic()
+        self._print_state = {**self._print_state, "silent_mode": None if mode == "normal" else mode}
+        self._save()
+        self.async_update_listeners()
+
+    def _check_silent_mode(self, data: Any) -> None:
+        """Keep the quiet mode: after a firmware restart or a G-code that raised the limit.
+
+        Runs in the normal update (no polling of its own) and only sends a command when the
+        reported top speed is above the chosen level.
+        """
+        mode = self.silent_mode
+        if mode == "normal" or not data.online or self.shutting_down or self.powering_on:
+            return
+        current = data.machine.get("max_velocity")
+        want = silent_velocity(mode, self.velocity_config)
+        if not isinstance(current, (int, float)) or want is None or current <= want + 0.5:
+            return
+        if time.monotonic() - self._silent_at < SILENT_REAPPLY_S:
+            return
+        self._silent_at = time.monotonic()
+        _LOGGER.info("Quiet mode %s: top speed %s -> %s mm/s", mode, current, want)
+        self.hass.async_create_task(self._reapply_silent(want), "snapmaker_u1_card quiet mode")
+
+    async def _reapply_silent(self, velocity: float) -> None:
+        try:
+            await self.client.gcode(silent_gcode(velocity))
+        except MoonrakerError as err:
+            _LOGGER.debug("Quiet mode not applied: %s", err)
 
     async def async_set_flow(self, percent: float) -> None:
         """Flow (extrusion factor) in percent; allowed during a print, that is its purpose."""

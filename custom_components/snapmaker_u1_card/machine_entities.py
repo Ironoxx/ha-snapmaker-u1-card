@@ -90,6 +90,42 @@ class TemperatureSensor(U1Entity, SensorEntity):
         return m.get(f"{self._key}_temperature")
 
 
+class ActiveNozzleSensor(U1Entity, SensorEntity):
+    """2.6 (#28): temperature of the nozzle that is printing right now (toolhead.extruder).
+
+    Target and head number as attributes; no extra polling – the same live values
+    as the per-nozzle sensors.
+    """
+
+    _attr_translation_key = "active_nozzle_temperature"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:printer-3d-nozzle-heat"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "temp_active_nozzle")
+
+    @property
+    def _heater(self) -> str | None:
+        head = self.coordinator.data.active_head
+        if not isinstance(head, int) or not 0 <= head < len(HEAD_SUFFIX):
+            return None
+        return list(HEAD_SUFFIX)[head]
+
+    @property
+    def native_value(self) -> float | None:
+        key = self._heater
+        return self.coordinator.data.machine.get(f"{key}_temperature") if key else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        key = self._heater
+        return {"head": HEAD_SUFFIX[key] if key else None,
+                "target": self.coordinator.data.machine.get(f"{key}_target") if key else None}
+
+
 class PaxxHealthSensor(U1Entity, SensorEntity):
     """2.3 (paxx12): WLAN signal (dBm) or eMMC wear (% of its life used), diagnostic."""
 
