@@ -637,10 +637,10 @@
         "name": "Détection IA : spaghetti"
       },
       "defect_clean_bed": {
-        "name": "Détection IA : plateau sale"
+        "name": "Détection IA : corps étrangers sur le plateau"
       },
       "defect_residue": {
-        "name": "Détection IA : résidus"
+        "name": "Détection IA : résidus pendant l'impression"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "Détection IA : plateau sale – sensibilité",
+        "name": "Détection IA : corps étrangers sur le plateau – sensibilité",
         "state": {
           "low": "Basse",
           "high": "Haute"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "Détection IA : résidus – sensibilité",
+        "name": "Détection IA : résidus pendant l'impression – sensibilité",
         "state": {
           "low": "Basse",
           "high": "Haute"
@@ -752,10 +752,10 @@
         "name": "Détection IA : spaghetti – fenêtre de contrôle"
       },
       "defect_clean_bed_window": {
-        "name": "Détection IA : plateau sale – fenêtre de contrôle"
+        "name": "Détection IA : corps étrangers sur le plateau – fenêtre de contrôle"
       },
       "defect_residue_window": {
-        "name": "Détection IA : résidus – fenêtre de contrôle"
+        "name": "Détection IA : résidus pendant l'impression – fenêtre de contrôle"
       }
     },
     "button": {

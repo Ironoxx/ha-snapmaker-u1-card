@@ -109,8 +109,9 @@ CATALOG: dict[tuple[int, int], tuple[str, str, str, str]] = {
                 "Nivellierung am Display starten.", "Start leveling on the display."),
     (531, 0): ("Dateiliste nicht lesbar", "Unable to read the file list", "", ""),
     (531, 1): ("Speicher belegt", "Storage busy", "", ""),
-    (532, 1): ("Verschmutztes Druckbett erkannt", "Dirty bed detected",
-               "Druckplatte reinigen.", "Clean the build plate."),
+    # 2.6 (#30): Snapmaker calls this check "foreign object detection" (before the print)
+    (532, 1): ("Fremdkörper auf dem Druckbett erkannt", "Foreign object on the bed detected",
+               "Druckbett räumen.", "Clear the bed."),
     (532, 2): ("Spaghetti erkannt", "Spaghetti detected",
                "Druck prüfen. Abgelöstes Teil oder Fadensalat.", "Check the print. Detached part or spaghetti."),
     (532, 3): ("Rückstände auf dem Druckbett erkannt", "Residue on the bed detected",

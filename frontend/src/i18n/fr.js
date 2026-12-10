@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "Détection IA par caméra",
   "Kamera prüft den Druck – nicht der Filamentweg": "La caméra surveille l'impression – pas le trajet du filament",
   "Spaghetti": "Spaghetti",
-  "Verschmutztes Bett": "Plateau sale",
-  "Rückstände": "Résidus",
+  "Fremdkörper auf dem Bett": "Corps étrangers sur le plateau",
+  "Rückstände im Druck": "Résidus pendant l'impression",
   "Lässt sich nur am Display des Druckers schalten.": "Ne peut être réglé que sur l'écran de l'imprimante.",
   "nur am Drucker": "sur l'imprimante uniquement"
 };

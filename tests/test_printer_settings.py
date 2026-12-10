@@ -66,8 +66,8 @@ async def test_defect_detection_entities_and_service(hass: HomeAssistant, mock_c
     entry = await _setup(hass)
     assert hass.states.get("switch.snapmaker_u1_card_ai_camera_detection").state == "on"
     assert hass.states.get("switch.snapmaker_u1_card_ai_detection_spaghetti").state == "on"
-    assert hass.states.get("switch.snapmaker_u1_card_ai_detection_residue").state == "off"
-    assert hass.states.get("select.snapmaker_u1_card_ai_detection_dirty_bed_sensitivity").state == "low"
+    assert hass.states.get("switch.snapmaker_u1_card_ai_detection_residue_during_print").state == "off"
+    assert hass.states.get("select.snapmaker_u1_card_ai_detection_foreign_objects_on_the_bed_sensitivity").state == "low"
     prefs = hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["preferences"]
     assert prefs["defect_noodle_window"] == 10 and prefs["defect_nozzle"] is False
     # the check windows are there, but disabled by default

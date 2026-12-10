@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "Deteção IA por câmara",
   "Kamera prüft den Druck – nicht der Filamentweg": "A câmara verifica a impressão – não o percurso do filamento",
   "Spaghetti": "Esparguete",
-  "Verschmutztes Bett": "Mesa suja",
-  "Rückstände": "Resíduos",
+  "Fremdkörper auf dem Bett": "Objetos estranhos na mesa",
+  "Rückstände im Druck": "Resíduos durante a impressão",
   "Lässt sich nur am Display des Druckers schalten.": "Só pode ser alterado no ecrã da impressora.",
   "nur am Drucker": "só na impressora"
 };

@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.0b1";
+  var CARD_VERSION = "2.6.0b2";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.399bda59.json",
-    "fr": "fr.c80ae2e7.json",
-    "it": "it.fcfd3478.json",
-    "nl": "nl.114f5440.json",
-    "pt": "pt.67f7ad23.json",
-    "tr": "tr.216e9299.json",
-    "zh": "zh.99c417a3.json"
+    "es": "es.1a5e9870.json",
+    "fr": "fr.106459b1.json",
+    "it": "it.0dec711f.json",
+    "nl": "nl.3da0b2eb.json",
+    "pt": "pt.6d64f153.json",
+    "tr": "tr.d134df0f.json",
+    "zh": "zh.f11ad8f7.json"
   };
 
   // frontend/src/i18n.js
@@ -1044,8 +1044,8 @@
     "KI-Kamera-Erkennung": "AI camera detection",
     "Kamera prüft den Druck – nicht der Filamentweg": "The camera checks the print – not the filament path",
     "Spaghetti": "Spaghetti",
-    "Verschmutztes Bett": "Dirty bed",
-    "Rückstände": "Residue",
+    "Fremdkörper auf dem Bett": "Foreign objects on the bed",
+    "Rückstände im Druck": "Residue during print",
     "Lässt sich nur am Display des Druckers schalten.": "Can only be switched on the printer's display.",
     "nur am Drucker": "printer only"
   };
@@ -3418,7 +3418,7 @@
         <span class="k defect-k">${tr("KI-Kamera-Erkennung")}<small class="t-label" style="display:block">${tr("Kamera prüft den Druck – nicht der Filamentweg")}</small></span>
         <span class="v">${chip("defect_detection", p.defect_detection)}</span></div>`;
       if (!p.defect_detection) return main;
-      const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Verschmutztes Bett")], ["residue", tr("Rückstände")]].filter(([k]) => p[`defect_${k}`] !== null && p[`defect_${k}`] !== void 0);
+      const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Fremdkörper auf dem Bett")], ["residue", tr("Rückstände im Druck")]].filter(([k]) => p[`defect_${k}`] !== null && p[`defect_${k}`] !== void 0);
       const rows = kinds.map(([k, label]) => {
         const on = p[`defect_${k}`];
         const sen = p[`defect_${k}_sensitivity`];

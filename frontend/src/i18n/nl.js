@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "AI-camera-detectie",
   "Kamera prüft den Druck – nicht der Filamentweg": "De camera controleert de print – niet het filamentpad",
   "Spaghetti": "Spaghetti",
-  "Verschmutztes Bett": "Vuil bed",
-  "Rückstände": "Resten",
+  "Fremdkörper auf dem Bett": "Vreemde voorwerpen op het bed",
+  "Rückstände im Druck": "Resten tijdens het printen",
   "Lässt sich nur am Display des Druckers schalten.": "Kan alleen op het display van de printer worden geschakeld.",
   "nur am Drucker": "alleen op de printer"
 };

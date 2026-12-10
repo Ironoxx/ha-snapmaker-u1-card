@@ -637,10 +637,10 @@
         "name": "YZ algılama: spagetti"
       },
       "defect_clean_bed": {
-        "name": "YZ algılama: kirli tabla"
+        "name": "YZ algılama: tablada yabancı cisim"
       },
       "defect_residue": {
-        "name": "YZ algılama: kalıntı"
+        "name": "YZ algılama: baskı sırasında kalıntı"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "YZ algılama: kirli tabla – hassasiyet",
+        "name": "YZ algılama: tablada yabancı cisim – hassasiyet",
         "state": {
           "low": "Düşük",
           "high": "Yüksek"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "YZ algılama: kalıntı – hassasiyet",
+        "name": "YZ algılama: baskı sırasında kalıntı – hassasiyet",
         "state": {
           "low": "Düşük",
           "high": "Yüksek"
@@ -752,10 +752,10 @@
         "name": "YZ algılama: spagetti – kontrol penceresi"
       },
       "defect_clean_bed_window": {
-        "name": "YZ algılama: kirli tabla – kontrol penceresi"
+        "name": "YZ algılama: tablada yabancı cisim – kontrol penceresi"
       },
       "defect_residue_window": {
-        "name": "YZ algılama: kalıntı – kontrol penceresi"
+        "name": "YZ algılama: baskı sırasında kalıntı – kontrol penceresi"
       }
     },
     "button": {

@@ -952,8 +952,8 @@ export const EN = {
   "KI-Kamera-Erkennung": "AI camera detection",
   "Kamera prüft den Druck – nicht der Filamentweg": "The camera checks the print – not the filament path",
   "Spaghetti": "Spaghetti",
-  "Verschmutztes Bett": "Dirty bed",
-  "Rückstände": "Residue",
+  "Fremdkörper auf dem Bett": "Foreign objects on the bed",
+  "Rückstände im Druck": "Residue during print",
   "Lässt sich nur am Display des Druckers schalten.": "Can only be switched on the printer's display.",
   "nur am Drucker": "printer only"
 };

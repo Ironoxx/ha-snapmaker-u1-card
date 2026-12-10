@@ -637,10 +637,10 @@
         "name": "AI detection: spaghetti"
       },
       "defect_clean_bed": {
-        "name": "AI detection: dirty bed"
+        "name": "AI detection: foreign objects on the bed"
       },
       "defect_residue": {
-        "name": "AI detection: residue"
+        "name": "AI detection: residue during print"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "AI detection: dirty bed – sensitivity",
+        "name": "AI detection: foreign objects on the bed – sensitivity",
         "state": {
           "low": "Low",
           "high": "High"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "AI detection: residue – sensitivity",
+        "name": "AI detection: residue during print – sensitivity",
         "state": {
           "low": "Low",
           "high": "High"
@@ -752,10 +752,10 @@
         "name": "AI detection: spaghetti – check window"
       },
       "defect_clean_bed_window": {
-        "name": "AI detection: dirty bed – check window"
+        "name": "AI detection: foreign objects on the bed – check window"
       },
       "defect_residue_window": {
-        "name": "AI detection: residue – check window"
+        "name": "AI detection: residue during print – check window"
       }
     },
     "button": {

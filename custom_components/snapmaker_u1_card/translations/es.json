@@ -637,10 +637,10 @@
         "name": "Detección IA: espagueti"
       },
       "defect_clean_bed": {
-        "name": "Detección IA: cama sucia"
+        "name": "Detección IA: objetos extraños en la cama"
       },
       "defect_residue": {
-        "name": "Detección IA: residuos"
+        "name": "Detección IA: residuos durante la impresión"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "Detección IA: cama sucia – sensibilidad",
+        "name": "Detección IA: objetos extraños en la cama – sensibilidad",
         "state": {
           "low": "Baja",
           "high": "Alta"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "Detección IA: residuos – sensibilidad",
+        "name": "Detección IA: residuos durante la impresión – sensibilidad",
         "state": {
           "low": "Baja",
           "high": "Alta"
@@ -752,10 +752,10 @@
         "name": "Detección IA: espagueti – ventana de comprobación"
       },
       "defect_clean_bed_window": {
-        "name": "Detección IA: cama sucia – ventana de comprobación"
+        "name": "Detección IA: objetos extraños en la cama – ventana de comprobación"
       },
       "defect_residue_window": {
-        "name": "Detección IA: residuos – ventana de comprobación"
+        "name": "Detección IA: residuos durante la impresión – ventana de comprobación"
       }
     },
     "button": {

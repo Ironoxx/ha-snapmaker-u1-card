@@ -4,6 +4,24 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.6.0b2
+
+Beta. Clearer names for the AI detection. Includes everything from 2.6.0b1 below (quiet mode, active nozzle and print time sensors, more reliable auto-off).
+
+**AI detection names** (#30, thanks donjo3)
+- *Dirty bed* is now **Foreign objects on the bed** (Snapmaker's "foreign object detection", checked before the print), *Residue* is **Residue during print**; *Spaghetti* stays – in the card, the entities and the pause message, in all languages.
+- Entity IDs of existing installs stay; new installs get `…_foreign_objects_on_the_bed` / `…_residue_during_print`.
+
+### Deutsch
+
+Beta. Klarere Namen für die KI-Erkennung. Enthält alles aus 2.6.0b1 unten (Leisemodus, Sensoren für aktive Düse und Druckzeit, zuverlässigeres Auto-Aus).
+
+**Namen der KI-Erkennung** (#30, danke donjo3)
+- *Verschmutztes Bett* heißt jetzt **Fremdkörper auf dem Bett** (Snapmakers „Fremdkörpererkennung“, geprüft vor dem Druck), *Rückstände* heißt **Rückstände im Druck**; *Spaghetti* bleibt – in der Karte, den Entitäten und der Pausen-Meldung, in allen Sprachen.
+- Entitäts-IDs bestehender Installationen bleiben; neue Installationen bekommen `…_fremdkorper_auf_dem_bett` / `…_ruckstande_im_druck`.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.6.0b1
 
 Beta. Quiet mode, sensors for the active nozzle and the print time, and a more reliable auto-off after a print. Includes everything from 2.5.2. The quiet mode is *Normal* by default and nothing of it adds requests to the printer (one read of the configuration at power-on).

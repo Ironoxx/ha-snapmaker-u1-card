@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "Yapay zekâ kamera algılama",
   "Kamera prüft den Druck – nicht der Filamentweg": "Kamera baskıyı kontrol eder – filament yolunu değil",
   "Spaghetti": "Spagetti",
-  "Verschmutztes Bett": "Kirli tabla",
-  "Rückstände": "Kalıntı",
+  "Fremdkörper auf dem Bett": "Tablada yabancı cisim",
+  "Rückstände im Druck": "Baskı sırasında kalıntı",
   "Lässt sich nur am Display des Druckers schalten.": "Yalnızca yazıcının ekranından değiştirilebilir.",
   "nur am Drucker": "yalnızca yazıcıda"
 };

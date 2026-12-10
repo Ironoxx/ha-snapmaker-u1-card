@@ -637,10 +637,10 @@
         "name": "KI-Erkennung: Spaghetti"
       },
       "defect_clean_bed": {
-        "name": "KI-Erkennung: verschmutztes Bett"
+        "name": "KI-Erkennung: Fremdkörper auf dem Bett"
       },
       "defect_residue": {
-        "name": "KI-Erkennung: Rückstände"
+        "name": "KI-Erkennung: Rückstände im Druck"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "KI-Erkennung: verschmutztes Bett – Empfindlichkeit",
+        "name": "KI-Erkennung: Fremdkörper auf dem Bett – Empfindlichkeit",
         "state": {
           "low": "Niedrig",
           "high": "Hoch"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "KI-Erkennung: Rückstände – Empfindlichkeit",
+        "name": "KI-Erkennung: Rückstände im Druck – Empfindlichkeit",
         "state": {
           "low": "Niedrig",
           "high": "Hoch"
@@ -752,10 +752,10 @@
         "name": "KI-Erkennung: Spaghetti – Prüffenster"
       },
       "defect_clean_bed_window": {
-        "name": "KI-Erkennung: verschmutztes Bett – Prüffenster"
+        "name": "KI-Erkennung: Fremdkörper auf dem Bett – Prüffenster"
       },
       "defect_residue_window": {
-        "name": "KI-Erkennung: Rückstände – Prüffenster"
+        "name": "KI-Erkennung: Rückstände im Druck – Prüffenster"
       }
     },
     "button": {

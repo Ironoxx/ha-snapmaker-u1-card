@@ -637,10 +637,10 @@
         "name": "AI-detectie: spaghetti"
       },
       "defect_clean_bed": {
-        "name": "AI-detectie: vuil bed"
+        "name": "AI-detectie: vreemde voorwerpen op het bed"
       },
       "defect_residue": {
-        "name": "AI-detectie: resten"
+        "name": "AI-detectie: resten tijdens het printen"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "AI-detectie: vuil bed – gevoeligheid",
+        "name": "AI-detectie: vreemde voorwerpen op het bed – gevoeligheid",
         "state": {
           "low": "Laag",
           "high": "Hoog"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "AI-detectie: resten – gevoeligheid",
+        "name": "AI-detectie: resten tijdens het printen – gevoeligheid",
         "state": {
           "low": "Laag",
           "high": "Hoog"
@@ -752,10 +752,10 @@
         "name": "AI-detectie: spaghetti – controlevenster"
       },
       "defect_clean_bed_window": {
-        "name": "AI-detectie: vuil bed – controlevenster"
+        "name": "AI-detectie: vreemde voorwerpen op het bed – controlevenster"
       },
       "defect_residue_window": {
-        "name": "AI-detectie: resten – controlevenster"
+        "name": "AI-detectie: resten tijdens het printen – controlevenster"
       }
     },
     "button": {

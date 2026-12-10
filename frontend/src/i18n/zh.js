@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "AI 摄像头检测",
   "Kamera prüft den Druck – nicht der Filamentweg": "摄像头检查打印 – 而非耗材路径",
   "Spaghetti": "炒面",
-  "Verschmutztes Bett": "打印床脏污",
-  "Rückstände": "残留物",
+  "Fremdkörper auf dem Bett": "打印床异物",
+  "Rückstände im Druck": "打印中残留物",
   "Lässt sich nur am Display des Druckers schalten.": "只能在打印机屏幕上切换。",
   "nur am Drucker": "仅限打印机上"
 };

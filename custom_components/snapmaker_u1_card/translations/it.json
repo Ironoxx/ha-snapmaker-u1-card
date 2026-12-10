@@ -637,10 +637,10 @@
         "name": "Rilevamento IA: spaghetti"
       },
       "defect_clean_bed": {
-        "name": "Rilevamento IA: piano sporco"
+        "name": "Rilevamento IA: corpi estranei sul piano"
       },
       "defect_residue": {
-        "name": "Rilevamento IA: residui"
+        "name": "Rilevamento IA: residui durante la stampa"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "Rilevamento IA: piano sporco – sensibilità",
+        "name": "Rilevamento IA: corpi estranei sul piano – sensibilità",
         "state": {
           "low": "Bassa",
           "high": "Alta"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "Rilevamento IA: residui – sensibilità",
+        "name": "Rilevamento IA: residui durante la stampa – sensibilità",
         "state": {
           "low": "Bassa",
           "high": "Alta"
@@ -752,10 +752,10 @@
         "name": "Rilevamento IA: spaghetti – finestra di controllo"
       },
       "defect_clean_bed_window": {
-        "name": "Rilevamento IA: piano sporco – finestra di controllo"
+        "name": "Rilevamento IA: corpi estranei sul piano – finestra di controllo"
       },
       "defect_residue_window": {
-        "name": "Rilevamento IA: residui – finestra di controllo"
+        "name": "Rilevamento IA: residui durante la stampa – finestra di controllo"
       }
     },
     "button": {

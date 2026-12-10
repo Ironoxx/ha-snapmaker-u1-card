@@ -637,10 +637,10 @@
         "name": "Deteção IA: esparguete"
       },
       "defect_clean_bed": {
-        "name": "Deteção IA: mesa suja"
+        "name": "Deteção IA: objetos estranhos na mesa"
       },
       "defect_residue": {
-        "name": "Deteção IA: resíduos"
+        "name": "Deteção IA: resíduos durante a impressão"
       }
     },
     "binary_sensor": {
@@ -687,14 +687,14 @@
         }
       },
       "defect_clean_bed_sensitivity": {
-        "name": "Deteção IA: mesa suja – sensibilidade",
+        "name": "Deteção IA: objetos estranhos na mesa – sensibilidade",
         "state": {
           "low": "Baixa",
           "high": "Alta"
         }
       },
       "defect_residue_sensitivity": {
-        "name": "Deteção IA: resíduos – sensibilidade",
+        "name": "Deteção IA: resíduos durante a impressão – sensibilidade",
         "state": {
           "low": "Baixa",
           "high": "Alta"
@@ -752,10 +752,10 @@
         "name": "Deteção IA: esparguete – janela de verificação"
       },
       "defect_clean_bed_window": {
-        "name": "Deteção IA: mesa suja – janela de verificação"
+        "name": "Deteção IA: objetos estranhos na mesa – janela de verificação"
       },
       "defect_residue_window": {
-        "name": "Deteção IA: resíduos – janela de verificação"
+        "name": "Deteção IA: resíduos durante a impressão – janela de verificação"
       }
     },
     "button": {

@@ -910,8 +910,8 @@ export default {
   "KI-Kamera-Erkennung": "Rilevamento IA con telecamera",
   "Kamera prüft den Druck – nicht der Filamentweg": "La telecamera controlla la stampa, non il percorso del filamento",
   "Spaghetti": "Spaghetti",
-  "Verschmutztes Bett": "Piano sporco",
-  "Rückstände": "Residui",
+  "Fremdkörper auf dem Bett": "Corpi estranei sul piano",
+  "Rückstände im Druck": "Residui durante la stampa",
   "Lässt sich nur am Display des Druckers schalten.": "Si può cambiare solo sul display della stampante.",
   "nur am Drucker": "solo sulla stampante"
 };

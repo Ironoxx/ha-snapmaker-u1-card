@@ -85,7 +85,7 @@ export const SystemMixin = (Base) => class extends Base {
         <span class="k defect-k">${tr("KI-Kamera-Erkennung")}<small class="t-label" style="display:block">${tr("Kamera prüft den Druck – nicht der Filamentweg")}</small></span>
         <span class="v">${chip("defect_detection", p.defect_detection)}</span></div>`;
     if (!p.defect_detection) return main;
-    const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Verschmutztes Bett")], ["residue", tr("Rückstände")]]
+    const kinds = [["noodle", tr("Spaghetti")], ["clean_bed", tr("Fremdkörper auf dem Bett")], ["residue", tr("Rückstände im Druck")]]
       .filter(([k]) => p[`defect_${k}`] !== null && p[`defect_${k}`] !== undefined);
     const rows = kinds.map(([k, label]) => {
       const on = p[`defect_${k}`];
