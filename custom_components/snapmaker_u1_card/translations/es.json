@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Tiempo de impresión"
       },
+      "next_pause": {
+        "name": "Próxima pausa"
+      },
       "bed_mesh": {
         "name": "Diferencia de la malla de cama"
       },

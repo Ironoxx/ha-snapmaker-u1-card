@@ -418,6 +418,8 @@ export const RenderMixin = (Base) => class extends Base {
     set("opct", d.progress.toFixed(0));
     set("olayer", `${d.layer} / ${d.totalLayers}`);
     set("oremain", fmtMin(d.remaining));
+    const pauseWrap = r.querySelector('[data-su1="opausewrap"]');
+    if (pauseWrap) { const t = this._pauseText(); set("opause", esc(t)); pauseWrap.hidden = !t; }
     set("oeta", fmtClock(d.eta));
     width("obar", d.progress);
     set("remain", fmtMin(d.remaining));

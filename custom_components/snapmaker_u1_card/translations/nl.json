@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Printtijd"
       },
+      "next_pause": {
+        "name": "Volgende pauze"
+      },
       "bed_mesh": {
         "name": "Spreiding bedmesh"
       },

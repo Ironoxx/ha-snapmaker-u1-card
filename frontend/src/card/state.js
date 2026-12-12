@@ -85,6 +85,14 @@ export const StateMixin = (Base) => class extends Base {
   }
 
   /** Duration entity in minutes, converted from its unit_of_measurement (fallback: ``unit``). */
+  /** 2.6 (#34): next planned pause of the running print (own sensor), or null. */
+  _nextPause() {
+    const st = this._st(this._ents.nextPause);
+    const at = st && Date.parse(st.state);
+    if (!at) return null;
+    return { at, layer: st.attributes.layer, kind: st.attributes.kind };
+  }
+
   _minutes(id, unit, fb = null) {
     const v = this._n(id, null);
     if (v === null) return fb;
@@ -229,6 +237,7 @@ export const StateMixin = (Base) => class extends Base {
       slicerLeft: this._minutes(`sensor.${P("slicer_print_time_left_estimate")}`, "h", 0),
       slicerTotal: this._minutes(`sensor.${P("slicer_print_duration_estimate")}`, "h", 0),
       eta: (this._ents.finish && this._s(this._ents.finish)) || this._s(`sensor.${P("print_eta")}`),
+      nextPause: this._nextPause(),
       filamentUsed: this._n(`sensor.${P("filament_used")}`, 0),
       layer: this._n(`sensor.${P("current_layer")}`, 0),
       totalLayers: this._n(`sensor.${P("total_layer")}`, 0),

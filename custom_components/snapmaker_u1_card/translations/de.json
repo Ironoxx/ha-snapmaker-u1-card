@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Druckzeit"
       },
+      "next_pause": {
+        "name": "Nächste Pause"
+      },
       "bed_mesh": {
         "name": "Bettnivellierung Spanne"
       },

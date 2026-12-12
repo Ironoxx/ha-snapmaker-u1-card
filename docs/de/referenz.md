@@ -17,6 +17,7 @@
 | `sensor.…_energie_druck` | kWh des laufenden bzw. letzten Drucks (nur mit Energiezähler) |
 | `sensor.…_kosten_druck` | Stromkosten bisher bzw. Gesamtkosten des letzten Drucks; Attribute `energy_cost`, `filament_cost` |
 | `sensor.…_druckhistorie` | Anzahl, Attribut `prints` mit den letzten 20 Drucken |
+| `sensor.…_nachste_pause` | 2.6 (#34): wann die nächste geplante Pause kommt (Zeitstempel, auf die Minute gerundet), Attribute `layer`, `kind` (`pause` oder `filament`), `count` (noch kommende Pausen). Aus der Druckdatei, die die Integration ohnehin liest: Orcas/PrusaSlicers Markierungen `; PAUSE_PRINT` und `; COLOR_CHANGE` (egal, welchen Pause-G-Code das Profil schreibt), sonst `PAUSE`, `M601`, `M600`, `M0`/`M1` und die eigene „Pause bei Schicht“. Zeit = Restzeit × Anteil der Slicer-Restzeit (`M73 R`) vor der Pause. Die Karte zeigt sie im Kamerabild oben mittig („Pause in ca. 1 h 24 min · Schicht 57“) |
 | `sensor.…_druckstart` / `sensor.…_druckzeit` | 2.6 (#33): Start des laufenden Drucks (Zeitstempel, HA zeigt „vor 2 Stunden“) und bisherige Druckzeit in ganzen Minuten (Klippers `print_duration`, ohne Pausen); außerhalb eines Drucks leer |
 | `sensor.…_zeitraffer` | Anzahl, Attribut `videos`; mit Sicherung `archive` (gesicherte Videos, Status) |
 | `sensor.…_warteschlange` | Anzahl Aufträge, Attribut `jobs` (id, Datei, Zuordnung, Optionen, Pause) |

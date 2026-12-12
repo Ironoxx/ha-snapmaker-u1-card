@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Baskı süresi"
       },
+      "next_pause": {
+        "name": "Sonraki duraklama"
+      },
       "bed_mesh": {
         "name": "Tabla ağı farkı"
       },

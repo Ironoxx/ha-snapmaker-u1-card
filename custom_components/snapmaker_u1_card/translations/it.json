@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Tempo di stampa"
       },
+      "next_pause": {
+        "name": "Prossima pausa"
+      },
       "bed_mesh": {
         "name": "Escursione della mesh del piano"
       },

@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.0b2";
+  var CARD_VERSION = "2.6.0b3";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.1a5e9870.json",
-    "fr": "fr.106459b1.json",
-    "it": "it.0dec711f.json",
-    "nl": "nl.3da0b2eb.json",
-    "pt": "pt.6d64f153.json",
-    "tr": "tr.d134df0f.json",
-    "zh": "zh.f11ad8f7.json"
+    "es": "es.2f93665b.json",
+    "fr": "fr.a4d17bcd.json",
+    "it": "it.16ad27cf.json",
+    "nl": "nl.856c9d4d.json",
+    "pt": "pt.3d0fd40e.json",
+    "tr": "tr.45f1fc50.json",
+    "zh": "zh.28b9575e.json"
   };
 
   // frontend/src/i18n.js
@@ -736,6 +736,9 @@
     "Position Z": "Position Z",
     "Referenzfahrt ist während des Drucks gesperrt.": "Homing is locked while printing.",
     "Restzeit": "Remaining",
+    "Pause in ca. {t}": "Pause in approx. {t}",
+    "Filamentwechsel in ca. {t}": "Filament change in approx. {t}",
+    "Schicht {n}": "Layer {n}",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -1577,6 +1580,13 @@
       return e.state;
     }
     /** Duration entity in minutes, converted from its unit_of_measurement (fallback: ``unit``). */
+    /** 2.6 (#34): next planned pause of the running print (own sensor), or null. */
+    _nextPause() {
+      const st = this._st(this._ents.nextPause);
+      const at = st && Date.parse(st.state);
+      if (!at) return null;
+      return { at, layer: st.attributes.layer, kind: st.attributes.kind };
+    }
     _minutes(id, unit, fb = null) {
       const v = this._n(id, null);
       if (v === null) return fb;
@@ -1706,6 +1716,7 @@
         slicerLeft: this._minutes(`sensor.${P("slicer_print_time_left_estimate")}`, "h", 0),
         slicerTotal: this._minutes(`sensor.${P("slicer_print_duration_estimate")}`, "h", 0),
         eta: this._ents.finish && this._s(this._ents.finish) || this._s(`sensor.${P("print_eta")}`),
+        nextPause: this._nextPause(),
         filamentUsed: this._n(`sensor.${P("filament_used")}`, 0),
         layer: this._n(`sensor.${P("current_layer")}`, 0),
         totalLayers: this._n(`sensor.${P("total_layer")}`, 0),
@@ -2437,6 +2448,9 @@
         <span class="dot"></span><span class="cam-state-text"><b data-su1="camstate">${this._statusLabel()}</b>${sub}</span>
       </div>`;
       const actions = [this._stageActions()];
+      const pauseText = hud ? this._pauseText() : "";
+      const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseText ? "" : " hidden"}>
+        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span data-su1="opause">${esc(pauseText)}</span></div>` : "";
       return `
       <section class="panel stage span2">
         <div class="frame" data-dim="${dim}" style="${frameStyle}">
@@ -2453,6 +2467,7 @@
           ${pill}
           ${thumb}
           ${overlay}
+          ${pausePill}
           ${hud}
         </div>
         <div class="stage-actions">${actions.join("")}</div>
@@ -2466,6 +2481,14 @@
           <span>${tr("Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.")}</span></div>
         <div class="stage-actions">${actions.join("")}</div>
       </section>`;
+    }
+    /** 2.6 (#34): "Pause in ca. 1 h 24 min · Schicht 57", or "" without an upcoming pause. */
+    _pauseText() {
+      const p = this._d.nextPause;
+      if (!p) return "";
+      const t = fmtMin(Math.max(1, (p.at - Date.now()) / 6e4));
+      const what = p.kind === "filament" ? tr("Filamentwechsel in ca. {t}", { t }) : tr("Pause in ca. {t}", { t });
+      return p.layer ? `${what} · ${tr("Schicht {n}", { n: p.layer })}` : what;
     }
     /** Progress directly on the camera image (running print). */
     _hud() {
@@ -6298,6 +6321,18 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .hud-track { height: 4px; margin: 0 -12px; background: rgba(255,255,255,.2); }
   .hud-track i { display: block; height: 100%; background: var(--u1-primary); transition: width var(--u1-motion); }
   .thumb.top { top: 52px; bottom: auto; }
+  /* 2.6 (#34): upcoming planned pause, top centre of the camera */
+  .cam-pause {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3;
+    max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: var(--u1-r-full); background: rgba(0,0,0,.6); color: #fff;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums; pointer-events: none; }
+  .cam-pause[hidden] { display: none; }
+  .cam-pause ha-icon { --mdc-icon-size: 16px; color: var(--u1-warn); flex-shrink: 0; }
+  /* on narrow cards the state pill takes the top-left corner: the pause goes below it */
+  @container u1 (max-width: 720px) { .cam-pause { top: 52px; } }
   /* State in the top-left corner of the camera (replaces the idle overlay) */
   .cam-state {
     position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 80px);
@@ -6806,6 +6841,12 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       set("opct", d.progress.toFixed(0));
       set("olayer", `${d.layer} / ${d.totalLayers}`);
       set("oremain", fmtMin(d.remaining));
+      const pauseWrap = r.querySelector('[data-su1="opausewrap"]');
+      if (pauseWrap) {
+        const t = this._pauseText();
+        set("opause", esc(t));
+        pauseWrap.hidden = !t;
+      }
       set("oeta", fmtClock(d.eta));
       width("obar", d.progress);
       set("remain", fmtMin(d.remaining));
@@ -11085,6 +11126,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         machine: ownKey("machine"),
         remaining: ownKey("remaining"),
         finish: ownKey("finish"),
+        nextPause: ownKey("next_pause"),
+        // 2.6 (#34)
         firmware: ownKey("firmware"),
         liveNotify: ownKey("live_notify"),
         flow: ownKey("flow_factor"),

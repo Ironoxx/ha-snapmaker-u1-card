@@ -51,7 +51,7 @@ async def async_setup_entry(
     entities += [HistorySensor(coordinator), TimelapsesSensor(coordinator)]
     entities += [QueueSensor(coordinator), StatisticsSensor(coordinator), MaintenanceSensor(coordinator),
                  ErrorsSensor(coordinator), RemainingSensor(coordinator), FinishSensor(coordinator),
-                 PrintStartSensor(coordinator), PrintTimeSensor(coordinator),
+                 PrintStartSensor(coordinator), PrintTimeSensor(coordinator), NextPauseSensor(coordinator),
                  BedMeshSensor(coordinator)]
     if entry.options.get(CONF_ENERGY_SENSOR):
         entities.append(PrintEnergySensor(coordinator))
@@ -675,6 +675,34 @@ class FinishSensor(U1Entity, SensorEntity):
             return None
         # rounded to the minute: otherwise a new state on every poll
         return datetime.fromtimestamp(round(d.eta / 60) * 60, UTC)
+
+
+class NextPauseSensor(U1Entity, SensorEntity):
+    """2.6 (#34): when the next planned pause comes (slicer pause, filament change, pause at layer).
+
+    Taken from the print file the integration reads anyway (layer view); rounded to the
+    minute like the finish time. Attributes stay constant between pauses (recorder).
+    """
+
+    _attr_translation_key = "next_pause"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_icon = "mdi:pause-circle-outline"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "next_pause")
+
+    @property
+    def native_value(self) -> datetime | None:
+        d = self.coordinator.data
+        nxt = d.next_pause
+        if not nxt or d.print_state not in ("printing", "paused"):
+            return None
+        return datetime.fromtimestamp(round(nxt["at"] / 60) * 60, UTC)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        nxt = self.coordinator.data.next_pause or {}
+        return {"layer": nxt.get("layer"), "kind": nxt.get("kind"), "count": nxt.get("count")}
 
 
 def _printing(data: Any) -> bool:

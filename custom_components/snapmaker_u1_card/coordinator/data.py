@@ -43,6 +43,8 @@ class U1Data:
     # Remaining time in s (file time profile, else file progress) and finish time
     remaining: float | None = None
     eta: float | None = None
+    # 2.6 (#34): next planned pause {"at": epoch, "in_s", "layer", "kind", "count"}
+    next_pause: dict[str, Any] | None = None
     # Spool runs out during the print: {head: {"minutes", "takeover"}}
     runout: dict[int, dict[str, Any]] = field(default_factory=dict)
     print_duration: float | None = None

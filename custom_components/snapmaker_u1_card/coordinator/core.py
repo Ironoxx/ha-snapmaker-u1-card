@@ -742,6 +742,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             data.remaining = self._remaining(stats, vsd)
             if data.remaining is not None:
                 data.eta = time.time() + data.remaining
+                data.next_pause = self._next_pause(vsd, data.remaining)
             if print_state == "printing":
                 data.runout = self._check_runout(vsd, data.remaining, ptc)
         self._live_tick(print_state, self._print_state.get("active"), data.progress, data.remaining,

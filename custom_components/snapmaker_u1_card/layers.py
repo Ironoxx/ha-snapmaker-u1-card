@@ -39,6 +39,13 @@ _DWELL = re.compile(r"([PS])(\d*\.?\d+)")
 _FEED = re.compile(r"F(\d*\.?\d+)")
 _OBJ_NAME = re.compile(r"\bNAME=(\S+)", re.IGNORECASE)
 _M73_R = re.compile(r"\bR(\d+(?:\.\d+)?)", re.IGNORECASE)
+# 2.6 (#34): planned pauses. Orca/Snapmaker Orca/PrusaSlicer tag the slicer's pause
+# ("; PAUSE_PRINT") and colour change ("; COLOR_CHANGE") before the profile's own
+# G-code – the tag is found whatever the profile writes. Without a tag: the commands
+# themselves (PAUSE as written by our "pause at layer" and Klipper profiles, M601,
+# M600 filament change, M0/M1).
+_PAUSE_TAG = re.compile(r"^;\s*(PAUSE_PRINT|COLOR_CHANGE)\b", re.IGNORECASE)
+_PAUSE_CMDS = {"PAUSE": "pause", "M601": "pause", "M0": "pause", "M1": "pause", "M600": "filament"}
 # Weight of the history/default speed factor, in seconds of slicer time: after
 # about this much printed slicer time the measured speed counts as much.
 PRIOR_WEIGHT_S = 600.0
@@ -117,6 +124,11 @@ def parse_layers(path: Path, out: Path) -> dict[str, Any]:
     rng = random.Random(1)  # reproducible
     objects: list[list[float]] = []
     slicer: list[list[int]] = []  # [file offset, slicer remaining s] from M73 R (Orca/Prusa)
+    # 2.6 (#34): [file offset, layer, kind]; the layer is the one of the next extrusion
+    # (a slicer pause sits after the layer change, ours before it)
+    pauses: list[list[Any]] = []
+    pending: list[list[Any]] = []
+    tagged = False  # a tag was seen: the following pause command is the same pause
 
     def take(pt: tuple[float, float]) -> None:
         """Reservoir sample for the viewport."""
@@ -177,8 +189,21 @@ def parse_layers(path: Path, out: Path) -> dict[str, Any]:
                 points = 0
                 continue
             if line[0] == ";":
+                tg = _PAUSE_TAG.match(line)
+                if tg:
+                    pending.append([line_offset, "filament" if tg.group(1).upper() == "COLOR_CHANGE" else "pause"])
+                    tagged = True
                 continue
             line = line.split(";", 1)[0].strip()
+            if not line:
+                continue
+            word = line.split(" ", 1)[0].upper()
+            if word in _PAUSE_CMDS:
+                if tagged:
+                    tagged = False  # the tagged pause's own command
+                else:
+                    pending.append([line_offset, _PAUSE_CMDS[word]])
+                continue
             if line[:20].upper() == "EXCLUDE_OBJECT_START":
                 close()
                 nm = _OBJ_NAME.search(line)
@@ -273,6 +298,10 @@ def parse_layers(path: Path, out: Path) -> dict[str, Any]:
             t_kin += dist / (feed / 60)
             if extruding:
                 last_extrude = line_offset
+                if pending:
+                    pauses.extend([off, layer_no, kind] for off, kind in pending)
+                    pending.clear()
+                tagged = False
             if extruding and cur is not None:
                 if cur["z"] is None:
                     cur["z"] = round(nz, 3)
@@ -312,6 +341,7 @@ def parse_layers(path: Path, out: Path) -> dict[str, Any]:
         "begin": next((row[1] for row in index if row[0] >= 1), index[0][1] if index else None),
         "slicer": slicer if len(slicer) >= 2 else [],
         "objects": [[round(v, 1) for v in o] for o in objects],
+        "pauses": pauses,
     }
 
 
@@ -388,6 +418,32 @@ def slicer_left(meta: dict[str, Any] | None, position: int | None) -> float | No
             hi = mid
     (o0, v0), (o1, v1) = pts[lo], pts[hi]
     return v0 + (v1 - v0) * (position - o0) / (o1 - o0) if o1 > o0 else float(v0)
+
+
+def next_pause(meta: dict[str, Any] | None, position: int | None, remaining: float | None) -> dict[str, Any] | None:
+    """2.6 (#34): the next planned pause after ``position`` and the time until it.
+
+    Time = remaining time × the share of the slicer's remaining time (M73 R) that lies
+    before the pause – so the same correction (measured speed, start sequence) as the
+    remaining time applies. Without slicer marks: the share of the move-time profile.
+    """
+    pauses = (meta or {}).get("pauses") or []
+    if not pauses or position is None or remaining is None:
+        return None
+    nxt = next((p for p in pauses if p[0] > position), None)
+    if nxt is None:
+        return None
+    s_now, s_at = slicer_left(meta, position), slicer_left(meta, nxt[0])
+    if s_now and s_at is not None:
+        share = (s_now - s_at) / s_now
+    else:
+        a, b = timeline_at(meta, position), timeline_at(meta, nxt[0])
+        left = a["t_total"] - a["t"] if a else 0
+        share = (b["t"] - a["t"]) / left if a and b and left > 0 else None
+    if share is None:
+        return None
+    return {"in_s": max(0.0, remaining * max(0.0, min(1.0, share))), "layer": nxt[1], "kind": nxt[2],
+            "count": sum(1 for p in pauses if p[0] > position)}
 
 
 def estimate_remaining(

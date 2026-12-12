@@ -521,6 +521,9 @@
       "print_time": {
         "name": "Durée d'impression"
       },
+      "next_pause": {
+        "name": "Prochaine pause"
+      },
       "bed_mesh": {
         "name": "Écart du maillage du plateau"
       },

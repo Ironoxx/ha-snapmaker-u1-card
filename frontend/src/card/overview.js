@@ -60,6 +60,10 @@ export const OverviewMixin = (Base) => class extends Base {
       </div>`;
 
     const actions = [this._stageActions()];
+    // 2.6 (#34): upcoming planned pause, top centre (kept in the DOM, _patch updates it)
+    const pauseText = hud ? this._pauseText() : "";
+    const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseText ? "" : " hidden"}>
+        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span data-su1="opause">${esc(pauseText)}</span></div>` : "";
 
     return `
       <section class="panel stage span2">
@@ -77,6 +81,7 @@ export const OverviewMixin = (Base) => class extends Base {
           ${pill}
           ${thumb}
           ${overlay}
+          ${pausePill}
           ${hud}
         </div>
         <div class="stage-actions">${actions.join("")}</div>
@@ -91,6 +96,15 @@ export const OverviewMixin = (Base) => class extends Base {
           <span>${tr("Keine Kamera erkannt. Der Selbsttest im System-Reiter zeigt, was die Integration gefunden hat.")}</span></div>
         <div class="stage-actions">${actions.join("")}</div>
       </section>`;
+  }
+
+  /** 2.6 (#34): "Pause in ca. 1 h 24 min · Schicht 57", or "" without an upcoming pause. */
+  _pauseText() {
+    const p = this._d.nextPause;
+    if (!p) return "";
+    const t = fmtMin(Math.max(1, (p.at - Date.now()) / 60000));
+    const what = p.kind === "filament" ? tr("Filamentwechsel in ca. {t}", { t }) : tr("Pause in ca. {t}", { t });
+    return p.layer ? `${what} · ${tr("Schicht {n}", { n: p.layer })}` : what;
   }
 
   /** Progress directly on the camera image (running print). */

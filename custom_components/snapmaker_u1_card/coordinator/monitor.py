@@ -26,7 +26,13 @@ from ..const import (
     UPDATE_INTERVAL,
 )
 from ..errors import error_text
-from ..layers import estimate_remaining, parse_layers, slicer_left, timeline_at
+from ..layers import (
+    estimate_remaining,
+    next_pause,
+    parse_layers,
+    slicer_left,
+    timeline_at,
+)
 from ..parsing import (
     ACTIVE_PRINT_STATES,
     exclude_state,
@@ -252,6 +258,15 @@ class PrintMonitorMixin:
         if left is None:
             left = remaining_seconds(stats.get("print_duration"), vsd.get("progress"))
         return left
+
+    def _next_pause(self, vsd: dict[str, Any], remaining: float) -> dict[str, Any] | None:
+        """2.6 (#34): next planned pause of the running print (from the parsed file, no polling)."""
+        active = self._print_state.get("active") or {}
+        meta = self._profile(active)
+        nxt = next_pause(meta, _position(vsd, meta), remaining)
+        if nxt is not None:
+            nxt["at"] = time.time() + nxt["in_s"]
+        return nxt
 
     def _mark_begin(self, active: dict[str, Any], meta: dict[str, Any] | None, pos: int | None,
                     duration: Any) -> None:

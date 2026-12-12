@@ -1315,6 +1315,18 @@ export const STYLES = `
   .hud-track { height: 4px; margin: 0 -12px; background: rgba(255,255,255,.2); }
   .hud-track i { display: block; height: 100%; background: var(--u1-primary); transition: width var(--u1-motion); }
   .thumb.top { top: 52px; bottom: auto; }
+  /* 2.6 (#34): upcoming planned pause, top centre of the camera */
+  .cam-pause {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3;
+    max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: var(--u1-r-full); background: rgba(0,0,0,.6); color: #fff;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums; pointer-events: none; }
+  .cam-pause[hidden] { display: none; }
+  .cam-pause ha-icon { --mdc-icon-size: 16px; color: var(--u1-warn); flex-shrink: 0; }
+  /* on narrow cards the state pill takes the top-left corner: the pause goes below it */
+  @container u1 (max-width: 720px) { .cam-pause { top: 52px; } }
   /* State in the top-left corner of the camera (replaces the idle overlay) */
   .cam-state {
     position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 80px);

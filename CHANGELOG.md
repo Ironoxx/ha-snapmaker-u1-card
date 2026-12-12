@@ -4,6 +4,30 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.6.0b3
+
+Beta. Shows when the next planned pause comes. Includes everything from 2.6.0b2 and 2.6.0b1 below.
+
+**Next planned pause** (#34, thanks donjo3)
+- The card shows an upcoming pause on the camera, top centre: **"Pause in approx. 1 h 24 min · Layer 57"** (or *Filament change in …*) – e.g. to have the magnets ready.
+- New sensor **Next pause** (timestamp, attributes `layer`, `kind`, `count`) for own automations.
+- From the print file the integration reads anyway (layer view, remaining time) – no extra polling. Found are the slicer's tags `; PAUSE_PRINT` / `; COLOR_CHANGE` (Orca, Snapmaker Orca, PrusaSlicer – whatever pause G-code the profile writes), otherwise `PAUSE`, `M601`, `M600`, `M0`/`M1`, and the own *pause at layer*. The time uses the same correction as the remaining time.
+
+Please check: a print with a pause from the slicer – the hint on the camera and the sensor.
+
+### Deutsch
+
+Beta. Zeigt, wann die nächste geplante Pause kommt. Enthält alles aus 2.6.0b2 und 2.6.0b1 unten.
+
+**Nächste geplante Pause** (#34, danke donjo3)
+- Die Karte zeigt eine anstehende Pause im Kamerabild oben mittig: **„Pause in ca. 1 h 24 min · Schicht 57“** (oder *Filamentwechsel in …*) – z. B. um die Magnete bereitzulegen.
+- Neuer Sensor **Nächste Pause** (Zeitstempel, Attribute `layer`, `kind`, `count`) für eigene Automationen.
+- Aus der Druckdatei, die die Integration ohnehin liest (Schicht-Ansicht, Restzeit) – keine zusätzliche Abfrage. Erkannt werden die Markierungen des Slicers `; PAUSE_PRINT` / `; COLOR_CHANGE` (Orca, Snapmaker Orca, PrusaSlicer – egal, welchen Pause-G-Code das Profil schreibt), sonst `PAUSE`, `M601`, `M600`, `M0`/`M1` und die eigene *Pause bei Schicht*. Die Zeit bekommt dieselbe Korrektur wie die Restzeit.
+
+Bitte testen: ein Druck mit Pause aus dem Slicer – der Hinweis im Kamerabild und der Sensor.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.6.0b2
 
 Beta. Clearer names for the AI detection. Includes everything from 2.6.0b1 below (quiet mode, active nozzle and print time sensors, more reliable auto-off).

@@ -287,6 +287,7 @@ export class SnapmakerU1Card extends U1Base {
       machine: ownKey("machine"),
       remaining: ownKey("remaining"),
       finish: ownKey("finish"),
+      nextPause: ownKey("next_pause"), // 2.6 (#34)
       firmware: ownKey("firmware"),
       liveNotify: ownKey("live_notify"),
       flow: ownKey("flow_factor"),

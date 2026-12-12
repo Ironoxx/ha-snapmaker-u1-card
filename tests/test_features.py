@@ -348,3 +348,50 @@ def test_paxx_settings_read_only() -> None:
     assert parse_paxx_settings(data) == [{"label": "Camera", "items": [
         {"id": "rtsp", "label": "RTSP stream", "value": "Enabled", "description": ""}]}]
     assert parse_paxx_settings(None) == []
+
+
+PAUSED = """M83
+;LAYER_CHANGE
+;Z:0.2
+M73 P0 R30
+G1 X0 Y0 E1
+G1 X10 Y0 E1
+;LAYER_CHANGE
+;Z:0.4
+M73 P30 R20
+; PAUSE_PRINT
+M400
+PAUSE
+G1 X0 Y10 E1
+;LAYER_CHANGE
+;Z:0.6
+M73 P60 R10
+; COLOR_CHANGE,T0,#FF0000
+M600
+G1 X10 Y10 E1
+; snapmaker_u1_card: Pause vor Schicht 4
+PAUSE
+;LAYER_CHANGE
+;Z:0.8
+M73 P90 R2
+G1 X0 Y0 E1
+M73 P100 R0
+"""
+
+
+def test_parse_planned_pauses(tmp_path: Path) -> None:
+    """2.6 (#34): tagged slicer pause / colour change counted once, our PAUSE before the layer change."""
+    from custom_components.snapmaker_u1_card.layers import next_pause, parse_layers
+
+    src, out = tmp_path / "p.gcode", tmp_path / "p.jsonl"
+    src.write_text(PAUSED)
+    meta = parse_layers(src, out)
+    assert [(p[1], p[2]) for p in meta["pauses"]] == [(2, "pause"), (3, "filament"), (4, "pause")]
+    first = meta["pauses"][0][0]
+    # at the start: 30 min slicer time left, 10 of them before the pause; real remaining 60 min
+    nxt = next_pause(meta, 0, 3600.0)
+    assert nxt["layer"] == 2 and nxt["count"] == 3 and 1200 <= nxt["in_s"] <= 1500  # linear between the M73 marks
+    nxt = next_pause(meta, first + 1, 1200.0)
+    assert nxt["kind"] == "filament" and nxt["layer"] == 3
+    assert next_pause(meta, meta["pauses"][-1][0] + 1, 100.0) is None
+    assert next_pause({"pauses": []}, 0, 100.0) is None
