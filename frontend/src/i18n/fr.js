@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "Pause dans env. {t}",
   "Filamentwechsel in ca. {t}": "Changement de filament dans env. {t}",
   "Schicht {n}": "Couche {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "Aucun miroir d’écran trouvé. La carte n’affiche l’écran tactile qu’avec l’Extended Firmware de paxx12 (miroir sous /screen/).",
   "Schicht": "Couche",
   "Schließen": "Fermer",
   "Seit Wartung (max.)": "Depuis l’entretien (max.)",

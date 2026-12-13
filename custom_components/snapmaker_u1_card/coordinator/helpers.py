@@ -38,6 +38,7 @@ RESULT_TEXT = {
     "cancel_confirm": "Druck abbrechen?",
     "maintenance": "Wartung fällig",
     "idle_off": "Wird gleich ausgeschaltet",
+    "smoke": "Rauchmelder-Alarm",
 }
 RESULT_TEXT_EN = {
     "complete": "Print finished",
@@ -56,6 +57,7 @@ RESULT_TEXT_EN = {
     "cancel_confirm": "Cancel print?",
     "maintenance": "Maintenance due",
     "idle_off": "Switching off soon",
+    "smoke": "Smoke alarm",
 }
 
 

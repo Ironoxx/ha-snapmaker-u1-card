@@ -4,6 +4,40 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.6.0b4
+
+Beta. Smoke detector shutdown, remaining layers, a sturdier card layout in narrow containers and a hint for the display without mirror. Includes everything from 2.6.0b3, b2 and b1 below.
+
+**Smoke detectors** (#36, thanks dr-apple)
+- New option in *Power*: one or more smoke (or heat) detectors, empty by default. On an alarm the power switch goes off **at once** – no clean shutdown, a running print is lost on purpose. While the alarm lasts it cannot be switched on (switched on by hand it goes off again), group 1 gets a notification *Smoke alarm* and the event `snapmaker_u1_card_smoke_off` fires. Listens to state changes only, no polling.
+
+**Remaining layers** (#27, thanks lp55)
+- New sensor *Remaining layers* (total minus current, empty outside a print); the layer sensor is now named *Current layer* (entity IDs stay).
+
+**Card**
+- Narrow containers (#35, thanks dr-apple): the single-column layout uses `minmax(0, 1fr)` and the panels may shrink, so a nowrap row or a long file name cannot widen the card past its container (pop-ups, swipe cards that report a wrong width).
+- Display building block without a mirror (#37, thanks cyrilphoenix71): instead of an empty card it says that the touchscreen needs paxx12's Extended Firmware.
+
+Please check: the card in a narrow pop-up on a phone; a smoke detector (test button or a template binary sensor) with the plug on.
+
+### Deutsch
+
+Beta. Rauchmelder-Abschaltung, verbleibende Schichten, ein robusteres Karten-Layout in schmalen Containern und ein Hinweis beim Display ohne Spiegel. Enthält alles aus 2.6.0b3, b2 und b1 unten.
+
+**Rauchmelder** (#36, danke dr-apple)
+- Neue Option unter *Strom*: ein oder mehrere Rauch- (oder Hitze-)melder, standardmäßig leer. Bei Alarm geht der Netzschalter **sofort** aus – ohne sauberes Herunterfahren, ein laufender Druck ist bewusst verloren. Solange der Alarm anhält, lässt er sich nicht einschalten (von Hand eingeschaltet geht er wieder aus), Gruppe 1 bekommt die Benachrichtigung *Rauchmelder-Alarm*, und das Ereignis `snapmaker_u1_card_smoke_off` wird ausgelöst. Reagiert nur auf Zustandsänderungen, keine Abfrage.
+
+**Verbleibende Schichten** (#27, danke lp55)
+- Neuer Sensor *Verbleibende Schichten* (gesamt minus aktuell, außerhalb eines Drucks leer); der Schicht-Sensor heißt jetzt *Aktuelle Schicht* (Entitäts-IDs bleiben).
+
+**Karte**
+- Schmale Container (#35, danke dr-apple): Das einspaltige Layout nutzt `minmax(0, 1fr)`, die Panels dürfen schrumpfen – eine Zeile ohne Umbruch oder ein langer Dateiname macht die Karte nicht mehr breiter als ihren Container (Pop-ups, Swipe-Cards mit falsch gemessener Breite).
+- Display-Baustein ohne Spiegel (#37, danke cyrilphoenix71): statt einer leeren Karte steht dort, dass der Touchscreen paxx12s Extended Firmware braucht.
+
+Bitte testen: die Karte in einem schmalen Pop-up am Handy; einen Rauchmelder (Testknopf oder Template-Binärsensor) bei eingeschalteter Steckdose.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.6.0b3
 
 Beta. Shows when the next planned pause comes. Includes everything from 2.6.0b2 and 2.6.0b1 below.

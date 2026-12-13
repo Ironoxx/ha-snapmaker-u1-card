@@ -160,15 +160,15 @@ class NotifyMixin:
     def _notify_targets(self, event: str) -> list[tuple[str, str | None]]:
         """(service, Android channel) for ``event`` over both groups, each target once.
 
-        Group 1 as before (job queue, the cancel question and – 2.5.2 – the warning
-        before the idle shutdown always); group 2 (2.3,
+        Group 1 as before (job queue, the cancel question, – 2.5.2 – the warning
+        before the idle shutdown and – 2.6 – the smoke alarm always); group 2 (2.3,
         #15) with its own events and its own Android channel, so it can ring with
         another sound even on the same phone. The cancel question goes to group 2
         when it gets "paused" (that is where the Cancel button was).
         """
         groups = [
             (self.options.get(CONF_NOTIFY) or [], self.options.get(CONF_NOTIFY_EVENTS, DEFAULT_NOTIFY_EVENTS),
-             ("queue", "cancel_confirm", "idle_off"), None),
+             ("queue", "cancel_confirm", "idle_off", "smoke"), None),
             (self.options.get(CONF_NOTIFY2) or [], self.options.get(CONF_NOTIFY2_EVENTS, DEFAULT_NOTIFY2_EVENTS),
              (), NOTIFY2_CHANNEL),
         ]
@@ -226,7 +226,7 @@ class NotifyMixin:
         data["priority"] = "high"
         data["ttl"] = 0
         if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm",
-                     "queue", "idle_off"):
+                     "queue", "idle_off", "smoke"):
             # iOS: breaks through focus modes – only for what needs someone soon
             data["push"] = {"interruption-level": "time-sensitive"}
         for service, channel in targets:

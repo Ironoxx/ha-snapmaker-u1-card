@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "Yaklaşık {t} sonra duraklama",
   "Filamentwechsel in ca. {t}": "Yaklaşık {t} sonra filament değişimi",
   "Schicht {n}": "Katman {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "Ekran yansısı bulunamadı. Kart dokunmatik ekranı yalnızca paxx12’nin Extended Firmware’i ile gösterir (/screen/ altında yansı).",
   "Schicht": "Katman",
   "Schließen": "Kapat",
   "Seit Wartung (max.)": "Bakımdan beri (maks.)",

@@ -36,6 +36,7 @@
               "auto_off_temp": "Arrêt automatique sous la température",
               "auto_off_delay": "Délai d’arrêt automatique après l’impression",
               "idle_off_minutes": "Éteindre après inactivité",
+              "smoke_sensors": "Détecteurs de fumée",
               "price_cheap": "« Électricité bon marché » sous (expérimental)",
               "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
               "pv_min_w": "Surplus PV nécessaire",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
               "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
               "idle_off_minutes": "Minutes sans impression ni chauffe (aussi juste après l'allumage si rien n'est lancé), puis arrêt propre et coupure du courant. Une notification avec « Laisser allumée » arrive 5 min avant. 0 = désactivé.",
+              "smoke_sensors": "Si l'un d'eux déclenche l'alarme, l'interrupteur est coupé immédiatement, sans arrêt propre : l'impression en cours est perdue. Il reste coupé tant que l'alarme dure et le groupe 1 reçoit une notification. Vide = désactivé.",
               "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
               "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
               "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Arrêt automatique sous la température",
           "auto_off_delay": "Délai d’arrêt automatique après l’impression",
           "idle_off_minutes": "Éteindre après inactivité",
+          "smoke_sensors": "Détecteurs de fumée",
           "price_cheap": "« Électricité bon marché » sous (expérimental)",
           "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
           "pv_min_w": "Surplus PV nécessaire",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
           "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
           "idle_off_minutes": "Minutes sans impression ni chauffe (aussi juste après l'allumage si rien n'est lancé), puis arrêt propre et coupure du courant. Une notification avec « Laisser allumée » arrive 5 min avant. 0 = désactivé.",
+          "smoke_sensors": "Si l'un d'eux déclenche l'alarme, l'interrupteur est coupé immédiatement, sans arrêt propre : l'impression en cours est perdue. Il reste coupé tant que l'alarme dure et le groupe 1 reçoit une notification. Vide = désactivé.",
           "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
           "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
           "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Arrêt automatique sous la température",
               "auto_off_delay": "Délai d’arrêt automatique après l’impression",
               "idle_off_minutes": "Éteindre après inactivité",
+              "smoke_sensors": "Détecteurs de fumée",
               "price_cheap": "« Électricité bon marché » sous (expérimental)",
               "pv_surplus_sensor": "Capteur de surplus PV (W) (expérimental)",
               "pv_min_w": "Surplus PV nécessaire",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Les buses et le plateau doivent être sous cette température.",
               "auto_off_delay": "Délai minimal entre la fin de l’impression et l’extinction.",
               "idle_off_minutes": "Minutes sans impression ni chauffe (aussi juste après l'allumage si rien n'est lancé), puis arrêt propre et coupure du courant. Une notification avec « Laisser allumée » arrive 5 min avant. 0 = désactivé.",
+              "smoke_sensors": "Si l'un d'eux déclenche l'alarme, l'interrupteur est coupé immédiatement, sans arrêt propre : l'impression en cours est perdue. Il reste coupé tant que l'alarme dure et le groupe 1 reçoit une notification. Vide = désactivé.",
               "price_cheap": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Les tâches « démarrer quand l'électricité est bon marché » démarrent dès que le prix (entité ci-dessus ou tableau énergie) est à ce niveau ou en dessous. Vide = désactivé.",
               "pv_surplus_sensor": "Expérimental : dépend de vos capteurs de prix/PV – vérifiez vous-même les premiers démarrages. Ce que l'installation solaire a en trop (positif = surplus / injection). Les tâches « démarrer sur surplus PV » démarrent dès qu'il couvre une impression. Vide = désactivé.",
               "pv_min_w": "Vide ou 0 = automatique : la puissance moyenne de vos impressions.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Couche"
+        "name": "Couche actuelle"
+      },
+      "remaining_layers": {
+        "name": "Couches restantes"
       },
       "cpu_temperature": {
         "name": "Température du CPU"

@@ -209,6 +209,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._idle_since: float | None = None  # idle shutdown
         self._idle_warned = False  # 2.5.2: warning before the idle shutdown already sent
         self._unsub_action = None
+        self._unsub_smoke = None  # 2.6 (#36)
+        self.smoke_alarm: str | None = None  # entity that reports smoke right now
         self._backup_task: asyncio.Task | None = None
         self._unsub_wake: Any = None  # camera wake-up timer (printer.py)
         self._wake_busy = False
@@ -325,6 +327,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                                 map_table=last.get("map_table") or [])
         self._prev = self._offline()
         self._unsub_action = self.hass.bus.async_listen(EVENT_NOTIFY_ACTION, self._on_notify_action)
+        self._start_smoke_watch()
         self._start_camera_wake()
         try:  # energy dashboard as a price source (optional component)
             from homeassistant.components.energy.data import async_get_manager
@@ -464,6 +467,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         if self._unsub_action:
             self._unsub_action()
             self._unsub_action = None
+        if self._unsub_smoke:
+            self._unsub_smoke()
+            self._unsub_smoke = None
         await self._store.async_save(self._stored())
 
     def _webcam_check(self) -> None:

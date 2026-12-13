@@ -649,6 +649,7 @@ export const EN = {
   "Pause in ca. {t}": "Pause in approx. {t}",
   "Filamentwechsel in ca. {t}": "Filament change in approx. {t}",
   "Schicht {n}": "Layer {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "No display mirror found. The card shows the touchscreen only with paxx12's Extended Firmware (mirror at /screen/).",
   "Schicht": "Layer",
   "Schließen": "Close",
   "Seit Wartung (max.)": "Since maintenance (max.)",

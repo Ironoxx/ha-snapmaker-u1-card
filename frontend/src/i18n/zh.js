@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "约 {t} 后暂停",
   "Filamentwechsel in ca. {t}": "约 {t} 后换料",
   "Schicht {n}": "第 {n} 层",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "未找到屏幕镜像。仅在使用 paxx12 的 Extended Firmware（镜像位于 /screen/）时，卡片才会显示触摸屏。",
   "Schicht": "层",
   "Schließen": "关闭",
   "Seit Wartung (max.)": "距上次维护（最长）",

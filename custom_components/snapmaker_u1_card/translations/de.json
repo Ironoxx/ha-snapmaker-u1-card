@@ -36,6 +36,7 @@
               "auto_off_temp": "Auto-Aus unter Temperatur",
               "auto_off_delay": "Auto-Aus frühestens nach",
               "idle_off_minutes": "Ausschalten nach Leerlauf",
+              "smoke_sensors": "Rauchmelder",
               "price_cheap": "„Günstiger Strom“ unter (experimentell)",
               "pv_surplus_sensor": "PV-Überschuss-Sensor (W) (experimentell)",
               "pv_min_w": "Nötiger PV-Überschuss",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
               "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
               "idle_off_minutes": "Minuten ohne Druck und ohne Heizung – auch direkt nach dem Einschalten, wenn nichts gestartet wird –, dann sauber herunterfahren und ausschalten. 5 min vorher kommt eine Benachrichtigung mit „Anlassen“. 0 = aus.",
+              "smoke_sensors": "Meldet einer davon Alarm, geht der Netzschalter sofort aus – ohne sauberes Herunterfahren, ein laufender Druck ist verloren. Solange der Alarm anhält, bleibt er aus; Gruppe 1 bekommt eine Benachrichtigung. Leer = aus.",
               "price_cheap": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
               "pv_surplus_sensor": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
               "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Auto-Aus unter Temperatur",
           "auto_off_delay": "Auto-Aus frühestens nach",
           "idle_off_minutes": "Ausschalten nach Leerlauf",
+          "smoke_sensors": "Rauchmelder",
           "price_cheap": "„Günstiger Strom“ unter (experimentell)",
           "pv_surplus_sensor": "PV-Überschuss-Sensor (W) (experimentell)",
           "pv_min_w": "Nötiger PV-Überschuss",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
           "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
           "idle_off_minutes": "Minuten ohne Druck und ohne Heizung – auch direkt nach dem Einschalten, wenn nichts gestartet wird –, dann sauber herunterfahren und ausschalten. 5 min vorher kommt eine Benachrichtigung mit „Anlassen“. 0 = aus.",
+          "smoke_sensors": "Meldet einer davon Alarm, geht der Netzschalter sofort aus – ohne sauberes Herunterfahren, ein laufender Druck ist verloren. Solange der Alarm anhält, bleibt er aus; Gruppe 1 bekommt eine Benachrichtigung. Leer = aus.",
           "price_cheap": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
           "pv_surplus_sensor": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
           "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Auto-Aus unter Temperatur",
               "auto_off_delay": "Auto-Aus frühestens nach",
               "idle_off_minutes": "Ausschalten nach Leerlauf",
+              "smoke_sensors": "Rauchmelder",
               "price_cheap": "„Günstiger Strom“ unter (experimentell)",
               "pv_surplus_sensor": "PV-Überschuss-Sensor (W) (experimentell)",
               "pv_min_w": "Nötiger PV-Überschuss",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Düsen und Bett müssen unter dieser Temperatur liegen.",
               "auto_off_delay": "Mindestzeit zwischen Druckende und Abschalten.",
               "idle_off_minutes": "Minuten ohne Druck und ohne Heizung – auch direkt nach dem Einschalten, wenn nichts gestartet wird –, dann sauber herunterfahren und ausschalten. 5 min vorher kommt eine Benachrichtigung mit „Anlassen“. 0 = aus.",
+              "smoke_sensors": "Meldet einer davon Alarm, geht der Netzschalter sofort aus – ohne sauberes Herunterfahren, ein laufender Druck ist verloren. Solange der Alarm anhält, bleibt er aus; Gruppe 1 bekommt eine Benachrichtigung. Leer = aus.",
               "price_cheap": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Aufträge mit „Starten, wenn Strom günstig“ starten, sobald der Strompreis (Entität oben oder Energie-Dashboard) diesen Wert erreicht oder unterschreitet. Leer = aus.",
               "pv_surplus_sensor": "Experimentell: hängt von deinen Preis-/PV-Sensoren ab – prüfe die ersten Starts selbst. Was die PV-Anlage übrig hat (positiv = Überschuss / Einspeisung). Aufträge mit „Starten bei PV-Überschuss“ starten, sobald er einen Druck deckt. Leer = aus.",
               "pv_min_w": "Leer oder 0 = automatisch: die mittlere Leistung deiner bisherigen Drucke.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Schicht"
+        "name": "Aktuelle Schicht"
+      },
+      "remaining_layers": {
+        "name": "Verbleibende Schichten"
       },
       "cpu_temperature": {
         "name": "CPU-Temperatur"

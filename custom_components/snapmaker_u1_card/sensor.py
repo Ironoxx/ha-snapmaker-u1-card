@@ -70,13 +70,15 @@ async def async_setup_entry(
         PaxxHealthSensor,
         PrintStateSensor,
         ProgressSensor,
+        RemainingLayersSensor,
         TemperatureSensor,
         heater_keys,
     )
     def wanted(m: dict[str, Any]) -> dict[str, Callable[[], Any]]:
         out: dict[str, Callable[[], Any]] = {
             "machine": lambda: MachineSensor(coordinator), "progress": lambda: ProgressSensor(coordinator),
-            "print_state": lambda: PrintStateSensor(coordinator), "layer": lambda: LayerSensor(coordinator)}
+            "print_state": lambda: PrintStateSensor(coordinator), "layer": lambda: LayerSensor(coordinator),
+            "remaining_layers": lambda: RemainingLayersSensor(coordinator)}  # 2.6 (#27)
         for k in heater_keys(m):
             out[f"temp_{k}"] = lambda k=k: TemperatureSensor(coordinator, k)
         if "extruder_temperature" in m:  # 2.6 (#28)

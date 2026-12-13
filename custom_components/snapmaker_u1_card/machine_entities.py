@@ -238,6 +238,24 @@ class LayerSensor(U1Entity, SensorEntity):
         return {"total_layers": self.coordinator.data.machine.get("total_layer")}
 
 
+class RemainingLayersSensor(U1Entity, SensorEntity):
+    """2.6 (#27): layers still to print (total minus current), empty outside a print."""
+
+    _attr_translation_key = "remaining_layers"
+    _attr_icon = "mdi:layers-minus"
+
+    def __init__(self, coordinator: U1Coordinator) -> None:
+        super().__init__(coordinator, "remaining_layers")
+
+    @property
+    def native_value(self) -> int | None:
+        d = self.coordinator.data
+        cur, total = d.machine.get("current_layer"), d.machine.get("total_layer")
+        if d.print_state not in ("printing", "paused") or not isinstance(total, int) or total <= 0:
+            return None
+        return max(0, total - (cur if isinstance(cur, int) else 0))
+
+
 class TargetNumber(U1Entity, NumberEntity):
     """Target temperature of the bed or a nozzle (SET_HEATER_TEMPERATURE)."""
 

@@ -699,8 +699,12 @@ async def test_print_start_time_and_active_nozzle(hass: HomeAssistant, mock_clie
     st = _status(mock_client, "printing", "a.gcode", temps=200.0, print_duration=3725.0)
     st["extruder1"]["target"] = 210.0
     st["toolhead"] = {"extruder": "extruder1"}
+    st["print_stats"]["info"] = {"current_layer": 5, "total_layer": 40}
     await _refresh(hass, entry)
     await _refresh(hass, entry)
+    # 2.6 (#27)
+    assert hass.states.get("sensor.snapmaker_u1_card_remaining_layers").state == "35"
+    assert hass.states.get("sensor.snapmaker_u1_card_current_layer").state == "5"
     assert hass.states.get("sensor.snapmaker_u1_card_print_time").state == "62"
     started = hass.states.get("sensor.snapmaker_u1_card_print_started").state
     assert started not in ("unknown", "unavailable") and started.endswith("+00:00")

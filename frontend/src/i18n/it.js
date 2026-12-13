@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "Pausa tra circa {t}",
   "Filamentwechsel in ca. {t}": "Cambio filamento tra circa {t}",
   "Schicht {n}": "Strato {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "Nessun mirror del display trovato. La scheda mostra il touchscreen solo con l’Extended Firmware di paxx12 (mirror su /screen/).",
   "Schicht": "Strato",
   "Schließen": "Chiudi",
   "Seit Wartung (max.)": "Dalla manutenzione (max.)",

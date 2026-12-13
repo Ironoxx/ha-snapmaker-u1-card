@@ -56,7 +56,18 @@ export const DisplayMixin = (Base) => class extends Base {
 
   _sectionDisplay() {
     const s = this._screenInfo();
-    if (!s) return "";
+    if (!s) {
+      // 2.6 (#37): a building block that only asked for the display stayed empty – say why
+      const asked = this._cfg.layout === "bare" && (this._cfg.show || []).includes("display");
+      return asked ? `
+      <section class="panel display">
+        <div class="panel-head">
+          <ha-icon icon="mdi:monitor-off"></ha-icon>
+          <span class="panel-title">${tr("Druckerdisplay")}</span>
+        </div>
+        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).")}</div>
+      </section>` : "";
+    }
     return `
       <section class="panel display">
         <div class="panel-head">

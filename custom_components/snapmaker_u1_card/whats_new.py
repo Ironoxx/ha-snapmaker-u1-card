@@ -235,7 +235,8 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
     },    "2.6": {
         "de": ("Snapmaker U1 Card 2.6 – das ist neu", f"""- **Leisemodus** (Normal, Reduziert, Leise): begrenzt die schnellen, lauten Leerfahrten, die Druckgeschwindigkeit bleibt – gut für Drucke über Nacht
 - **Nächste Pause:** Eine geplante Pause aus dem Slicer steht im Kamerabild („Pause in ca. 1 h 24 min · Schicht 57“)
-- **Neue Sensoren:** Temperatur der aktiven Düse, Druckstart, bisherige Druckzeit und nächste Pause
+- **Neue Sensoren:** Temperatur der aktiven Düse, Druckstart, bisherige Druckzeit, nächste Pause und verbleibende Schichten
+- **Rauchmelder** (Option unter Strom): Bei Alarm geht die Steckdose sofort aus und bleibt aus
 - **Auto-Aus nach dem Druck zuverlässiger:** schaltet auch aus, wenn der Drucker im warmen Raum nicht ganz abkühlt; Grenze mindestens 35 °C
 - **Ausschalten nach Leerlauf** in Minuten, auch direkt nach dem Einschalten, mit Benachrichtigung und „Anlassen“ vorher (2.5.2)
 - **Benachrichtigungen kommen sofort an**, auch bei gesperrtem Handy (2.5.2)
@@ -245,7 +246,8 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
 ⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
         "en": ("Snapmaker U1 Card 2.6 – what's new", f"""- **Quiet mode** (normal, reduced, quiet): limits the fast, loud travel moves while the print speed stays – nice for overnight prints
 - **Next pause:** a planned pause from the slicer shows on the camera ("Pause in approx. 1 h 24 min · Layer 57")
-- **New sensors:** active nozzle temperature, print start, print time so far and next pause
+- **New sensors:** active nozzle temperature, print start, print time so far, next pause and remaining layers
+- **Smoke detectors** (option in Power): on an alarm the plug goes off at once and stays off
 - **More reliable auto-off after a print:** also switches off when the printer does not quite cool down in a warm room; limit at least 35 °C
 - **Switch off after idle** in minutes, also right after switching on, with a notification and "Keep on" before (2.5.2)
 - **Notifications arrive at once**, also with the phone locked (2.5.2)

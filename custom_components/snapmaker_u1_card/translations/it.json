@@ -36,6 +36,7 @@
               "auto_off_temp": "Spegnimento automatico sotto la temperatura",
               "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
               "idle_off_minutes": "Spegnere dopo inattività",
+              "smoke_sensors": "Rilevatori di fumo",
               "price_cheap": "«Energia conveniente» sotto (sperimentale)",
               "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
               "pv_min_w": "Surplus FV necessario",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
               "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
               "idle_off_minutes": "Minuti senza stampa e senza riscaldamento (anche subito dopo l'accensione se non si avvia nulla), poi spegnimento ordinato e corrente tolta. 5 min prima arriva una notifica con «Lascia accesa». 0 = disattivato.",
+              "smoke_sensors": "Se uno di essi dà l'allarme, l'interruttore si spegne subito, senza spegnimento ordinato: la stampa in corso va persa. Resta spento finché dura l'allarme e il gruppo 1 riceve una notifica. Vuoto = disattivato.",
               "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
               "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
               "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Spegnimento automatico sotto la temperatura",
           "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
           "idle_off_minutes": "Spegnere dopo inattività",
+          "smoke_sensors": "Rilevatori di fumo",
           "price_cheap": "«Energia conveniente» sotto (sperimentale)",
           "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
           "pv_min_w": "Surplus FV necessario",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
           "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
           "idle_off_minutes": "Minuti senza stampa e senza riscaldamento (anche subito dopo l'accensione se non si avvia nulla), poi spegnimento ordinato e corrente tolta. 5 min prima arriva una notifica con «Lascia accesa». 0 = disattivato.",
+          "smoke_sensors": "Se uno di essi dà l'allarme, l'interruttore si spegne subito, senza spegnimento ordinato: la stampa in corso va persa. Resta spento finché dura l'allarme e il gruppo 1 riceve una notifica. Vuoto = disattivato.",
           "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
           "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
           "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Spegnimento automatico sotto la temperatura",
               "auto_off_delay": "Ritardo dello spegnimento automatico dopo la stampa",
               "idle_off_minutes": "Spegnere dopo inattività",
+              "smoke_sensors": "Rilevatori di fumo",
               "price_cheap": "«Energia conveniente» sotto (sperimentale)",
               "pv_surplus_sensor": "Sensore surplus FV (W) (sperimentale)",
               "pv_min_w": "Surplus FV necessario",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Ugelli e piano devono essere sotto questa temperatura.",
               "auto_off_delay": "Tempo minimo tra la fine della stampa e lo spegnimento.",
               "idle_off_minutes": "Minuti senza stampa e senza riscaldamento (anche subito dopo l'accensione se non si avvia nulla), poi spegnimento ordinato e corrente tolta. 5 min prima arriva una notifica con «Lascia accesa». 0 = disattivato.",
+              "smoke_sensors": "Se uno di essi dà l'allarme, l'interruttore si spegne subito, senza spegnimento ordinato: la stampa in corso va persa. Resta spento finché dura l'allarme e il gruppo 1 riceve una notifica. Vuoto = disattivato.",
               "price_cheap": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. I lavori con «avvia quando l'energia costa poco» partono quando il prezzo (entità sopra o dashboard energia) è a questo valore o sotto. Vuoto = disattivato.",
               "pv_surplus_sensor": "Sperimentale: dipende dai tuoi sensori di prezzo/FV – controlla tu i primi avvii. Quanto avanza dall'impianto solare (positivo = surplus / immissione). I lavori con «avvia con surplus FV» partono quando copre una stampa. Vuoto = disattivato.",
               "pv_min_w": "Vuoto o 0 = automatico: la potenza media delle tue stampe.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Strato"
+        "name": "Strato attuale"
+      },
+      "remaining_layers": {
+        "name": "Strati rimanenti"
       },
       "cpu_temperature": {
         "name": "Temperatura CPU"

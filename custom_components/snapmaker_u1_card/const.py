@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.6.0b3"
+VERSION = "2.6.0b4"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -68,6 +68,8 @@ DEFAULT_BED_COOL = 35  # °C: the PEI plate releases the part
 # the old hours option is still read until the options are saved once
 CONF_IDLE_OFF = "idle_off_minutes"
 CONF_IDLE_OFF_HOURS = "idle_off_hours"  # before 2.5.2
+# 2.6 (#36): smoke detectors – on an alarm the power switch goes off at once
+CONF_SMOKE = "smoke_sensors"
 DEFAULT_IDLE_OFF = 0  # 0 = off
 IDLE_WARN_S = 300  # push notification this many seconds before the idle shutdown
 

@@ -65,6 +65,7 @@ from .const import (
     CONF_PV_SURPLUS,
     CONF_SHOPPING_TARGET,
     CONF_SHUTDOWN_HOST,
+    CONF_SMOKE,
     CONF_SPOOL_RESTORE,
     CONF_SPOOLMAN_DEDUCT,
     CONF_SPOOLMAN_LOW,
@@ -159,6 +160,10 @@ def _options_schema(notify_services: list[str], currency: str | None = None) -> 
             vol.Required(CONF_AUTO_OFF_TEMP, default=DEFAULT_AUTO_OFF_TEMP): _box(AUTO_OFF_TEMP_MIN, 100, 1, "°C"),
             vol.Required(CONF_AUTO_OFF_DELAY, default=DEFAULT_AUTO_OFF_DELAY): _box(0, 240, 1, "min"),
             vol.Required(CONF_IDLE_OFF, default=DEFAULT_IDLE_OFF): _box(0, 4320, 5, "min"),
+            # 2.6 (#36): smoke detectors -> switch off at once (empty = off)
+            vol.Optional(CONF_SMOKE): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["smoke", "heat"], multiple=True)
+            ),
             # 2.5: queued jobs that wait for cheap power / PV surplus (both empty = off)
             vol.Optional(CONF_PRICE_CHEAP): _box(0, PRICE_MAX_KWH, 0.001, f"{cur}/kWh"),
             vol.Optional(CONF_PV_SURPLUS): selector.EntitySelector(
@@ -328,7 +333,7 @@ def nest_options(options: dict[str, Any]) -> dict[str, dict[str, Any]]:
     groups = {
         SEC_POWER: (CONF_POWER_SWITCH, CONF_POWER_SENSOR, CONF_ENERGY_SENSOR, CONF_ENERGY_PRICE, CONF_ENERGY_PRICE_FIXED,
                     CONF_SHUTDOWN_HOST, CONF_AUTO_ON, CONF_AUTO_OFF, CONF_AUTO_OFF_TEMP,
-                    CONF_AUTO_OFF_DELAY, CONF_IDLE_OFF, CONF_PRICE_CHEAP, CONF_PV_SURPLUS, CONF_PV_MIN_W),
+                    CONF_AUTO_OFF_DELAY, CONF_IDLE_OFF, CONF_SMOKE, CONF_PRICE_CHEAP, CONF_PV_SURPLUS, CONF_PV_MIN_W),
         SEC_NOTIFY: (CONF_NOTIFY, CONF_NOTIFY_EVENTS, CONF_ALMOST_DONE, CONF_LAST_LAYERS, CONF_LIVE_BUDGET, CONF_LIVE_IMAGE, CONF_NOTIFY_URL, CONF_BED_COOL, CONF_CAMERA, CONF_CAMERA_WAKE),
         SEC_NOTIFY2: (CONF_NOTIFY2, CONF_NOTIFY2_EVENTS),
         SEC_FILAMENT: tuple(PRICE_FIELDS),

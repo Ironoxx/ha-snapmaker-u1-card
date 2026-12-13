@@ -36,6 +36,7 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_minutes": "Boşta kalınca kapat",
+              "smoke_sensors": "Duman dedektörleri",
               "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
               "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
               "pv_min_w": "Gerekli GES fazlası",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_minutes": "Baskı ve ısıtma olmadan geçen dakika (açıldıktan sonra hiçbir şey başlatılmazsa da); sonra düzgünce kapatılır ve elektriği kesilir. 5 dk önce „Açık bırak” düğmeli bir bildirim gelir. 0 = kapalı.",
+              "smoke_sensors": "Biri alarm verirse güç anahtarı hemen kapanır – düzgün kapatma olmadan, süren baskı kaybolur. Alarm sürdükçe kapalı kalır ve 1. gruba bildirim gider. Boş = kapalı.",
               "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
               "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
               "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
           "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
           "idle_off_minutes": "Boşta kalınca kapat",
+          "smoke_sensors": "Duman dedektörleri",
           "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
           "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
           "pv_min_w": "Gerekli GES fazlası",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
           "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
           "idle_off_minutes": "Baskı ve ısıtma olmadan geçen dakika (açıldıktan sonra hiçbir şey başlatılmazsa da); sonra düzgünce kapatılır ve elektriği kesilir. 5 dk önce „Açık bırak” düğmeli bir bildirim gelir. 0 = kapalı.",
+          "smoke_sensors": "Biri alarm verirse güç anahtarı hemen kapanır – düzgün kapatma olmadan, süren baskı kaybolur. Alarm sürdükçe kapalı kalır ve 1. gruba bildirim gider. Boş = kapalı.",
           "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
           "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
           "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Otomatik kapanma sıcaklık sınırı",
               "auto_off_delay": "Baskıdan sonra otomatik kapanma gecikmesi",
               "idle_off_minutes": "Boşta kalınca kapat",
+              "smoke_sensors": "Duman dedektörleri",
               "price_cheap": "“Ucuz elektrik” sınırı (deneysel)",
               "pv_surplus_sensor": "GES fazlası sensörü (W) (deneysel)",
               "pv_min_w": "Gerekli GES fazlası",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Nozullar ve tabla bu sıcaklığın altında olmalıdır.",
               "auto_off_delay": "Baskının bitişi ile elektriğin kesilmesi arasındaki en kısa süre.",
               "idle_off_minutes": "Baskı ve ısıtma olmadan geçen dakika (açıldıktan sonra hiçbir şey başlatılmazsa da); sonra düzgünce kapatılır ve elektriği kesilir. 5 dk önce „Açık bırak” düğmeli bir bildirim gelir. 0 = kapalı.",
+              "smoke_sensors": "Biri alarm verirse güç anahtarı hemen kapanır – düzgün kapatma olmadan, süren baskı kaybolur. Alarm sürdükçe kapalı kalır ve 1. gruba bildirim gider. Boş = kapalı.",
               "price_cheap": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. “Elektrik ucuzken başlat” işleri, elektrik fiyatı (yukarıdaki varlık veya enerji paneli) bu değere indiğinde başlar. Boş = kapalı.",
               "pv_surplus_sensor": "Deneysel: fiyat/GES sensörlerinize bağlıdır – ilk başlatmaları kendiniz kontrol edin. Güneş sisteminden artan güç (pozitif = fazla / şebekeye veriş). “GES fazlasında başlat” işleri, bu bir baskıyı karşıladığında başlar. Boş = kapalı.",
               "pv_min_w": "Boş veya 0 = otomatik: önceki baskılarınızın ortalama gücü.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Katman"
+        "name": "Mevcut katman"
+      },
+      "remaining_layers": {
+        "name": "Kalan katmanlar"
       },
       "cpu_temperature": {
         "name": "CPU sıcaklığı"

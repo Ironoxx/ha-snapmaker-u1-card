@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "Pausa em aprox. {t}",
   "Filamentwechsel in ca. {t}": "Troca de filamento em aprox. {t}",
   "Schicht {n}": "Camada {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "Nenhum espelho do ecrã encontrado. O cartão só mostra o ecrã tátil com o Extended Firmware do paxx12 (espelho em /screen/).",
   "Schicht": "Camada",
   "Schließen": "Fechar",
   "Seit Wartung (max.)": "Desde a manutenção (máx.)",

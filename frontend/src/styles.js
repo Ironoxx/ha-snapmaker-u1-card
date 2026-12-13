@@ -128,7 +128,9 @@ export const STYLES = `
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
 
   /* ── Grid ────────────────────────────────────────────────────────────── */
-  .layout { display: grid; gap: var(--u1-gap); grid-template-columns: 1fr; }
+  /* 2.6 (#35): minmax(0, 1fr), not 1fr (= minmax(auto, 1fr)): a nowrap row or a long
+     file name must not widen the column past the card in a narrow host (pop-up, swipe card) */
+  .layout { display: grid; gap: var(--u1-gap); grid-template-columns: minmax(0, 1fr); }
   @container u1 (min-width: 660px) {
     .layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .span2 { grid-column: span 2; }
@@ -184,6 +186,7 @@ export const STYLES = `
   dialog.u1confirm .dlg-actions button { min-width: 0; flex: 1 1 140px; }
 
   .panel {
+    min-width: 0; /* 2.6 (#35): grid items shrink with the card */
     background: var(--u1-panel);
     border-radius: var(--u1-r-l);
     padding: 14px;
@@ -679,7 +682,7 @@ export const STYLES = `
   .spool-opt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .spool-opt-text > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .stock { display: flex; flex-direction: column; gap: 10px; }
-  .stock-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .stock-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px; }
   .stock-row[hidden], .stock-list[hidden] { display: none; }
   /* 2.4.0b4: sort and group by location; a group spans the whole grid and repeats it inside */
   .map-alt { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
@@ -689,7 +692,7 @@ export const STYLES = `
   .stock-sort ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }
   .stock-sort select { font: inherit; min-height: 32px; padding: 4px 8px; border-radius: 8px; color: var(--u1-on);
     background: transparent; border: 1px solid var(--u1-outline); }
-  .stock-grp { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .stock-grp { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px; }
   .stock-grp[hidden] { display: none; }
   .stock-grp-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-weight: 500; margin-top: 4px;
     color: var(--u1-on-variant); }
@@ -1170,7 +1173,7 @@ export const STYLES = `
   .lv-paths polyline.todo { opacity: .28; }
   .lv-empty { fill: var(--u1-on-variant); font-size: 6px; text-anchor: middle; }
   .lv-msg { padding: 16px; text-align: center; }
-  .lv-ctl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px 12px; align-items: end; }
+  .lv-ctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px 12px; align-items: end; }
   .lv-ctl[hidden] { display: none; }
   .lv-range { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--u1-on-variant); min-width: 0; }
   .lv-range input { width: 100%; margin: 0; accent-color: var(--u1-primary); }
@@ -1178,7 +1181,7 @@ export const STYLES = `
   /* while dragging: no fade, the paths follow the slider directly */
   :is(.lv-panel, .pv):has([data-lvstep]:active) .lv-paths polyline { transition: none; }
   .pv { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
-  @media (max-width: 480px) { .lv-ctl { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .lv-ctl { grid-template-columns: minmax(0, 1fr); } }
   .lv-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12px; color: var(--u1-on-variant); }
   .lv-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .lv-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(127,127,127,.5); }

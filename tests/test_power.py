@@ -16,6 +16,7 @@ from homeassistant.setup import async_setup_component  # noqa: E402
 from pytest_homeassistant_custom_component.common import (  # noqa: E402
     MockConfigEntry,
     async_capture_events,
+    async_mock_service,
 )
 
 from tests.test_init import API, DOMAIN, PTC, mock_client  # noqa: E402,F401
@@ -719,3 +720,29 @@ async def test_print_event_entity(hass: HomeAssistant, mock_client) -> None:
     coord._notify("queue", {"name": "x"})  # not an event type: ignored
     await hass.async_block_till_done()
     assert hass.states.get(ent.entity_id).attributes["event_type"] == "complete"
+
+
+async def test_smoke_alarm_switches_off(hass: HomeAssistant, mock_client) -> None:
+    """2.6 (#36): smoke -> plug off at once, stays off, switching on is blocked, notification."""
+    hass.states.async_set("binary_sensor.rauch", "off", {"device_class": "smoke"})
+    sent = async_mock_service(hass, "notify", "mobile_app_handy")
+    entry = await _setup(hass, smoke_sensors=["binary_sensor.rauch"],
+                         notify_targets=["notify.mobile_app_handy"], notify_events=["error"])
+    coord = entry.runtime_data
+    assert hass.states.get(SWITCH).state == "on"
+    hass.states.async_set("binary_sensor.rauch", "on", {"device_class": "smoke"})
+    await hass.async_block_till_done()
+    assert coord.smoke_alarm == "binary_sensor.rauch"
+    assert hass.states.get(SWITCH).state == "off"
+    assert len(sent) == 1 and "Smoke alarm" in sent[0].data["title"]
+    with pytest.raises(HomeAssistantError):
+        await coord.async_power_on()
+    # switched on by hand during the alarm: off again, no second notification
+    await hass.services.async_call("input_boolean", "turn_on", {"entity_id": SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(SWITCH).state == "off" and len(sent) == 1
+    hass.states.async_set("binary_sensor.rauch", "off", {"device_class": "smoke"})
+    await hass.async_block_till_done()
+    assert coord.smoke_alarm is None
+    await coord.async_power_on()
+    assert hass.states.get(SWITCH).state == "on"

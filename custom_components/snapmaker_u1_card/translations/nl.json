@@ -36,6 +36,7 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_minutes": "Uitschakelen na inactiviteit",
+              "smoke_sensors": "Rookmelders",
               "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
               "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
               "pv_min_w": "Benodigd PV-overschot",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_minutes": "Minuten zonder print en zonder verwarming (ook direct na het inschakelen als er niets start), daarna netjes afsluiten en uitschakelen. 5 min vooraf komt een melding met „Aan laten”. 0 = uit.",
+              "smoke_sensors": "Geeft een ervan alarm, dan gaat de schakelaar meteen uit – zonder netjes afsluiten, een lopende print gaat verloren. Zolang het alarm duurt blijft hij uit en groep 1 krijgt een melding. Leeg = uit.",
               "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
               "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
               "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Automatisch uit onder temperatuur",
           "auto_off_delay": "Vertraging automatisch uit na de print",
           "idle_off_minutes": "Uitschakelen na inactiviteit",
+          "smoke_sensors": "Rookmelders",
           "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
           "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
           "pv_min_w": "Benodigd PV-overschot",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
           "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
           "idle_off_minutes": "Minuten zonder print en zonder verwarming (ook direct na het inschakelen als er niets start), daarna netjes afsluiten en uitschakelen. 5 min vooraf komt een melding met „Aan laten”. 0 = uit.",
+          "smoke_sensors": "Geeft een ervan alarm, dan gaat de schakelaar meteen uit – zonder netjes afsluiten, een lopende print gaat verloren. Zolang het alarm duurt blijft hij uit en groep 1 krijgt een melding. Leeg = uit.",
           "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
           "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
           "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Automatisch uit onder temperatuur",
               "auto_off_delay": "Vertraging automatisch uit na de print",
               "idle_off_minutes": "Uitschakelen na inactiviteit",
+              "smoke_sensors": "Rookmelders",
               "price_cheap": "‘Goedkope stroom’ onder (experimenteel)",
               "pv_surplus_sensor": "PV-overschotsensor (W) (experimenteel)",
               "pv_min_w": "Benodigd PV-overschot",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Nozzles en bed moeten onder deze temperatuur zijn.",
               "auto_off_delay": "Minimale tijd tussen het einde van de print en het uitschakelen.",
               "idle_off_minutes": "Minuten zonder print en zonder verwarming (ook direct na het inschakelen als er niets start), daarna netjes afsluiten en uitschakelen. 5 min vooraf komt een melding met „Aan laten”. 0 = uit.",
+              "smoke_sensors": "Geeft een ervan alarm, dan gaat de schakelaar meteen uit – zonder netjes afsluiten, een lopende print gaat verloren. Zolang het alarm duurt blijft hij uit en groep 1 krijgt een melding. Leeg = uit.",
               "price_cheap": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Opdrachten met ‘starten als stroom goedkoop is’ starten zodra de stroomprijs (entiteit hierboven of energiedashboard) op of onder deze waarde ligt. Leeg = uit.",
               "pv_surplus_sensor": "Experimenteel: hangt af van je prijs-/PV-sensoren – controleer de eerste starts zelf. Wat de zonnepanelen over hebben (positief = overschot / teruglevering). Opdrachten met ‘starten bij PV-overschot’ starten zodra het een print dekt. Leeg = uit.",
               "pv_min_w": "Leeg of 0 = automatisch: het gemiddelde vermogen van je prints.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Laag"
+        "name": "Huidige laag"
+      },
+      "remaining_layers": {
+        "name": "Resterende lagen"
       },
       "cpu_temperature": {
         "name": "CPU-temperatuur"

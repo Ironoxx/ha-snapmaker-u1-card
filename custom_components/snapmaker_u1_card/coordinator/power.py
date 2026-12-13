@@ -6,8 +6,10 @@ import asyncio
 import logging
 import time
 
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON
+from homeassistant.core import Event, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.event import async_track_state_change_event
 
 from ..api import (
     MoonrakerConnectionError,
@@ -19,6 +21,7 @@ from ..const import (
     CONF_AUTO_OFF_DELAY,
     CONF_AUTO_OFF_TEMP,
     CONF_SHUTDOWN_HOST,
+    CONF_SMOKE,
     COOL_STALL_S,
     COOL_STEP,
     DEFAULT_AUTO_OFF_DELAY,
@@ -175,6 +178,50 @@ class PowerMixin:
         self._cool = None
         self._auto_off_logged = False
 
+    # ── 2.6 (#36): smoke detectors ─────────────────────────────────────────
+    def _start_smoke_watch(self) -> None:
+        """Listen to the smoke detectors and the power switch (state changes, no polling)."""
+        smoke = list(self.options.get(CONF_SMOKE) or [])
+        if not smoke or not self.power_switch:
+            return
+        self._unsub_smoke = async_track_state_change_event(
+            self.hass, [*smoke, self.power_switch], self._on_smoke_change)
+        self._check_smoke()  # an alarm that is already on at start
+
+    @callback
+    def _on_smoke_change(self, _event: Event) -> None:
+        self._check_smoke()
+
+    def _check_smoke(self) -> None:
+        """Alarm: switch the power off at once and keep it off while the alarm lasts.
+
+        No clean shutdown first – with smoke every second counts, a running print is
+        lost on purpose. The power switch is checked too: switched on during the alarm
+        (by hand, an automation, auto-on) it goes off again.
+        """
+        alarm = next((e for e in self.options.get(CONF_SMOKE) or []
+                      if (st := self.hass.states.get(e)) is not None and st.state == STATE_ON), None)
+        new = alarm is not None and alarm != self.smoke_alarm
+        self.smoke_alarm = alarm
+        if alarm is None:
+            return
+        plug = self.hass.states.get(self.power_switch)
+        if plug is not None and plug.state == STATE_OFF and not new:
+            return
+        if new:
+            _LOGGER.warning("Smoke alarm from %s: switching the printer off", alarm)
+            name = (st.name if (st := self.hass.states.get(alarm)) else alarm)
+            de = self.hass.config.language.lower().startswith("de")
+            self._notify("smoke", {"text": (f"Rauchmelder {name}: Drucker wurde sofort ausgeschaltet." if de
+                                            else f"Smoke detector {name}: the printer was switched off at once."),
+                                   "named": True, "no_image": True})
+            self.hass.bus.async_fire(f"{DOMAIN}_smoke_off", {"entry_id": self.config_entry.entry_id, "sensor": alarm})
+        if plug is None or plug.state != STATE_OFF:
+            self.hass.async_create_task(self.hass.services.async_call(
+                "homeassistant", "turn_off", {ATTR_ENTITY_ID: self.power_switch}, blocking=False),
+                f"{DOMAIN} smoke off")
+        self.async_update_listeners()
+
     # ── Power ───────────────────────────────────────────────────────────────
     async def async_power_on(self, wait: bool = False) -> None:
         """Switch on; with ``wait`` block until Klipper is ready."""
@@ -182,6 +229,8 @@ class PowerMixin:
             raise HomeAssistantError(tr(self.hass, "Kein Netzschalter eingerichtet.", "No power switch configured."))
         if self.shutting_down:
             raise HomeAssistantError(tr(self.hass, "Der Drucker fährt gerade herunter.", "The printer is shutting down."))
+        if self.smoke_alarm:
+            raise HomeAssistantError(tr(self.hass, "Rauchmelder-Alarm: Einschalten gesperrt.", "Smoke alarm: switching on is blocked."))
         await self.hass.services.async_call(
             "homeassistant", "turn_on", {ATTR_ENTITY_ID: self.power_switch}, blocking=True
         )

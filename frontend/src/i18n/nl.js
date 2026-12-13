@@ -607,6 +607,7 @@ export default {
   "Pause in ca. {t}": "Pauze over ca. {t}",
   "Filamentwechsel in ca. {t}": "Filamentwissel over ca. {t}",
   "Schicht {n}": "Laag {n}",
+  "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "Geen schermspiegel gevonden. De kaart toont het touchscreen alleen met paxx12’s Extended Firmware (spiegel op /screen/).",
   "Schicht": "Laag",
   "Schließen": "Sluiten",
   "Seit Wartung (max.)": "Sinds onderhoud (max.)",

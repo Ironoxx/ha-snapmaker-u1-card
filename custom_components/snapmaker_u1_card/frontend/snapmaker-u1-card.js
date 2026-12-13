@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.0b3";
+  var CARD_VERSION = "2.6.0b4";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.2f93665b.json",
-    "fr": "fr.a4d17bcd.json",
-    "it": "it.16ad27cf.json",
-    "nl": "nl.856c9d4d.json",
-    "pt": "pt.3d0fd40e.json",
-    "tr": "tr.45f1fc50.json",
-    "zh": "zh.28b9575e.json"
+    "es": "es.dd524390.json",
+    "fr": "fr.184c37f2.json",
+    "it": "it.35cb6915.json",
+    "nl": "nl.5a3365bc.json",
+    "pt": "pt.637e173a.json",
+    "tr": "tr.46e4bdde.json",
+    "zh": "zh.61802dbe.json"
   };
 
   // frontend/src/i18n.js
@@ -739,6 +739,7 @@
     "Pause in ca. {t}": "Pause in approx. {t}",
     "Filamentwechsel in ca. {t}": "Filament change in approx. {t}",
     "Schicht {n}": "Layer {n}",
+    "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "No display mirror found. The card shows the touchscreen only with paxx12's Extended Firmware (mirror at /screen/).",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -5134,7 +5135,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
 
   /* ── Grid ────────────────────────────────────────────────────────────── */
-  .layout { display: grid; gap: var(--u1-gap); grid-template-columns: 1fr; }
+  /* 2.6 (#35): minmax(0, 1fr), not 1fr (= minmax(auto, 1fr)): a nowrap row or a long
+     file name must not widen the column past the card in a narrow host (pop-up, swipe card) */
+  .layout { display: grid; gap: var(--u1-gap); grid-template-columns: minmax(0, 1fr); }
   @container u1 (min-width: 660px) {
     .layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .span2 { grid-column: span 2; }
@@ -5190,6 +5193,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   dialog.u1confirm .dlg-actions button { min-width: 0; flex: 1 1 140px; }
 
   .panel {
+    min-width: 0; /* 2.6 (#35): grid items shrink with the card */
     background: var(--u1-panel);
     border-radius: var(--u1-r-l);
     padding: 14px;
@@ -5685,7 +5689,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .spool-opt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .spool-opt-text > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .stock { display: flex; flex-direction: column; gap: 10px; }
-  .stock-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .stock-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px; }
   .stock-row[hidden], .stock-list[hidden] { display: none; }
   /* 2.4.0b4: sort and group by location; a group spans the whole grid and repeats it inside */
   .map-alt { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
@@ -5695,7 +5699,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .stock-sort ha-icon { --mdc-icon-size: 18px; color: var(--u1-on-variant); }
   .stock-sort select { font: inherit; min-height: 32px; padding: 4px 8px; border-radius: 8px; color: var(--u1-on);
     background: transparent; border: 1px solid var(--u1-outline); }
-  .stock-grp { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .stock-grp { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px; }
   .stock-grp[hidden] { display: none; }
   .stock-grp-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-weight: 500; margin-top: 4px;
     color: var(--u1-on-variant); }
@@ -6176,7 +6180,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .lv-paths polyline.todo { opacity: .28; }
   .lv-empty { fill: var(--u1-on-variant); font-size: 6px; text-anchor: middle; }
   .lv-msg { padding: 16px; text-align: center; }
-  .lv-ctl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px 12px; align-items: end; }
+  .lv-ctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px 12px; align-items: end; }
   .lv-ctl[hidden] { display: none; }
   .lv-range { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--u1-on-variant); min-width: 0; }
   .lv-range input { width: 100%; margin: 0; accent-color: var(--u1-primary); }
@@ -6184,7 +6188,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   /* while dragging: no fade, the paths follow the slider directly */
   :is(.lv-panel, .pv):has([data-lvstep]:active) .lv-paths polyline { transition: none; }
   .pv { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
-  @media (max-width: 480px) { .lv-ctl { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .lv-ctl { grid-template-columns: minmax(0, 1fr); } }
   .lv-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12px; color: var(--u1-on-variant); }
   .lv-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .lv-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(127,127,127,.5); }
@@ -10703,7 +10707,17 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     _sectionDisplay() {
       const s = this._screenInfo();
-      if (!s) return "";
+      if (!s) {
+        const asked = this._cfg.layout === "bare" && (this._cfg.show || []).includes("display");
+        return asked ? `
+      <section class="panel display">
+        <div class="panel-head">
+          <ha-icon icon="mdi:monitor-off"></ha-icon>
+          <span class="panel-title">${tr("Druckerdisplay")}</span>
+        </div>
+        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).")}</div>
+      </section>` : "";
+      }
       return `
       <section class="panel display">
         <div class="panel-head">

@@ -36,6 +36,7 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_minutes": "Switch off after idle",
+              "smoke_sensors": "Smoke detectors",
               "price_cheap": "“Cheap power” below (experimental)",
               "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
               "pv_min_w": "PV surplus needed",
@@ -52,6 +53,7 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_minutes": "Minutes without a print and without heating – also right after switching on when nothing is started –, then shut down cleanly and switch off. A notification with \"Keep on\" comes 5 min before. 0 = off.",
+              "smoke_sensors": "On an alarm of any of them the power switch goes off at once – no clean shutdown, a running print is lost. It stays off while the alarm lasts, and a notification goes to group 1. Empty = off.",
               "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
               "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
               "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
@@ -196,6 +198,7 @@
           "auto_off_temp": "Auto-off below temperature",
           "auto_off_delay": "Auto-off delay after the print",
           "idle_off_minutes": "Switch off after idle",
+          "smoke_sensors": "Smoke detectors",
           "price_cheap": "“Cheap power” below (experimental)",
           "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
           "pv_min_w": "PV surplus needed",
@@ -212,6 +215,7 @@
           "auto_off_temp": "Nozzles and bed must be below this temperature.",
           "auto_off_delay": "Minimum time between the end of the print and switching off.",
           "idle_off_minutes": "Minutes without a print and without heating – also right after switching on when nothing is started –, then shut down cleanly and switch off. A notification with \"Keep on\" comes 5 min before. 0 = off.",
+          "smoke_sensors": "On an alarm of any of them the power switch goes off at once – no clean shutdown, a running print is lost. It stays off while the alarm lasts, and a notification goes to group 1. Empty = off.",
           "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
           "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
           "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
@@ -301,6 +305,7 @@
               "auto_off_temp": "Auto-off below temperature",
               "auto_off_delay": "Auto-off delay after the print",
               "idle_off_minutes": "Switch off after idle",
+              "smoke_sensors": "Smoke detectors",
               "price_cheap": "“Cheap power” below (experimental)",
               "pv_surplus_sensor": "PV surplus sensor (W) (experimental)",
               "pv_min_w": "PV surplus needed",
@@ -317,6 +322,7 @@
               "auto_off_temp": "Nozzles and bed must be below this temperature.",
               "auto_off_delay": "Minimum time between the end of the print and switching off.",
               "idle_off_minutes": "Minutes without a print and without heating – also right after switching on when nothing is started –, then shut down cleanly and switch off. A notification with \"Keep on\" comes 5 min before. 0 = off.",
+              "smoke_sensors": "On an alarm of any of them the power switch goes off at once – no clean shutdown, a running print is lost. It stays off while the alarm lasts, and a notification goes to group 1. Empty = off.",
               "price_cheap": "Experimental: depends on your price/PV sensors – check the first starts yourself. Queued jobs with “start when power is cheap” start once the energy price (entity above or energy dashboard) is at or below this. Empty = off.",
               "pv_surplus_sensor": "Experimental: depends on your price/PV sensors – check the first starts yourself. Power left over from the solar system (positive = surplus / grid export). Queued jobs with “start on PV surplus” start once it covers a print. Empty = off.",
               "pv_min_w": "Empty or 0 = automatic: the average power of your past prints.",
@@ -589,7 +595,10 @@
         }
       },
       "current_layer": {
-        "name": "Layer"
+        "name": "Current layer"
+      },
+      "remaining_layers": {
+        "name": "Remaining layers"
       },
       "cpu_temperature": {
         "name": "CPU temperature"
