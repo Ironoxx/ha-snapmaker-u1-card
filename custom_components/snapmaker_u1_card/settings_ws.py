@@ -47,6 +47,9 @@ def _field(sec: str, marker: Any, sel: Any) -> dict[str, Any]:
         dc = cfg.get("device_class") or next((f.get("device_class") for f in filt if f.get("device_class")), None)
         if dc:
             out["device_class"] = dc if isinstance(dc, str) else next(iter(dc))
+            # 2.6 (#36): smoke detectors accept smoke and heat; several entities at once
+            out["device_classes"] = [dc] if isinstance(dc, str) else list(dc)
+        out["multiple"] = bool(cfg.get("multiple"))
     elif isinstance(sel, selector.NumberSelector):
         out.update(type="number", min=cfg.get("min"), max=cfg.get("max"), step=cfg.get("step"),
                    unit=cfg.get("unit_of_measurement"))

@@ -327,6 +327,11 @@ def nest_options(options: dict[str, Any]) -> dict[str, dict[str, Any]]:
         opts[f"maint_{key}"] = value
     for key, value in (opts.pop(CONF_MAINTENANCE_MONTHS, {}) or {}).items():
         opts[f"maint_m_{key}"] = value
+    # 2.6: the auto-off limit is at least AUTO_OFF_TEMP_MIN – a stored 30 °C would make
+    # every later save of the form fail (below the minimum)
+    temp = opts.get(CONF_AUTO_OFF_TEMP)
+    if isinstance(temp, (int, float)) and temp < AUTO_OFF_TEMP_MIN:
+        opts[CONF_AUTO_OFF_TEMP] = AUTO_OFF_TEMP_MIN
     hours = opts.pop(CONF_IDLE_OFF_HOURS, None)
     if hours is not None and CONF_IDLE_OFF not in opts:  # before 2.5.2: hours -> minutes
         opts[CONF_IDLE_OFF] = int(idle_off_minutes({CONF_IDLE_OFF_HOURS: hours}))

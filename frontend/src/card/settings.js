@@ -82,7 +82,8 @@ export const SettingsMixin = (Base) => class extends Base {
     return Object.values(this._hass.states).filter((s) => {
       const dom = s.entity_id.split(".")[0];
       if (f.domains && f.domains.length && !f.domains.includes(dom)) return false;
-      return !f.device_class || (s.attributes && s.attributes.device_class) === f.device_class;
+      const dcs = f.device_classes || (f.device_class ? [f.device_class] : null);
+      return !dcs || dcs.includes(s.attributes && s.attributes.device_class);
     }).map((s) => s.entity_id).sort();
   }
 
@@ -119,7 +120,15 @@ export const SettingsMixin = (Base) => class extends Base {
           ${f.help ? `<small class="t-label">${esc(f.help)}</small>` : ""}</span>
         <input type="checkbox" role="switch" ${attr} ${cur ? "checked" : ""} /></label>`;
     }
-    if (f.type === "entity") {
+    if (f.type === "entity" && f.multiple) {
+      // 2.6 (#36): several entities (smoke detectors) – checkboxes, like the multi selects
+      const chosen = Array.isArray(cur) ? cur : [];
+      const opts = [...new Set([...chosen, ...this._entityChoices(f)])];
+      const name = (e) => { const st = this._hass.states[e]; return (st && st.attributes.friendly_name) || e; };
+      control = `<div class="cfg-multi" ${attr} data-multi>${opts.map((e) =>
+        `<label class="cfg-chk"><input type="checkbox" value="${esc(e)}" ${chosen.includes(e) ? "checked" : ""} /><span>${esc(name(e))}</span></label>`).join("")
+        || `<span class="t-label">${tr("keine verfügbar")}</span>`}</div>`;
+    } else if (f.type === "entity") {
       const list = `dl-${f.key}`;
       control = `<input type="text" ${attr} value="${esc(cur || "")}" list="${list}" placeholder="${tr("keine")}" autocomplete="off" />
         <datalist id="${list}">${this._entityChoices(f).map((e) => `<option value="${esc(e)}">`).join("")}</datalist>`;
@@ -222,7 +231,7 @@ export const SettingsMixin = (Base) => class extends Base {
         s.values[sec] = { ...(s.values[sec] || {}), [key]: read() };
         const first = !s.dirty.has(sec);
         s.dirty.add(sec);
-        if (f.type === "entity") {
+        if (f.type === "entity" && !f.multiple) {
           const now = dlg.querySelector(`[data-now="${CSS.escape(el.dataset.set)}"]`);
           if (now) now.textContent = this._entityNow(read());
         }

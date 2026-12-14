@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.0b4";
+  var CARD_VERSION = "2.6.0";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -4960,7 +4960,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     /** Sections as tabs, stacked (layout: scroll) or camera beside the tabs (layout: tablet). */
     _layout(sections) {
       if (!this._spoolman()) sections = sections.filter((s) => s !== "spools");
-      if (!this._displayTab()) sections = sections.filter((s) => s !== "display");
+      if (this._displayPlace() === "off" || !this._screenInfo() && this._cfg.layout !== "bare") {
+        sections = sections.filter((s) => s !== "display");
+      }
       if (!sections.length) return "";
       if (this._cfg.layout === "scroll" || this._cfg.layout === "bare") {
         return `<div class="layout${this._cfg.layout === "bare" ? " bare" : ""}">${sections.map((s) => this._section(s)).join("")}</div>`;
@@ -9315,7 +9317,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       return Object.values(this._hass.states).filter((s) => {
         const dom = s.entity_id.split(".")[0];
         if (f.domains && f.domains.length && !f.domains.includes(dom)) return false;
-        return !f.device_class || (s.attributes && s.attributes.device_class) === f.device_class;
+        const dcs = f.device_classes || (f.device_class ? [f.device_class] : null);
+        return !dcs || dcs.includes(s.attributes && s.attributes.device_class);
       }).map((s) => s.entity_id).sort();
     }
     _sectionSummary(sec) {
@@ -9349,7 +9352,15 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           ${f.help ? `<small class="t-label">${esc(f.help)}</small>` : ""}</span>
         <input type="checkbox" role="switch" ${attr} ${cur ? "checked" : ""} /></label>`;
       }
-      if (f.type === "entity") {
+      if (f.type === "entity" && f.multiple) {
+        const chosen = Array.isArray(cur) ? cur : [];
+        const opts = [.../* @__PURE__ */ new Set([...chosen, ...this._entityChoices(f)])];
+        const name = (e) => {
+          const st = this._hass.states[e];
+          return st && st.attributes.friendly_name || e;
+        };
+        control = `<div class="cfg-multi" ${attr} data-multi>${opts.map((e) => `<label class="cfg-chk"><input type="checkbox" value="${esc(e)}" ${chosen.includes(e) ? "checked" : ""} /><span>${esc(name(e))}</span></label>`).join("") || `<span class="t-label">${tr("keine verfügbar")}</span>`}</div>`;
+      } else if (f.type === "entity") {
         const list = `dl-${f.key}`;
         control = `<input type="text" ${attr} value="${esc(cur || "")}" list="${list}" placeholder="${tr("keine")}" autocomplete="off" />
         <datalist id="${list}">${this._entityChoices(f).map((e) => `<option value="${esc(e)}">`).join("")}</datalist>`;
@@ -9447,7 +9458,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           s.values[sec] = { ...s.values[sec] || {}, [key]: read() };
           const first = !s.dirty.has(sec);
           s.dirty.add(sec);
-          if (f.type === "entity") {
+          if (f.type === "entity" && !f.multiple) {
             const now = dlg.querySelector(`[data-now="${CSS.escape(el.dataset.set)}"]`);
             if (now) now.textContent = this._entityNow(read());
           }

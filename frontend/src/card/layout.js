@@ -243,7 +243,11 @@ export const LayoutMixin = (Base) => class extends Base {
   /** Sections as tabs, stacked (layout: scroll) or camera beside the tabs (layout: tablet). */
   _layout(sections) {
     if (!this._spoolman()) sections = sections.filter((s) => s !== "spools");
-    if (!this._displayTab()) sections = sections.filter((s) => s !== "display");
+    // 2.6 (#37): a building block asked for the display keeps it – the section then explains
+    // that the mirror is missing instead of leaving the card empty
+    if (this._displayPlace() === "off" || (!this._screenInfo() && this._cfg.layout !== "bare")) {
+      sections = sections.filter((s) => s !== "display");
+    }
     if (!sections.length) return "";
     if (this._cfg.layout === "scroll" || this._cfg.layout === "bare") {
       // 2.2: in the order of show (default: stage job files toolheads ...)

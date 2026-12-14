@@ -15,11 +15,11 @@ Eine Integration für den Snapmaker U1 in Home Assistant, mit eigener Dashboard-
 **Drucken**
 - Druckstart mit Filamentzuordnung wie in Snapmaker Orca, mit Kostenschätzung, Slicer-Einstellungen der Datei und Warnung, wenn eine Spule nicht reicht
 - Warteschlange mit Startzeit oder „direkt danach“ und Rückfrage „Druckbett frei?“ mit Kamerabild, Pause bei Schicht, Nachdruck aus dem Verlauf, Objekte im Druck auslassen
-- Schichtansicht in den Farben der geladenen Spulen mit Reglern für Schicht und Fortschritt, G-Code-Vorschau jeder Datei vor dem Druck, Restzeit am echten Druck kalibriert
+- Schichtansicht in den Farben der geladenen Spulen mit Reglern für Schicht und Fortschritt, G-Code-Vorschau jeder Datei vor dem Druck, Restzeit am echten Druck kalibriert, die nächste geplante Pause im Kamerabild
 
 **Drucker**
 - Alle Werte live vom Drucker: Temperaturen, Lüfter, Licht, Achsen, MCU- und CPU-Last
-- Volle Steuerung: Pause, Abbrechen, Not-Halt, Referenzfahrt, Temperaturen, Lüfter, Geschwindigkeit, Flussrate
+- Volle Steuerung: Pause, Abbrechen, Not-Halt, Referenzfahrt, Temperaturen, Lüfter, Geschwindigkeit, Flussrate, Leisemodus für Drucke über Nacht
 - Temperaturverlauf für Köpfe, Bett, Innenraum, Schrittmotortreiber und CPU
 - Bed-Mesh-Heatmap, G-Code-Konsole, Köpfe aufnehmen und ablegen, Top-Cover-Modus und Kammerheizung
 
@@ -33,7 +33,7 @@ Eine Integration für den Snapmaker U1 in Home Assistant, mit eigener Dashboard-
 
 **Rund um den Drucker**
 - Benachrichtigungen aufs Handy mit Kamerabild und Knöpfen, laufende Fortschrittsanzeige unter Android
-- Netzschalter mit sauberem Herunterfahren, Auto-Ein und Auto-Aus, Strom und Kosten je Druck
+- Netzschalter mit sauberem Herunterfahren, Auto-Ein und Auto-Aus, Ausschalten nach Leerlauf, Rauchmelder, die den Strom abschalten, Strom und Kosten je Druck
 - Verlauf mit Druckdetails (Foto, Spulen, Kosten, Zeitraffer), Statistik je Material, Wartungsplaner, Firmware-Prüfung, Selbsttest, Sicherung der Druckerkonfiguration, Sprachbefehle über Assist
 - Druckereignis-Entität für eigene Automationen; Aufgabenlisten für fällige Wartung und knappe Spulen (optional)
 

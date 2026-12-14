@@ -15,11 +15,11 @@ One integration for the Snapmaker U1 in Home Assistant, with its own dashboard c
 **Printing**
 - Start prints with the filament mapping of Snapmaker Orca, including a cost estimate, the file's slicer settings and a warning when a spool will not last
 - Queue with start times or "right after" and a "bed clear?" question with camera image, pause at a layer, reprint from the history, exclude objects during a print
-- Layer view in the colours of the loaded spools with sliders for layer and progress, G-code preview of any file before printing, remaining time calibrated on the real print
+- Layer view in the colours of the loaded spools with sliders for layer and progress, G-code preview of any file before printing, remaining time calibrated on the real print, the next planned pause on the camera image
 
 **Printer**
 - All values live from the printer: temperatures, fans, light, axes, MCU and CPU load
-- Full control: pause, cancel, emergency stop, homing, temperatures, fans, speed, flow
+- Full control: pause, cancel, emergency stop, homing, temperatures, fans, speed, flow, quiet mode for night prints
 - Temperature chart for heads, bed, chamber, stepper drivers and CPU
 - Bed mesh heatmap, G-code console, pick and park heads, top cover mode and chamber heater
 
@@ -33,7 +33,7 @@ One integration for the Snapmaker U1 in Home Assistant, with its own dashboard c
 
 **Around the printer**
 - Phone notifications with camera image and buttons, live progress notification on Android
-- Power switch with clean shutdown, auto-on and auto-off, energy and cost per print
+- Power switch with clean shutdown, auto-on and auto-off, switch-off after idle, smoke detectors that cut the power, energy and cost per print
 - History with print details (photo, spools, cost, timelapse), statistics per material, maintenance planner, firmware check, self test, configuration backup, voice commands via Assist
 - Print event entity for your own automations; to-do lists for due maintenance and low spools (optional)
 

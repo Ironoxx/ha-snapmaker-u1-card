@@ -58,6 +58,13 @@ const ev = (x, y) => ({ clientX: x, clientY: y, pointerId: 1, pointerType: "touc
   let card = make();
   assert.ok(!$(card, '[data-tab="display"]'), "no display tab");
   assert.ok(!$(card, "section.display"));
+  // 2.6 (#37): a building block for the display alone says why it stays empty
+  const blk = w.document.createElement("snapmaker-u1-section-card");
+  made.push(blk);
+  blk.setConfig({ type: "custom:snapmaker-u1-section-card", show: ["display"] });
+  w.document.body.appendChild(blk);
+  blk.hass = hass();
+  assert.match($(blk, "section.display").textContent, /Extended Firmware/, "Hinweis statt leer");
 
   // mirror found: on the overview (2.2), panel aspect ratio, no camera involved
   states[FILES].attributes.screen = { width: 480, height: 320 };

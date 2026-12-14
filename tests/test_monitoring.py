@@ -745,3 +745,11 @@ async def test_silent_mode(hass: HomeAssistant, mock_client) -> None:
         await hass.services.async_call("select", "select_option", {"entity_id": ent, "option": "normal"}, blocking=True)
         gcode.assert_awaited_with("SET_VELOCITY_LIMIT VELOCITY=500")
     assert coord._print_state["silent_mode"] is None
+
+
+async def test_auto_off_temp_below_minimum_migrated(hass: HomeAssistant) -> None:
+    """2.6: a stored 30 °C (old minimum) is shown and saved as 35 °C, so the form still saves."""
+    from custom_components.snapmaker_u1_card.config_flow import nest_options
+
+    assert nest_options({"auto_off_temp": 30})["power"]["auto_off_temp"] == 35
+    assert nest_options({"auto_off_temp": 50})["power"]["auto_off_temp"] == 50

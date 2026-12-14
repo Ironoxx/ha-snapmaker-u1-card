@@ -93,6 +93,21 @@ card.hass = hass();
 assert.strictEqual(card._renderKey, key, "kein Neuaufbau");
 assert.strictEqual(r.querySelector('[data-su1="opct"]').textContent, "44");
 assert.strictEqual(r.querySelector('[data-su1="obar"]').style.width, "43.6%");
+// 2.6 (#34): next planned pause, top centre, patched without a rebuild
+assert.ok(!r.querySelector(".cam-pause") || r.querySelector(".cam-pause").hidden, "keine Pause geplant");
+own("sensor.snapmaker_u1_card_next_pause", new Date(Date.now() + 84 * 60000).toISOString(),
+  { layer: 57, kind: "pause", count: 2 }, "next_pause");
+const pc = make("snapmaker-u1-card");
+const pill = R(pc).querySelector(".cam-pause");
+assert.ok(pill && !pill.hidden, "Pause-Hinweis");
+assert.match(pill.textContent.replace(/\s+/g, " "), /Pause in ca\. 1 h 2[34] min · Schicht 57/);
+states["sensor.snapmaker_u1_card_next_pause"].attributes.kind = "filament";
+pc.hass = hass();
+assert.match(R(pc).querySelector(".cam-pause").textContent, /Filamentwechsel in ca\./);
+states["sensor.snapmaker_u1_card_next_pause"].state = "unknown";
+pc.hass = hass();
+assert.ok(R(pc).querySelector(".cam-pause").hidden, "nach der letzten Pause weg");
+delete states["sensor.snapmaker_u1_card_next_pause"]; delete reg["sensor.snapmaker_u1_card_next_pause"];
 const noHud = make("snapmaker-u1-card", { camera_overlay: false });
 assert.ok(!R(noHud).querySelector(".hud"), "Overlay abschaltbar");
 assert.ok(!R(make("snapmaker-u1-card", { hide_overlay: true })).querySelector(".hud"), "hide_overlay");

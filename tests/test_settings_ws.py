@@ -104,3 +104,28 @@ async def test_settings_with_the_printer_off(hass: HomeAssistant, hass_ws_client
     assert res["result"]["paxx"]["status"] == "offline"
     coord.client.firmware_settings.assert_not_called()
     assert res["result"]["values"]["power"], "the integration's own settings are there"
+
+
+async def test_settings_smoke_detectors(hass: HomeAssistant, hass_ws_client, mock_client) -> None:
+    """2.6 (#36): several smoke detectors through the card's settings (list, smoke and heat)."""
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": f"{DOMAIN}/settings/get", "language": "de"})
+    res = await ws.receive_json()
+    f = {x["key"]: x for x in res["result"]["fields"]}["smoke_sensors"]
+    assert f["type"] == "entity" and f["multiple"] and f["device_classes"] == ["smoke", "heat"]
+    assert f["domains"] == ["binary_sensor"] and f["label"] == "Rauchmelder"
+    hass.states.async_set("binary_sensor.rauch_a", "off", {"device_class": "smoke"})
+    hass.states.async_set("binary_sensor.hitze_b", "off", {"device_class": "heat"})
+    await ws.send_json({"id": 2, "type": f"{DOMAIN}/settings/set", "values": {
+        "power": {"smoke_sensors": ["binary_sensor.rauch_a", "binary_sensor.hitze_b"]}}})
+    res = await ws.receive_json()
+    assert res["success"], res
+    await hass.async_block_till_done()
+    assert entry.options["smoke_sensors"] == ["binary_sensor.rauch_a", "binary_sensor.hitze_b"]
+    # a plain string (old single-entity input) is refused, never stored
+    await ws.send_json({"id": 3, "type": f"{DOMAIN}/settings/set", "values": {
+        "power": {"smoke_sensors": "binary_sensor.rauch_a"}}})
+    res = await ws.receive_json()
+    assert not res["success"]
+    assert entry.options["smoke_sensors"] == ["binary_sensor.rauch_a", "binary_sensor.hitze_b"]
