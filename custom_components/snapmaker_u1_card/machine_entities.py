@@ -25,7 +25,7 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityCategory
 
 from .coordinator import U1Coordinator
-from .machine_status import HEATERS, MAIN_STATES
+from .machine_status import HEATERS, MAIN_STATES, feeder_errors
 from .sensor import U1Entity
 
 PRINT_STATES = ["standby", "printing", "paused", "complete", "cancelled", "error"]
@@ -217,6 +217,8 @@ class MachineStateSensor(U1Entity, SensorEntity):
             "head": (a["head"] + 1) if isinstance(a.get("head"), int) else None,
             "needs_user": bool(a.get("needs_user")),
             "main_code": a.get("main_code"), "action_code": a.get("action_code"),
+            # 2.6.1 (#39): a feeder error (e.g. failed auto load) leaves the main state idle
+            "feeder_errors": feeder_errors(self.coordinator.data.machine),
         }
 
 

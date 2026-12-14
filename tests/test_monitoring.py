@@ -753,3 +753,22 @@ async def test_auto_off_temp_below_minimum_migrated(hass: HomeAssistant) -> None
 
     assert nest_options({"auto_off_temp": 30})["power"]["auto_off_temp"] == 35
     assert nest_options({"auto_off_temp": 50})["power"]["auto_off_temp"] == 50
+
+
+async def test_feeder_error_counts_as_message(hass: HomeAssistant, mock_client) -> None:
+    """2.6.1 (#39): a failed auto load (feeder error) counts in the messages sensor."""
+    entry = await _setup(hass)
+    st = mock_client["query"].return_value
+    st["filament_feed left"] = {"extruder0": {"module_exist": True, "channel_error": "auto_load_failed"},
+                                "extruder1": {"module_exist": True, "channel_error": "ok"}}
+    await _refresh(hass, entry)
+    await _refresh(hass, entry)
+    ent = [s for s in hass.states.async_all("sensor") if "feeder_errors" in s.attributes and "errors" in s.attributes]
+    assert len(ent) == 1, [s.entity_id for s in hass.states.async_all("sensor")]
+    assert ent[0].state == "1"
+    assert ent[0].attributes["feeder_errors"] == [{"head": 1, "error": "auto_load_failed"}]
+    ms = hass.states.get("sensor.snapmaker_u1_card_machine_state")
+    assert ms is None or ms.attributes["feeder_errors"] == [{"head": 1, "error": "auto_load_failed"}]
+    del st["filament_feed left"]
+    await _refresh(hass, entry)
+    assert hass.states.get(ent[0].entity_id).state == "0"

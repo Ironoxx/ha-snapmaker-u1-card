@@ -61,9 +61,11 @@ export const OverviewMixin = (Base) => class extends Base {
 
     const actions = [this._stageActions()];
     // 2.6 (#34): upcoming planned pause, top centre (kept in the DOM, _patch updates it)
-    const pauseText = hud ? this._pauseText() : "";
-    const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseText ? "" : " hidden"}>
-        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span data-su1="opause">${esc(pauseText)}</span></div>` : "";
+    // 2.6.1 (#40): in one row with the state pill, so it stays at the top on narrow cameras
+    // (there the layer is dropped instead of the pill sliding below the state pill)
+    const [pauseWhat, pauseLayer] = hud ? this._pauseParts() : ["", ""];
+    const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseWhat ? "" : " hidden"}>
+        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span class="cp-text"><span data-su1="opause">${esc(pauseWhat)}</span><span class="cp-layer" data-su1="opauselayer">${esc(pauseLayer)}</span></span></div>` : "";
 
     return `
       <section class="panel stage span2">
@@ -78,10 +80,9 @@ export const OverviewMixin = (Base) => class extends Base {
             ${this._camSwitchable() ? `<button type="button" class="zoom-btn" data-camswitch title="${tr("Kamera wechseln")}" aria-label="${tr("Kamera wechseln")}" aria-pressed="${!!this._ents.camAlt}"><ha-icon icon="mdi:camera-switch-outline"></ha-icon></button>` : ""}
           </div>
           <span class="zoom-badge" hidden></span>
-          ${pill}
+          <div class="cam-top">${pill}${pausePill}</div>
           ${thumb}
           ${overlay}
-          ${pausePill}
           ${hud}
         </div>
         <div class="stage-actions">${actions.join("")}</div>
@@ -98,13 +99,17 @@ export const OverviewMixin = (Base) => class extends Base {
       </section>`;
   }
 
-  /** 2.6 (#34): "Pause in ca. 1 h 24 min · Schicht 57", or "" without an upcoming pause. */
-  _pauseText() {
+  /** 2.6 (#34): ["Pause in ca. 1 h 24 min", " · Schicht 57"], or ["", ""] without an upcoming pause. */
+  _pauseParts() {
     const p = this._d.nextPause;
-    if (!p) return "";
+    if (!p) return ["", ""];
     const t = fmtMin(Math.max(1, (p.at - Date.now()) / 60000));
     const what = p.kind === "filament" ? tr("Filamentwechsel in ca. {t}", { t }) : tr("Pause in ca. {t}", { t });
-    return p.layer ? `${what} · ${tr("Schicht {n}", { n: p.layer })}` : what;
+    return [what, p.layer ? ` · ${tr("Schicht {n}", { n: p.layer })}` : ""];
+  }
+
+  _pauseText() {
+    return this._pauseParts().join("");
   }
 
   /** Progress directly on the camera image (running print). */

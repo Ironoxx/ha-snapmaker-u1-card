@@ -278,10 +278,10 @@ export const STYLES = `
   .frame:fullscreen img, .frame:fullscreen video[data-rtc] { object-fit: contain !important; }
   /* Fullscreen on a big screen: overlays grow with it instead of staying phone-sized */
   @media (min-width: 1200px) {
-    .frame:fullscreen :is(.hud, .thumb, .cam-state, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 1.5; }
+    .frame:fullscreen :is(.hud, .thumb, .cam-top, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 1.5; }
   }
   @media (min-width: 1900px) {
-    .frame:fullscreen :is(.hud, .thumb, .cam-state, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 2; }
+    .frame:fullscreen :is(.hud, .thumb, .cam-top, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 2; }
   }
   .thumb {
     position: absolute; left: 10px; bottom: 10px; z-index: 3;
@@ -1318,21 +1318,28 @@ export const STYLES = `
   .hud-track { height: 4px; margin: 0 -12px; background: rgba(255,255,255,.2); }
   .hud-track i { display: block; height: 100%; background: var(--u1-primary); transition: width var(--u1-motion); }
   .thumb.top { top: 52px; bottom: auto; }
-  /* 2.6 (#34): upcoming planned pause, top centre of the camera */
+  /* 2.6.1 (#40): state pill and the planned pause in one row at the top left; the zoom
+     buttons keep the right edge. Narrow cameras drop the layer, the pill never slides down. */
+  .cam-top { position: absolute; left: 10px; top: 10px; right: 64px; z-index: 3;
+    display: flex; align-items: flex-start; gap: 6px; min-width: 0; pointer-events: none; }
+  .cam-top > * { min-width: 0; }
+  /* 2.6 (#34): upcoming planned pause */
   .cam-pause {
-    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3;
-    max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; margin: 0 auto;
     padding: 6px 12px; border-radius: var(--u1-r-full); background: rgba(0,0,0,.6); color: #fff;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums; pointer-events: none; }
+    font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap; overflow: hidden;
+    font-variant-numeric: tabular-nums; }
   .cam-pause[hidden] { display: none; }
+  .cam-pause .cp-text { overflow: hidden; text-overflow: ellipsis; }
   .cam-pause ha-icon { --mdc-icon-size: 16px; color: var(--u1-warn); flex-shrink: 0; }
-  /* on narrow cards the state pill takes the top-left corner: the pause goes below it */
-  @container u1 (max-width: 720px) { .cam-pause { top: 52px; } }
-  /* State in the top-left corner of the camera (replaces the idle overlay) */
+  .stage .frame { container-type: inline-size; container-name: u1cam; }
+  @container u1cam (max-width: 560px) {
+    .cam-pause { margin: 0; padding: 6px 10px; font-size: 12px; }
+    .cam-pause .cp-layer { display: none; }
+  }
   .cam-state {
-    position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 80px);
+    position: relative; flex: 0 0 auto; max-width: 100%; /* 2.6.1: placed by .cam-top */
     display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px;
     border-radius: var(--u1-r-full); background: rgba(0,0,0,.55); color: #fff;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

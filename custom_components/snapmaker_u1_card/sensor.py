@@ -36,6 +36,7 @@ from .const import (
 )
 from .coordinator import U1Coordinator
 from .machine import PURIFIER_MODES
+from .machine_status import feeder_errors
 from .naming import DEFAULT_DEVICE_NAME, device_name
 from .parsing import average_kw, estimate_cost
 
@@ -624,7 +625,11 @@ class MaintenanceSensor(OfflineEntity, SensorEntity):
 
 
 class ErrorsSensor(U1Entity, SensorEntity):
-    """Open firmware messages (count); plain text per message as attributes."""
+    """Open printer messages (count): firmware messages, feeder errors and a machine fault.
+
+    2.6.1 (#39): the same messages the card shows at the top – before, only the firmware's
+    exception list was counted, a failed auto load left the sensor at 0.
+    """
 
     _attr_translation_key = "errors"
     _attr_icon = "mdi:alert-circle-outline"
@@ -633,13 +638,25 @@ class ErrorsSensor(U1Entity, SensorEntity):
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "errors")
 
+    def _machine(self) -> str | None:
+        """abnormal (fault) or needs_user (confirm at the printer); None otherwise."""
+        d = self.coordinator.data
+        attrs = d.machine_attrs.get("machine_state") or {}
+        if d.machine.get("machine_state") == "abnormal" and not d.errors:
+            return "abnormal"
+        return "needs_user" if attrs.get("needs_user") else None
+
     @property
     def native_value(self) -> int:
-        return len(self.coordinator.data.errors)
+        d = self.coordinator.data
+        return len(d.errors) + len(feeder_errors(d.machine)) + (1 if self._machine() else 0)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"errors": self.coordinator.data.errors, "log": self.coordinator.error_log}
+        d = self.coordinator.data
+        # "errors" stays the firmware's list (the card reads it); the rest in own keys
+        return {"errors": d.errors, "feeder_errors": feeder_errors(d.machine),
+                "machine": self._machine(), "log": self.coordinator.error_log}
 
 
 class RemainingSensor(U1Entity, SensorEntity):

@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.0";
+  var CARD_VERSION = "2.6.1";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -2449,9 +2449,9 @@
         <span class="dot"></span><span class="cam-state-text"><b data-su1="camstate">${this._statusLabel()}</b>${sub}</span>
       </div>`;
       const actions = [this._stageActions()];
-      const pauseText = hud ? this._pauseText() : "";
-      const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseText ? "" : " hidden"}>
-        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span data-su1="opause">${esc(pauseText)}</span></div>` : "";
+      const [pauseWhat, pauseLayer] = hud ? this._pauseParts() : ["", ""];
+      const pausePill = hud ? `<div class="cam-pause" data-su1="opausewrap"${pauseWhat ? "" : " hidden"}>
+        <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span class="cp-text"><span data-su1="opause">${esc(pauseWhat)}</span><span class="cp-layer" data-su1="opauselayer">${esc(pauseLayer)}</span></span></div>` : "";
       return `
       <section class="panel stage span2">
         <div class="frame" data-dim="${dim}" style="${frameStyle}">
@@ -2465,10 +2465,9 @@
             ${this._camSwitchable() ? `<button type="button" class="zoom-btn" data-camswitch title="${tr("Kamera wechseln")}" aria-label="${tr("Kamera wechseln")}" aria-pressed="${!!this._ents.camAlt}"><ha-icon icon="mdi:camera-switch-outline"></ha-icon></button>` : ""}
           </div>
           <span class="zoom-badge" hidden></span>
-          ${pill}
+          <div class="cam-top">${pill}${pausePill}</div>
           ${thumb}
           ${overlay}
-          ${pausePill}
           ${hud}
         </div>
         <div class="stage-actions">${actions.join("")}</div>
@@ -2483,13 +2482,16 @@
         <div class="stage-actions">${actions.join("")}</div>
       </section>`;
     }
-    /** 2.6 (#34): "Pause in ca. 1 h 24 min · Schicht 57", or "" without an upcoming pause. */
-    _pauseText() {
+    /** 2.6 (#34): ["Pause in ca. 1 h 24 min", " · Schicht 57"], or ["", ""] without an upcoming pause. */
+    _pauseParts() {
       const p = this._d.nextPause;
-      if (!p) return "";
+      if (!p) return ["", ""];
       const t = fmtMin(Math.max(1, (p.at - Date.now()) / 6e4));
       const what = p.kind === "filament" ? tr("Filamentwechsel in ca. {t}", { t }) : tr("Pause in ca. {t}", { t });
-      return p.layer ? `${what} · ${tr("Schicht {n}", { n: p.layer })}` : what;
+      return [what, p.layer ? ` · ${tr("Schicht {n}", { n: p.layer })}` : ""];
+    }
+    _pauseText() {
+      return this._pauseParts().join("");
     }
     /** Progress directly on the camera image (running print). */
     _hud() {
@@ -5287,10 +5289,10 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .frame:fullscreen img, .frame:fullscreen video[data-rtc] { object-fit: contain !important; }
   /* Fullscreen on a big screen: overlays grow with it instead of staying phone-sized */
   @media (min-width: 1200px) {
-    .frame:fullscreen :is(.hud, .thumb, .cam-state, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 1.5; }
+    .frame:fullscreen :is(.hud, .thumb, .cam-top, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 1.5; }
   }
   @media (min-width: 1900px) {
-    .frame:fullscreen :is(.hud, .thumb, .cam-state, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 2; }
+    .frame:fullscreen :is(.hud, .thumb, .cam-top, .zoom-ctl, .zoom-badge, .badge-stale) { zoom: 2; }
   }
   .thumb {
     position: absolute; left: 10px; bottom: 10px; z-index: 3;
@@ -6327,21 +6329,28 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .hud-track { height: 4px; margin: 0 -12px; background: rgba(255,255,255,.2); }
   .hud-track i { display: block; height: 100%; background: var(--u1-primary); transition: width var(--u1-motion); }
   .thumb.top { top: 52px; bottom: auto; }
-  /* 2.6 (#34): upcoming planned pause, top centre of the camera */
+  /* 2.6.1 (#40): state pill and the planned pause in one row at the top left; the zoom
+     buttons keep the right edge. Narrow cameras drop the layer, the pill never slides down. */
+  .cam-top { position: absolute; left: 10px; top: 10px; right: 64px; z-index: 3;
+    display: flex; align-items: flex-start; gap: 6px; min-width: 0; pointer-events: none; }
+  .cam-top > * { min-width: 0; }
+  /* 2.6 (#34): upcoming planned pause */
   .cam-pause {
-    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3;
-    max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; margin: 0 auto;
     padding: 6px 12px; border-radius: var(--u1-r-full); background: rgba(0,0,0,.6); color: #fff;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums; pointer-events: none; }
+    font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap; overflow: hidden;
+    font-variant-numeric: tabular-nums; }
   .cam-pause[hidden] { display: none; }
+  .cam-pause .cp-text { overflow: hidden; text-overflow: ellipsis; }
   .cam-pause ha-icon { --mdc-icon-size: 16px; color: var(--u1-warn); flex-shrink: 0; }
-  /* on narrow cards the state pill takes the top-left corner: the pause goes below it */
-  @container u1 (max-width: 720px) { .cam-pause { top: 52px; } }
-  /* State in the top-left corner of the camera (replaces the idle overlay) */
+  .stage .frame { container-type: inline-size; container-name: u1cam; }
+  @container u1cam (max-width: 560px) {
+    .cam-pause { margin: 0; padding: 6px 10px; font-size: 12px; }
+    .cam-pause .cp-layer { display: none; }
+  }
   .cam-state {
-    position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 80px);
+    position: relative; flex: 0 0 auto; max-width: 100%; /* 2.6.1: placed by .cam-top */
     display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px;
     border-radius: var(--u1-r-full); background: rgba(0,0,0,.55); color: #fff;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -6849,9 +6858,10 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       set("oremain", fmtMin(d.remaining));
       const pauseWrap = r.querySelector('[data-su1="opausewrap"]');
       if (pauseWrap) {
-        const t = this._pauseText();
-        set("opause", esc(t));
-        pauseWrap.hidden = !t;
+        const [what, layer] = this._pauseParts();
+        set("opause", esc(what));
+        set("opauselayer", esc(layer));
+        pauseWrap.hidden = !what;
       }
       set("oeta", fmtClock(d.eta));
       width("obar", d.progress);

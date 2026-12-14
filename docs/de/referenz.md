@@ -31,7 +31,7 @@
 | `button.…_druck_pausieren`, `…_druck_fortsetzen`, `…_druck_abbrechen`, `…_not_halt`, `…_referenzfahrt_alle_achsen` | 2.0: Drucksteuerung und Referenzfahrt |
 | `light.…_innenraumlicht` | 2.0: Innenraumlicht (und weitere `led`-Objekte des Druckers) |
 | `sensor.…_wartung_fallig` | Anzahl fälliger Wartungspunkte, Attribut `items` |
-| `sensor.…_druckermeldungen` | Anzahl offener Firmware-Meldungen, Attribut `errors` mit Text, Hinweis und Rohcode (2.3: Text auf de, en, es, fr, it, nl, pt, tr), Attribut `log` mit den letzten 15 Meldungen (Zeit, Text) |
+| `sensor.…_druckermeldungen` | Anzahl offener Firmware-Meldungen, Attribut `errors` mit Text, Hinweis und Rohcode (2.3: Text auf de, en, es, fr, it, nl, pt, tr), Attribut `log` mit den letzten 15 Meldungen (Zeit, Text). 2.6.1 (#39): zählt, was die Karte zeigt – auch Einzugsfehler (Attribut `feeder_errors`: Kopf, Fehler, z. B. fehlgeschlagenes automatisches Laden) und `machine` (`abnormal` oder `needs_user`) |
 | `sensor.…_wlan_signal`, `sensor.…_emmc_verschleiss` | 2.3, nur mit der paxx12 Extended Firmware: WLAN-Signal am Drucker in dBm und verbrauchte Lebensdauer des internen Speichers in % (Attribut `pre_eol`: `normal`, `warning`, `urgent`); Diagnose, alle 5 min |
 | `switch.…_filament_automatisch_nachfullen`, `…_nachfullen_ohne_farbprufung`, `…_verhedderungs_erkennung`, `…_licht_aus_nach_dem_druck` | Firmware-Einstellungen (am Drucker gespeichert) |
 | `select.…_empfindlichkeit_verhedderungs_erkennung` | `low`, `medium`, `high` |

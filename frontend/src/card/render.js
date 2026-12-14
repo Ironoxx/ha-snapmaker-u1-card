@@ -419,7 +419,10 @@ export const RenderMixin = (Base) => class extends Base {
     set("olayer", `${d.layer} / ${d.totalLayers}`);
     set("oremain", fmtMin(d.remaining));
     const pauseWrap = r.querySelector('[data-su1="opausewrap"]');
-    if (pauseWrap) { const t = this._pauseText(); set("opause", esc(t)); pauseWrap.hidden = !t; }
+    if (pauseWrap) {
+      const [what, layer] = this._pauseParts();
+      set("opause", esc(what)); set("opauselayer", esc(layer)); pauseWrap.hidden = !what;
+    }
     set("oeta", fmtClock(d.eta));
     width("obar", d.progress);
     set("remain", fmtMin(d.remaining));

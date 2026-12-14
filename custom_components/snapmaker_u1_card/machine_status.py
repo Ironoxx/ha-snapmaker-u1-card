@@ -135,6 +135,19 @@ def feeders(status: dict[str, Any]) -> dict[int, dict[str, Any]]:
     return out
 
 
+def feeder_errors(machine: dict[str, Any]) -> list[dict[str, Any]]:
+    """2.6.1 (#39): feeders that report an error (e.g. a failed auto load), heads 1–4.
+
+    The firmware keeps these in filament_feed, not in its exception list – the card has
+    shown them since 2.2, now the sensors count them too.
+    """
+    feed = machine.get("filament_feed")
+    if not isinstance(feed, dict):
+        return []
+    return [{"head": int(k) + 1, "error": f["error"]} for k, f in sorted(feed.items())
+            if str(k).isdigit() and isinstance(f, dict) and f.get("error", "ok") not in ("ok", None, "")]
+
+
 def filament_check(feed: dict[str, Any] | None, action: str) -> str | None:
     """Why load/unload of a head is not possible right now; None = possible (or unknown)."""
     if not feed:
