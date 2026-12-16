@@ -33,6 +33,7 @@ from ..layers import (
     slicer_left,
     timeline_at,
 )
+from ..machine_status import machine_state
 from ..parsing import (
     ACTIVE_PRINT_STATES,
     exclude_state,
@@ -50,6 +51,14 @@ from .helpers import (
 
 _LOGGER = logging.getLogger(__name__)
 PREVIEW_KEEP = 3
+
+# 2.7: phases of the start sequence (machine_state.action) the planner counts separately
+PREP_PHASES = {"bed_leveling": "leveling", "bed_preheating": "leveling", "bed_prescanning": "leveling",
+               "flow_calibrating": "flow"}
+# Start values until this printer has learned its own (Thomas' U1, 16.12.2026:
+# 11:51 min to the first layer, of which 6:45 bed leveling, PETG, one head, bed warm);
+# flow calibration per head is an estimate until a print with it has been measured
+PREP_DEFAULTS = {"base_s": 305, "leveling_s": 405, "flow_head_s": 120}
 
 
 class PrintMonitorMixin:
@@ -251,6 +260,7 @@ class PrintMonitorMixin:
         meta = self._profile(active)
         pos = _position(vsd, meta)
         duration = stats.get("print_duration")
+        self._track_prep(active)
         self._mark_begin(active, meta, pos, duration)
         factor, prep = self._speed_prior()
         left = estimate_remaining(meta, pos, duration, active.get("estimated_time"),
@@ -295,6 +305,62 @@ class PrintMonitorMixin:
         if at_begin is not None:
             active["slicer_print_s"] = round(at_begin)
         self._save()
+
+    def _track_prep(self, active: dict[str, Any]) -> None:
+        """2.7: seconds of the start sequence in bed leveling and flow calibration (per head).
+
+        From machine_state.action of the normal poll, until the first layer (``begin_s``).
+        The time between two polls (at most 5 min, longer is a gap) counts for the phase
+        of the earlier one. Stored in
+        the active print; at the end it goes into the history (``start_model``).
+        """
+        tick = getattr(self, "_prep_tick", None)
+        if not active or "begin_s" in active:
+            self._prep_tick = None
+            return
+        ms = machine_state(self._poll_status or {}) or {}
+        now = time.monotonic()
+        self._prep_tick = (now, PREP_PHASES.get(ms.get("action") or ""), ms.get("head"))
+        if tick is None or not tick[1]:
+            return
+        phases = active.setdefault("prep_phases", {})
+        phases[tick[1]] = round(phases.get(tick[1], 0.0) + min(now - tick[0], 300.0), 1)
+        if tick[1] == "flow" and isinstance(tick[2], int):
+            heads = phases.setdefault("flow_heads", [])
+            if tick[2] not in heads:
+                heads.append(tick[2])
+
+    def start_model(self) -> dict[str, Any]:
+        """2.7: what a print start costs before the first layer, for planning by end time.
+
+        Learned from the last finished prints (median): the rest of the start sequence
+        (``base_s``), bed leveling (``leveling_s``) and flow calibration per head
+        (``flow_head_s``), plus the speed factor actual / slicer. Defaults until learned.
+        """
+        rows = [h for h in self._history()[:12]
+                if h.get("result") == "complete" and isinstance(h.get("prep_s"), (int, float))]
+        med = (lambda v: sorted(v)[len(v) // 2] if v else None)
+        lev, flow, base = [], [], []
+        for h in rows:
+            ph = h.get("prep_phases") if isinstance(h.get("prep_phases"), dict) else None
+            if ph is None:
+                opts = h.get("options") or {}
+                if not opts.get("bed_leveling") and not opts.get("flow_calibration"):
+                    base.append(h["prep_s"])
+                continue
+            if ph.get("leveling", 0) > 30:
+                lev.append(ph["leveling"])
+            if ph.get("flow", 0) > 10 and ph.get("flow_heads"):
+                flow.append(ph["flow"] / len(ph["flow_heads"]))
+            base.append(max(0.0, h["prep_s"] - ph.get("leveling", 0) - ph.get("flow", 0)))
+        factor, _ = self._speed_prior()
+        values = {"base_s": med(base), "leveling_s": med(lev), "flow_head_s": med(flow)}
+        return {
+            **{k: round(v if v is not None else PREP_DEFAULTS[k]) for k, v in values.items()},
+            "factor": factor or 1.0,
+            # which values come from this printer (False = start value)
+            "learned": {k: v is not None for k, v in values.items()},
+        }
 
     def _speed_prior(self) -> tuple[float | None, float | None]:
         """Median speed factor and start duration of the last finished prints with slicer marks."""

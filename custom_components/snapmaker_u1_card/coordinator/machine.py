@@ -7,6 +7,7 @@ import time
 from typing import Any
 
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 from ..api import MoonrakerError
 from ..i18n import tr
@@ -18,6 +19,7 @@ from ..machine import (
     console_responses,
     filament_gcode,
     flow_gcode,
+    mesh_log_add,
     move_gcode,
     park_gcode,
     pick_gcode,
@@ -355,3 +357,25 @@ class MachineMixin:
         except MoonrakerError as err:
             raise HomeAssistantError(tr(self.hass, f"Drucker lehnt ab: {err}", f"Printer refused: {err}")) from err
         await self._run_gcode(script)
+
+    # ── Bed mesh history (2.7) ─────────────────────────────────────────────
+    def _track_mesh(self, data: Any) -> None:
+        """Note a newly probed bed mesh with date/time; adds when it was measured to the data.
+
+        Costs nothing extra: the mesh comes with the normal poll, only a changed
+        matrix is saved.
+        """
+        mesh = data.bed_mesh
+        if mesh_log_add(self.mesh_log, mesh, dt_util.now().isoformat(timespec="seconds")):
+            _LOGGER.debug("New bed mesh, range %s mm", mesh.get("range"))
+            self._save()
+        if not mesh:
+            return
+        # the loaded mesh may be an older one again (saved profile after a boot)
+        last = next((e for e in self.mesh_log if e.get("matrix") == mesh.get("matrix")), None)
+        if last:
+            mesh["measured_at"] = last["at"]
+            if last.get("first"):
+                mesh["measured_first"] = True  # first mesh seen: probed at this time or earlier
+        mesh["history"] = [{"at": e.get("at"), "range": e.get("range"), "profile": e.get("profile"),
+                            **({"first": True} if e.get("first") else {})} for e in self.mesh_log]

@@ -48,6 +48,7 @@ from ..jobs import (
 )
 from ..live import LiveListener
 from ..machine import (
+    MESH_LOG_MAX,
     find_chamber_heater,
     parse_bed_mesh,
     parse_chamber,
@@ -182,6 +183,11 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._machine_slow: dict[str, Any] = {}        # memory, job queue, CPU: refreshed once a minute
         self._machine_slow_at = -1e9
         self._paxx_health_at = -1e9
+        # 2.7: firmware-config answered 502/timeout – ask again later (monotonic time, 0 = no)
+        self._paxx_retry_at = 0.0
+        self._paxx_retries = 0
+        # 2.7: the last bed meshes with date/time (newest first), for the download
+        self.mesh_log: list[dict[str, Any]] = []
         self._paxx_health: dict[str, Any] = {}
         self._machine_timer: Any = None                # throttles live publishing to once a second
         self._job_totals: dict[str, Any] = {}
@@ -297,6 +303,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             await self.spools.async_refresh()
         extra = stored if isinstance(stored, dict) else {}
         self._live_init(extra)
+        self.mesh_log = [e for e in extra.get("mesh_log") or []
+                         if isinstance(e, dict) and isinstance(e.get("matrix"), list)][:MESH_LOG_MAX]
         self.queue = JobQueue(extra.get("queue"))
         self.schedule_jobs(startup=True)  # 2.4: timers for jobs with a start time
         # 2.4: after every update (new data in place) a due job may start; listener, not inside the update
@@ -379,6 +387,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                     slow["memory_used"] = (round(mem["used"] / mem["total"] * 100, 1), {"unit_of_measurement": "%"})
             except MoonrakerError:
                 pass
+            # 2.7: the firmware-config check failed temporarily – try again (backoff, see _detect_paxx)
+            if self._paxx_retry_at and now >= self._paxx_retry_at:
+                await self._detect_paxx()
             # 2.3: paxx12 – WLAN signal and eMMC wear, every 5 minutes
             if self.firmware.get("variant") == "paxx12" and not (self.firmware.get("paxx") or {}).get("note") \
                     and now - self._paxx_health_at >= 300:
@@ -523,6 +534,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                            "map_table": self._prev.map_table} if self._prev.slots else None,
             "firmware_latest": self.firmware.get("latest"),
             "live_notify": self._live_stored(),
+            "mesh_log": self.mesh_log,
             **({"archive": self.archive.as_stored()} if self.archive else {}),
         }
 
@@ -742,6 +754,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             chamber=parse_chamber(status, self.chamber_heater),
         )
         self._poll_status = status
+        self._track_mesh(data)
         await self._update_machine_extras(print_state)
         data.machine, data.machine_attrs = self._build_machine()
         if print_state in ACTIVE_PRINT_STATES:

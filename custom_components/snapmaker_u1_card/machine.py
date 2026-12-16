@@ -97,6 +97,57 @@ def parse_bed_mesh(bm: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+# ── Bed mesh history (2.7) ─────────────────────────────────────────────────
+MESH_LOG_MAX = 20
+MESH_FIELDS = ("profile", "mesh_min", "mesh_max", "rows", "cols", "matrix", "min", "max", "range", "mean")
+
+
+def mesh_log_add(log: list[dict[str, Any]], mesh: dict[str, Any] | None, at: str) -> bool:
+    """Put a newly probed mesh at the front of ``log`` (newest first); True if added.
+
+    A measurement is a matrix not yet in the log. The same mesh again (HA restart,
+    Klipper loading the saved profile after a boot – also an older one) is no new
+    measurement. ``first`` marks the first mesh ever seen: when it was probed is not known.
+    """
+    if not mesh or not mesh.get("matrix"):
+        return False
+    if any(e.get("matrix") == mesh["matrix"] for e in log):
+        return False
+    entry = {"at": at, **{k: mesh.get(k) for k in MESH_FIELDS}}
+    if not log:
+        entry["first"] = True
+    log.insert(0, entry)
+    del log[MESH_LOG_MAX:]
+    return True
+
+
+def _axis(lo: float | None, hi: float | None, n: int, i: int) -> float | None:
+    if lo is None or hi is None or n < 2:
+        return None
+    return round(lo + (hi - lo) * i / (n - 1), 2)
+
+
+def mesh_csv(log: list[dict[str, Any]]) -> str:
+    """All measurements as CSV, one row per point (spreadsheets read this directly).
+
+    Columns: date/time (ISO, local time of HA), profile, X/Y index from the front
+    left, X/Y position in mm (from mesh_min/mesh_max) and the height in mm.
+    """
+    lines = ["measured_at,profile,x_index,y_index,x_mm,y_mm,z_mm"]
+    for entry in log:
+        lo, hi = entry.get("mesh_min") or [None, None], entry.get("mesh_max") or [None, None]
+        rows = entry.get("matrix") or []
+        for yi, row in enumerate(rows):
+            for xi, z in enumerate(row):
+                x, y = _axis(lo[0], hi[0], len(row), xi), _axis(lo[1], hi[1], len(rows), yi)
+                profile = str(entry.get("profile") or "").replace('"', "'")
+                lines.append(",".join([
+                    str(entry.get("at") or ""), f'"{profile}"', str(xi + 1), str(yi + 1),
+                    "" if x is None else str(x), "" if y is None else str(y), f"{z:.3f}",
+                ]))
+    return "\n".join(lines) + "\n"
+
+
 # ── Top cover (purifier) ───────────────────────────────────────────────────
 PURIFIER_MODES = {0: "idle", 1: "cool", 2: "preheat", 3: "hot"}
 PURIFIER_FANS = ("exhaust", "inner")

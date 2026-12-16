@@ -72,7 +72,7 @@ from .parsing import (
 from .screen_view import ScreenSnapshotView, ScreenTouchView
 from .stats import MAINTENANCE_ITEMS
 from .upload import UploadView
-from .video import GcodeView, TimelapseView
+from .video import DownloadView, GcodeView, MeshView, PushImageView, TimelapseView
 from .voice import async_setup_voice
 from .webrtc_view import WebrtcView
 
@@ -274,6 +274,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     settings_ws.async_register(hass)
     spoolman_ws.async_register(hass)
     hass.http.register_view(GcodeView())
+    hass.http.register_view(DownloadView())
+    hass.http.register_view(MeshView())
+    hass.http.register_view(PushImageView())
     hass.http.register_view(UploadView())
     hass.http.register_view(LayerView())
     hass.http.register_view(TempsView())

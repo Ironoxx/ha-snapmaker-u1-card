@@ -39,6 +39,7 @@ from .machine import PURIFIER_MODES
 from .machine_status import feeder_errors
 from .naming import DEFAULT_DEVICE_NAME, device_name
 from .parsing import average_kw, estimate_cost
+from .video import dl_token
 
 
 async def async_setup_entry(
@@ -354,6 +355,8 @@ class FilesSensor(U1Entity, SensorEntity):
         return {
             "files": files,
             "cost_basis": {"kwh_price": kwh, "avg_kw": kw},
+            # 2.7: start sequence and speed factor for planning by end time (print dialog)
+            "start_model": coord.start_model(),
             # all printable files (name, date, size only): search and folders
             "all": coord.data.all_files,
             "updated": self.coordinator.data.files_updated,
@@ -528,7 +531,9 @@ class TimelapsesSensor(U1Entity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         entry_id = self.coordinator.config_entry.entry_id
         return {
-            "videos": self.coordinator.data.timelapses,
+            # 2.7: "dl" = id for the download link (video.DownloadView)
+            "videos": [{**v, "dl": dl_token(f"{v.get('root')}/{v.get('path')}")}
+                       for v in self.coordinator.data.timelapses],
             "url": f"{VIDEO_URL}/{entry_id}",
             # Playback only while the printer is reachable (the proxy fetches from it)
             "playable": bool(self.coordinator.data.online and not self.coordinator.power_is_off()),
@@ -779,7 +784,7 @@ class BedMeshSensor(U1Entity, SensorEntity):
     _attr_device_class = SensorDeviceClass.DISTANCE
     _attr_native_unit_of_measurement = UnitOfLength.MILLIMETERS
     _attr_suggested_display_precision = 3
-    _unrecorded_attributes = frozenset({"matrix", "mesh_min", "mesh_max", "rows", "cols"})
+    _unrecorded_attributes = frozenset({"matrix", "mesh_min", "mesh_max", "rows", "cols", "history"})
 
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "bed_mesh")

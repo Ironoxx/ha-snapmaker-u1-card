@@ -1,8 +1,14 @@
 /** Files tab: file grid, search/folders, queue and upload. */
 
 import { DOMAIN } from "../const.js";
-import { esc, fmtMin, fmtStart } from "../format.js";
+import { esc, fmtDate, fmtMin, fmtStart } from "../format.js";
 import { tr } from "../i18n.js";
+
+/** 2.7: text for the file search – lower case, without accents, _ - . / as spaces. */
+export function searchText(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/ß/g, "ss").replace(/[_\-./\\()[\],+]+/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export const FilesMixin = (Base) => class extends Base {
   _sectionFiles() {
@@ -46,7 +52,7 @@ export const FilesMixin = (Base) => class extends Base {
         .join("");
       return `
         <button class="file" data-print="${esc(f.path)}" title="${esc(f.path)}"
-          data-fname="${esc((f.name + " " + f.path).toLowerCase())}" data-folder="${esc(folder)}"
+          data-fname="${esc(searchText(f.name + " " + f.path))}" data-folder="${esc(folder)}"
           data-ftime="${Number(f.time) || 0}" data-fmod="${Number(f.modified) || 0}">
           <span class="file-thumb">${thumb}</span>
           <span class="file-name">${esc(f.name)}</span>
@@ -75,12 +81,16 @@ export const FilesMixin = (Base) => class extends Base {
         <button class="chip sm" data-ffolder="" aria-pressed="${fs.folder === ""}">${tr("Alle")}</button>
         ${folders.map((f) => `<button class="chip sm" data-ffolder="${esc(f)}" aria-pressed="${fs.folder === f}"><ha-icon icon="mdi:folder-outline"></ha-icon>${esc(f)}</button>`).join("")}
       </div>` : "";
+    // 2.7 (#search): own clear button – the native one is missing in some WebViews
     return `<div class="ftools">
-        <input type="search" data-fsearch placeholder="${tr("Suchen ({n} Dateien)", { n: all.length || (this._d.files || []).length })}" value="${esc(fs.q)}" />
+        <span class="fsearch-box"><ha-icon icon="mdi:magnify"></ha-icon>
+          <input type="search" data-fsearch enterkeyhint="search" autocomplete="off"
+            placeholder="${tr("Suchen ({n} Dateien)", { n: all.length || (this._d.files || []).length })}" value="${esc(fs.q)}" />
+          <button type="button" class="icon ghost" data-fclear aria-label="${tr("Suche leeren")}"${fs.q ? "" : " hidden"}><ha-icon icon="mdi:close"></ha-icon></button></span>
         <select data-fsort aria-label="${tr("Sortierung")}">
           ${[["new", "Neueste"], ["name", "Name"], ["time", "Druckzeit"]].map(([v, l]) => `<option value="${v}" ${fs.sort === v ? "selected" : ""}>${tr(l)}</option>`).join("")}
         </select>
-      </div>${chips}`;
+      </div>${chips}<div class="t-label fcount" data-fcount hidden></div>`;
   }
 
   _allFiles() {
@@ -89,27 +99,56 @@ export const FilesMixin = (Base) => class extends Base {
     return Array.isArray(a) ? a : [];
   }
 
+  /**
+   * Filter and sort without a rebuild (focus stays). 2.7: works like a file explorer –
+   * every word of the query must appear (any order, case, accents and _ - . ignored),
+   * over ALL files of the printer: the newest as preview tiles, the older ones as plain
+   * tiles below them (opened on click, details loaded then).
+   */
   _filterFiles() {
     const r = this.shadowRoot && this.shadowRoot.getElementById("u1card");
     const grid = r && r.querySelector(".files");
     if (!grid) return;
     const fs = this._fstate || { q: "", sort: "new", folder: "" };
-    const q = fs.q.trim().toLowerCase();
+    const words = searchText(fs.q).split(" ").filter(Boolean);
+    const match = (text) => words.every((w) => text.includes(w));
     const tiles = [...grid.querySelectorAll("button.file")];
     const inFolder = (folder) => !fs.folder || folder === fs.folder || folder.startsWith(fs.folder + "/");
-    tiles.forEach((b) => { b.hidden = !(inFolder(b.dataset.folder || "") && (!q || b.dataset.fname.includes(q))); });
+    let shownTiles = 0;
+    tiles.forEach((b) => {
+      b.hidden = !(inFolder(b.dataset.folder || "") && match(b.dataset.fname));
+      if (!b.hidden) shownTiles += 1;
+    });
     const key = { new: (b) => -Number(b.dataset.fmod), name: (b) => b.dataset.fname, time: (b) => Number(b.dataset.ftime) }[fs.sort];
     tiles.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0)).forEach((b) => grid.appendChild(b));
-    // Matches among older files (without preview), loaded on click
     const more = r.querySelector("[data-fmore]");
+    const count = r.querySelector("[data-fcount]");
+    const clear = r.querySelector("[data-fclear]");
+    if (clear) clear.hidden = !fs.q;
     if (!more) return;
+    const filtering = words.length > 0 || !!fs.folder;
+    // Matches among the older files (without preview), as tiles in the same order
     const shown = new Set(tiles.map((b) => b.dataset.print));
-    const hits = q || fs.folder ? this._allFiles().filter((f) => !shown.has(f.path)
-      && inFolder(f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "")
-      && (!q || f.path.toLowerCase().includes(q))).slice(0, 20) : [];
-    more.innerHTML = hits.length ? `<div class="t-label">${tr("Ältere Dateien")}</div>` + hits.map((f) =>
-      `<button class="ghost" data-fopen="${esc(f.path)}"><ha-icon icon="mdi:file-document-outline"></ha-icon>${esc(f.path)}</button>`).join("") : "";
+    const folderOf = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "");
+    const older = filtering ? this._allFiles().filter((f) => !shown.has(f.path)
+      && inFolder(folderOf(f.path)) && match(searchText(f.path))) : [];
+    const okey = { new: (f) => -Number(f.modified || 0), name: (f) => searchText(f.path), time: () => 0 }[fs.sort];
+    older.sort((a, b) => (okey(a) < okey(b) ? -1 : okey(a) > okey(b) ? 1 : 0));
+    more.innerHTML = older.length ? `<div class="t-label">${tr("Ältere Dateien")}</div>
+      <div class="files">${older.map((f) => {
+        const name = f.path.split("/").pop().replace(/\.(gcode|3mf)$/i, "");
+        const when = f.modified ? fmtDate(new Date(f.modified * 1000).toISOString()) : "";
+        return `<button class="file old" data-fopen="${esc(f.path)}" title="${esc(f.path)}">
+          <span class="file-thumb"><ha-icon icon="mdi:file-document-outline"></ha-icon></span>
+          <span class="file-name">${esc(name)}</span>
+          <span class="file-meta">${esc(when) || "—"}</span></button>`;
+      }).join("")}</div>` : "";
     more.querySelectorAll("[data-fopen]").forEach((b) => b.addEventListener("click", () => this._openOlder(b.dataset.fopen)));
+    if (count) {
+      const n = shownTiles + older.length;
+      count.hidden = !filtering;
+      count.textContent = n ? tr("{n} Treffer", { n }) : tr("Keine Datei gefunden");
+    }
   }
 
   async _openOlder(path) {

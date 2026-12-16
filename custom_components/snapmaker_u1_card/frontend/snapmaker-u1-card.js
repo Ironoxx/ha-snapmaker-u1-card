@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.6.1";
+  var CARD_VERSION = "2.7.0b1";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.dd524390.json",
-    "fr": "fr.184c37f2.json",
-    "it": "it.35cb6915.json",
-    "nl": "nl.5a3365bc.json",
-    "pt": "pt.637e173a.json",
-    "tr": "tr.46e4bdde.json",
-    "zh": "zh.61802dbe.json"
+    "es": "es.c5888f3b.json",
+    "fr": "fr.e6982696.json",
+    "it": "it.ed026243.json",
+    "nl": "nl.ae6bd3e4.json",
+    "pt": "pt.353f6d1a.json",
+    "tr": "tr.cf6f0ceb.json",
+    "zh": "zh.37a04ec3.json"
   };
 
   // frontend/src/i18n.js
@@ -740,6 +740,27 @@
     "Filamentwechsel in ca. {t}": "Filament change in approx. {t}",
     "Schicht {n}": "Layer {n}",
     "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "No display mirror found. The card shows the touchscreen only with paxx12's Extended Firmware (mirror at /screen/).",
+    "Suche leeren": "Clear search",
+    "{n} Treffer": "{n} matches",
+    "Keine Datei gefunden": "No file found",
+    "Geladen seit {t}": "Loaded since {t}",
+    "Gemessen {t}": "Measured {t}",
+    "Alle Messungen als CSV (Tabelle)": "All measurements as CSV (spreadsheet)",
+    "Alle Messungen als JSON": "All measurements as JSON",
+    "Frühere Messungen ({n})": "Earlier measurements ({n})",
+    "seit {t}": "since {t}",
+    "Spanne {v} mm": "Range {v} mm",
+    "Zeit bezieht sich auf": "Time refers to",
+    "Start um": "Start at",
+    "Fertig um ca.": "Done at approx.",
+    "Fertig ca. {end} · Start {start}": "Done approx. {end} · start {start}",
+    "Passt nicht mehr: frühestens fertig ca. {t}.": "Does not fit any more: done at approx. {t} at the earliest.",
+    "Ablauf {m} min": "sequence {m} min",
+    "Bettnivellierung {m} min": "bed leveling {m} min",
+    "Flusskalibrierung {n} × {m} min": "flow calibration {n} × {m} min",
+    "Ungefähr: beruht auf der Slicer-Zeit ({slicer}) plus ca. {prep} für den Druckstart ({parts}).": "Approximate: based on the slicer time ({slicer}) plus approx. {prep} for the print start ({parts}).",
+    "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "The slicer time is adjusted by ×{f} (how accurate this printer has been so far).",
+    "Endzeit (Warteschlange)": "End time (queue)",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -1850,7 +1871,7 @@
       const st = this._ents && this._ents.timelapses && this._st(this._ents.timelapses);
       const a = st && st.attributes;
       if (!a || !Array.isArray(a.videos)) return null;
-      return { videos: a.videos, url: a.url, playable: a.playable !== false, archive: a.archive || null };
+      return { videos: a.videos, url: a.url, playable: a.playable !== false, archive: a.archive || null, entry_id: a.entry_id || null };
     }
     /** Tool changes from the integration's sensors; null without firmware counters. */
     _toolChanges() {
@@ -2834,6 +2855,9 @@
   };
 
   // frontend/src/card/files.js
+  function searchText(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/[_\-./\\()[\],+]+/g, " ").replace(/\s+/g, " ").trim();
+  }
   var FilesMixin = (Base) => class extends Base {
     _sectionFiles() {
       const d = this._d;
@@ -2869,7 +2893,7 @@
         const dots = (f.filaments || []).filter((x) => x.used).slice(0, 8).map((x) => `<i style="background:${esc(x.color || "var(--u1-outline)")}" title="${esc(x.type || "")}"></i>`).join("");
         return `
         <button class="file" data-print="${esc(f.path)}" title="${esc(f.path)}"
-          data-fname="${esc((f.name + " " + f.path).toLowerCase())}" data-folder="${esc(folder)}"
+          data-fname="${esc(searchText(f.name + " " + f.path))}" data-folder="${esc(folder)}"
           data-ftime="${Number(f.time) || 0}" data-fmod="${Number(f.modified) || 0}">
           <span class="file-thumb">${thumb}</span>
           <span class="file-name">${esc(f.name)}</span>
@@ -2897,36 +2921,68 @@
         ${folders.map((f) => `<button class="chip sm" data-ffolder="${esc(f)}" aria-pressed="${fs.folder === f}"><ha-icon icon="mdi:folder-outline"></ha-icon>${esc(f)}</button>`).join("")}
       </div>` : "";
       return `<div class="ftools">
-        <input type="search" data-fsearch placeholder="${tr("Suchen ({n} Dateien)", { n: all.length || (this._d.files || []).length })}" value="${esc(fs.q)}" />
+        <span class="fsearch-box"><ha-icon icon="mdi:magnify"></ha-icon>
+          <input type="search" data-fsearch enterkeyhint="search" autocomplete="off"
+            placeholder="${tr("Suchen ({n} Dateien)", { n: all.length || (this._d.files || []).length })}" value="${esc(fs.q)}" />
+          <button type="button" class="icon ghost" data-fclear aria-label="${tr("Suche leeren")}"${fs.q ? "" : " hidden"}><ha-icon icon="mdi:close"></ha-icon></button></span>
         <select data-fsort aria-label="${tr("Sortierung")}">
           ${[["new", "Neueste"], ["name", "Name"], ["time", "Druckzeit"]].map(([v, l]) => `<option value="${v}" ${fs.sort === v ? "selected" : ""}>${tr(l)}</option>`).join("")}
         </select>
-      </div>${chips}`;
+      </div>${chips}<div class="t-label fcount" data-fcount hidden></div>`;
     }
     _allFiles() {
       const st = this._ents && this._ents.files && this._st(this._ents.files);
       const a = st && st.attributes && st.attributes.all;
       return Array.isArray(a) ? a : [];
     }
+    /**
+     * Filter and sort without a rebuild (focus stays). 2.7: works like a file explorer –
+     * every word of the query must appear (any order, case, accents and _ - . ignored),
+     * over ALL files of the printer: the newest as preview tiles, the older ones as plain
+     * tiles below them (opened on click, details loaded then).
+     */
     _filterFiles() {
       const r = this.shadowRoot && this.shadowRoot.getElementById("u1card");
       const grid = r && r.querySelector(".files");
       if (!grid) return;
       const fs = this._fstate || { q: "", sort: "new", folder: "" };
-      const q = fs.q.trim().toLowerCase();
+      const words = searchText(fs.q).split(" ").filter(Boolean);
+      const match = (text) => words.every((w) => text.includes(w));
       const tiles = [...grid.querySelectorAll("button.file")];
       const inFolder = (folder) => !fs.folder || folder === fs.folder || folder.startsWith(fs.folder + "/");
+      let shownTiles = 0;
       tiles.forEach((b) => {
-        b.hidden = !(inFolder(b.dataset.folder || "") && (!q || b.dataset.fname.includes(q)));
+        b.hidden = !(inFolder(b.dataset.folder || "") && match(b.dataset.fname));
+        if (!b.hidden) shownTiles += 1;
       });
       const key = { new: (b) => -Number(b.dataset.fmod), name: (b) => b.dataset.fname, time: (b) => Number(b.dataset.ftime) }[fs.sort];
       tiles.sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0).forEach((b) => grid.appendChild(b));
       const more = r.querySelector("[data-fmore]");
+      const count = r.querySelector("[data-fcount]");
+      const clear = r.querySelector("[data-fclear]");
+      if (clear) clear.hidden = !fs.q;
       if (!more) return;
+      const filtering = words.length > 0 || !!fs.folder;
       const shown = new Set(tiles.map((b) => b.dataset.print));
-      const hits = q || fs.folder ? this._allFiles().filter((f) => !shown.has(f.path) && inFolder(f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "") && (!q || f.path.toLowerCase().includes(q))).slice(0, 20) : [];
-      more.innerHTML = hits.length ? `<div class="t-label">${tr("Ältere Dateien")}</div>` + hits.map((f) => `<button class="ghost" data-fopen="${esc(f.path)}"><ha-icon icon="mdi:file-document-outline"></ha-icon>${esc(f.path)}</button>`).join("") : "";
+      const folderOf = (p) => p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+      const older = filtering ? this._allFiles().filter((f) => !shown.has(f.path) && inFolder(folderOf(f.path)) && match(searchText(f.path))) : [];
+      const okey = { new: (f) => -Number(f.modified || 0), name: (f) => searchText(f.path), time: () => 0 }[fs.sort];
+      older.sort((a, b) => okey(a) < okey(b) ? -1 : okey(a) > okey(b) ? 1 : 0);
+      more.innerHTML = older.length ? `<div class="t-label">${tr("Ältere Dateien")}</div>
+      <div class="files">${older.map((f) => {
+        const name = f.path.split("/").pop().replace(/\.(gcode|3mf)$/i, "");
+        const when = f.modified ? fmtDate(new Date(f.modified * 1e3).toISOString()) : "";
+        return `<button class="file old" data-fopen="${esc(f.path)}" title="${esc(f.path)}">
+          <span class="file-thumb"><ha-icon icon="mdi:file-document-outline"></ha-icon></span>
+          <span class="file-name">${esc(name)}</span>
+          <span class="file-meta">${esc(when) || "—"}</span></button>`;
+      }).join("")}</div>` : "";
       more.querySelectorAll("[data-fopen]").forEach((b) => b.addEventListener("click", () => this._openOlder(b.dataset.fopen)));
+      if (count) {
+        const n = shownTiles + older.length;
+        count.hidden = !filtering;
+        count.textContent = n ? tr("{n} Treffer", { n }) : tr("Keine Datei gefunden");
+      }
     }
     async _openOlder(path) {
       try {
@@ -4057,7 +4113,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         v.file,
         async () => {
           const res = await this._hass.callWS({ type: "media_source/resolve_media", media_content_id: v.media_id, expires: 3600 });
-          return { url: res.url, poster: v.poster_url || "" };
+          return { url: res.url, poster: v.poster_url || "", dl: await this._dlUrl("ar", v.dl) };
         }
       );
     }
@@ -4073,6 +4129,22 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       this._sigs.set(path, { url, until: Date.now() + 50 * 60 * 1e3 });
       return url;
     }
+    /**
+     * 2.7: download link – an ASCII id instead of the file name, absolute and signed. The
+     * companion app passes downloads to Android's download manager, which re-encoded the
+     * file name and broke the signature ("<Unnamed> – download failed"). Null for an older
+     * integration without ids: the player URL is used then, as before.
+     */
+    async _dlUrl(kind, id) {
+      const entry = this._d.timelapses && this._d.timelapses.entry_id;
+      if (!id || !entry) return null;
+      const url = await this._signed(`/api/${DOMAIN}/download/${entry}/${kind}/${id}`);
+      try {
+        return new URL(url, window.location.href).href;
+      } catch (_e) {
+        return url;
+      }
+    }
     _videoPath(v, file) {
       const tl = this._d.timelapses;
       return `${tl.url}/${encodeURIComponent(v.root)}/${file.split("/").map(encodeURIComponent).join("/")}`;
@@ -4087,7 +4159,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       }
       this._showVideo(v.name, fmtDate(v.recorded), v.path.split("/").pop(), async () => ({
         url: await this._signed(this._videoPath(v, v.path)),
-        poster: v.poster_url || v.thumb_url || ""
+        poster: v.poster_url || v.thumb_url || "",
+        dl: await this._dlUrl("tl", v.dl)
       }));
     }
     async _showVideo(title, sub, fileName, source) {
@@ -4124,11 +4197,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         else dlg.setAttribute("open", "");
       }
       try {
-        const { url, poster } = await source();
+        const { url, poster, dl } = await source();
         const box = dlg.querySelector(".vid-box");
         if (!box) return;
         box.innerHTML = `<video controls autoplay playsinline preload="metadata" ${poster ? `poster="${esc(poster)}"` : ""} src="${esc(url)}"></video>`;
-        dlg.querySelector("[data-dl]").setAttribute("href", url);
+        dlg.querySelector("[data-dl]").setAttribute("href", dl || url);
       } catch (err) {
         const box = dlg.querySelector(".vid-box");
         if (box) box.innerHTML = `<div class="dlg-error"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc(err && err.message || tr("Video nicht abrufbar"))}</div>`;
@@ -5571,6 +5644,15 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .mesh-val { font-size: 9.5px; font-weight: 600; fill: var(--u1-on); font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
   .mesh-val.strong { fill: #fff; }
   .mesh .tlegend i { height: 10px; width: 10px; opacity: .7; }
+  /* 2.7: measured at, download, earlier measurements */
+  .mesh-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .mesh-dl { display: inline-flex; gap: 8px; margin-left: auto; }
+  .mesh-dl button { height: 32px; padding: 0 14px; }
+  .mesh-older { margin-top: 6px; }
+  .mesh-older summary { cursor: pointer; padding: 4px 0; }
+  .mesh-list { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+  .mesh-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums;
+    padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--u1-outline) 40%, transparent); }
   .con-log {
     max-height: 220px; min-height: 64px; overflow-y: auto; padding: 8px 10px; border-radius: var(--u1-r-s);
     background: var(--u1-panel-high); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere;
@@ -5612,9 +5694,19 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     border: 1px solid var(--u1-outline); background: var(--u1-panel-high); color: var(--u1-on); font: inherit;
   }
   .ftools select { flex: 0 0 auto; }
+  /* 2.7: search box with icon and clear button; hidden tiles really disappear
+     (button { display: inline-flex } would otherwise override [hidden]) */
+  .fsearch-box { position: relative; flex: 1 1 160px; min-width: 0; display: flex; align-items: center; }
+  .fsearch-box > ha-icon { position: absolute; left: 9px; --mdc-icon-size: 18px; color: var(--u1-on-variant); pointer-events: none; }
+  .ftools .fsearch-box input[type=search] { flex: 1 1 auto; padding: 0 36px 0 32px; }
+  .ftools .fsearch-box input[type=search]::-webkit-search-cancel-button { display: none; }
+  .fsearch-box [data-fclear] { position: absolute; right: 2px; height: 32px; width: 32px; min-width: 32px; padding: 0; }
+  .fsearch-box [data-fclear][hidden] { display: none; }
+  button.file[hidden] { display: none; }
+  button.file.old .file-thumb ha-icon { --mdc-icon-size: 32px; opacity: .7; }
+  .fcount[hidden] { display: none; }
   .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .files-more { display: flex; flex-direction: column; gap: 4px; }
-  .files-more button { justify-content: flex-start; text-align: left; }
+  .files-more { display: flex; flex-direction: column; gap: 8px; }
   dialog.u1photo { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 92vh; overflow: visible; }
   dialog.u1photo::backdrop { background: rgba(0,0,0,.8); }
   dialog.u1photo img { display: block; max-width: 96vw; max-height: 92vh; border-radius: var(--u1-r-m); object-fit: contain; cursor: zoom-out; }
@@ -6450,7 +6542,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           const l = this._st(this._ents.liveNotify);
           return l ? `${l.state}${l.attributes.sent_today}${(l.attributes.targets || []).length}` : "";
         })(),
-        d.mesh ? `m${d.mesh.profile}${d.mesh.range}${d.mesh.mean}${d.mesh.cols}x${d.mesh.rows}` : "nomesh",
+        d.mesh ? `m${d.mesh.profile}${d.mesh.range}${d.mesh.mean}${d.mesh.cols}x${d.mesh.rows}${d.mesh.measured_at || ""}${(d.mesh.history || []).length}` : "nomesh",
         d.cover ? `cover${d.cover.mode}` : "nocover",
         d.chamber ? `ch${d.chamber.filter !== null && d.chamber.filter !== void 0}` : "noch",
         `f${this._ents.flow && d.flow !== null}`,
@@ -6473,6 +6565,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         );
       }
       this._renderKey = key;
+      const act = this.shadowRoot && this.shadowRoot.activeElement;
+      this._fsFocus = act && act.matches && act.matches("[data-fsearch]") ? act.selectionStart ?? null : void 0;
       const card = this._root(true);
       const html = this._body();
       if (!this._rebuildAroundCamera(card, html)) {
@@ -6741,6 +6835,13 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           fs.q = fsearch.value;
           this._filterFiles();
         });
+        const fclear = r.querySelector("[data-fclear]");
+        if (fclear) fclear.addEventListener("click", () => {
+          fs.q = "";
+          fsearch.value = "";
+          this._filterFiles();
+          fsearch.focus();
+        });
         r.querySelector("[data-fsort]").addEventListener("change", (e) => {
           fs.sort = e.target.value;
           this._filterFiles();
@@ -6751,6 +6852,14 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           this._filterFiles();
         }));
         this._filterFiles();
+        if (this._fsFocus !== void 0) {
+          fsearch.focus();
+          if (this._fsFocus !== null) try {
+            fsearch.setSelectionRange(this._fsFocus, this._fsFocus);
+          } catch (_e) {
+          }
+          this._fsFocus = void 0;
+        }
       }
       r.querySelectorAll(".hist-thumb img").forEach((img) => img.addEventListener("error", () => {
         img.replaceWith(Object.assign(document.createElement("ha-icon"), { icon: "mdi:printer-3d" }));
@@ -7198,6 +7307,23 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     const min = Math.round((d - now) / 6e4);
     return min > 0 ? tr("Start: {day} {time} (in {span})", { day: dayWord(d, now), time, span: span(min) }) : tr("Start: {day} {time}", { day: dayWord(d, now), time });
   }
+  function planDuration(slicerS, { leveling, flow, heads }, model) {
+    if (!(slicerS > 0)) return null;
+    const m = { base_s: 305, leveling_s: 405, flow_head_s: 120, factor: 1, ...model || {} };
+    const factor = m.factor > 0.3 && m.factor < 3 ? m.factor : 1;
+    const parts = { base: m.base_s, leveling: leveling ? m.leveling_s : 0, flow: flow ? m.flow_head_s * Math.max(1, heads || 1) : 0 };
+    const prep = parts.base + parts.leveling + parts.flow;
+    return { total: Math.round(slicerS * factor + prep), prep, parts, factor, heads: Math.max(1, heads || 1), slicer: slicerS };
+  }
+  function planStart(endKey, totalS) {
+    const end = parseLocal(endKey);
+    if (!end || !(totalS > 0)) return "";
+    return localKey(new Date(end.getTime() - Math.ceil(totalS / 60) * 6e4));
+  }
+  function clock(d, now) {
+    const t = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return dayOffset(d, now) === 0 ? t : `${dayWord(d, now)} ${t}`;
+  }
   var whenPast = (v, now = /* @__PURE__ */ new Date()) => {
     const d = parseLocal(v);
     return !!d && d <= now;
@@ -7270,24 +7396,51 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       <div class="cal-grid">${names.join("")}${cells}</div>
     </div>`;
   }
-  function whenHtml(g, { canAfter, latest, busy }) {
+  function whenHtml(g, { canAfter, latest, busy, plan }) {
     const now = /* @__PURE__ */ new Date();
     const d = parseLocal(g.startAt);
     const dis = busy ? "disabled" : "";
-    const quick = quickPicks(now).map((q) => `<button type="button" class="chip" data-whenq="${q.value}"
+    const endMode = !!(g.endMode && plan && !latest && !g.afterPrev);
+    const fits = (v) => !endMode || parseLocal(planStart(v, plan.total)) > now;
+    const quick = quickPicks(now).filter((q) => fits(q.value)).map((q) => `<button type="button" class="chip" data-whenq="${q.value}"
       aria-pressed="${!g.afterPrev && g.startAt === q.value}" ${dis}>${esc(q.label)}</button>`).join("");
+    const modes = plan && !latest && !g.afterPrev ? `<div class="chips when-mode" role="radiogroup" aria-label="${tr("Zeit bezieht sich auf")}">
+      <button type="button" class="chip" data-whenmode="start" aria-pressed="${!endMode}" ${dis}><ha-icon icon="mdi:play-outline"></ha-icon>${tr("Start um")}</button>
+      <button type="button" class="chip" data-whenmode="end" aria-pressed="${endMode}" ${dis}><ha-icon icon="mdi:flag-checkered"></ha-icon>${tr("Fertig um ca.")}</button>
+    </div>` : "";
     const after = canAfter ? `<button type="button" class="chip" data-whenafter aria-pressed="${!!g.afterPrev}" ${dis}>
       <ha-icon icon="mdi:transfer-right"></ha-icon>${tr("Direkt danach")}</button>` : "";
     const own = `<button type="button" class="chip" data-whenown aria-pressed="${!!(g.whenOpen && !g.afterPrev)}" ${dis}>
       <ha-icon icon="mdi:clock-edit-outline"></ha-icon>${tr("Eigene Zeit")}</button>`;
     let body = "";
     if (d && !g.afterPrev) {
-      body += `<div class="when-sum${whenPast(g.startAt, now) ? " past" : ""}" data-whensum>
-        <ha-icon icon="mdi:calendar-clock"></ha-icon>
-        <button type="button" class="when-edit" data-whenown ${dis}>${esc(whenSummary(g.startAt, now))}</button>
+      const startKey = endMode ? planStart(g.startAt, plan.total) : g.startAt;
+      const late = whenPast(startKey, now);
+      const text = endMode ? tr("Fertig ca. {end} · Start {start}", { end: clock(d, now), start: clock(parseLocal(startKey), now) }) : whenSummary(g.startAt, now);
+      body += `<div class="when-sum${late ? " past" : ""}" data-whensum>
+        <ha-icon icon="${endMode ? "mdi:flag-checkered" : "mdi:calendar-clock"}"></ha-icon>
+        <button type="button" class="when-edit" data-whenown ${dis}>${esc(text)}</button>
         <button type="button" class="icon ghost" data-whenclear title="${tr("Startzeit entfernen")}" ${dis}><ha-icon icon="mdi:close"></ha-icon></button>
       </div>`;
-      if (whenPast(g.startAt, now)) body += `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Diese Zeit ist schon vorbei.")}</div>`;
+      if (late && endMode && !whenPast(g.startAt, now)) {
+        const first = new Date(now.getTime() + Math.ceil(plan.total / 60) * 6e4);
+        body += `<div class="map-issue" style="color:var(--u1-error)" data-whenlate><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Passt nicht mehr: frühestens fertig ca. {t}.", { t: clock(first, now) })}</div>`;
+      } else if (late) {
+        body += `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Diese Zeit ist schon vorbei.")}</div>`;
+      }
+    }
+    if (endMode) {
+      const p = plan.parts;
+      const parts = [
+        p.base ? tr("Ablauf {m} min", { m: Math.round(p.base / 60) }) : "",
+        p.leveling ? tr("Bettnivellierung {m} min", { m: Math.round(p.leveling / 60) }) : "",
+        p.flow ? tr("Flusskalibrierung {n} × {m} min", { n: plan.heads, m: Math.round(p.flow / plan.heads / 60) }) : ""
+      ].filter(Boolean).join(", ");
+      body += `<div class="t-label" data-whenplan>${esc(tr("Ungefähr: beruht auf der Slicer-Zeit ({slicer}) plus ca. {prep} für den Druckstart ({parts}).", {
+        slicer: span(Math.round(plan.slicer / 60)),
+        prep: span(Math.round(plan.prep / 60)),
+        parts
+      }))}${Math.abs(plan.factor - 1) >= 0.03 ? ` ${esc(tr("Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).", { f: plan.factor.toFixed(2).replace(".", ",") }))}` : ""}</div>`;
     }
     if (g.whenOpen && !g.afterPrev) {
       const sel = d || new Date(now.getTime() + 36e5);
@@ -7317,22 +7470,35 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     return `<div class="when" data-when>
       <div class="pause-in when-label"><ha-icon icon="mdi:clock-outline"></ha-icon>
-        <span>${latest ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span></div>
+        <span>${latest ? tr("Spätestens um (optional)") : endMode ? tr("Endzeit (Warteschlange)") : tr("Startzeit (Warteschlange)")}</span></div>
+      ${modes}
       <div class="chips">${quick}${after}${own}</div>
       ${body}
     </div>`;
   }
-  function wireWhen(root, g, render) {
+  function wireWhen(root, g, render, plan = null) {
     const q = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (ev) => {
       ev.preventDefault();
       fn(el);
     }));
     const base2 = () => parseLocal(g.startAt) || (() => {
-      const d = new Date(Date.now() + 36e5);
+      const ahead = g.endMode && plan ? (Math.ceil(plan.total / 60) + 15) * 6e4 : 36e5;
+      const d = new Date(Date.now() + ahead);
       d.setSeconds(0, 0);
       d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5);
       return d;
     })();
+    q("[data-whenmode]", (el) => {
+      const end2 = el.dataset.whenmode === "end";
+      if (end2 === !!g.endMode) return;
+      if (g.startAt && plan) {
+        const d = parseLocal(g.startAt);
+        const ms = Math.ceil(plan.total / 60) * 6e4;
+        g.startAt = localKey(new Date(d.getTime() + (end2 ? ms : -ms)));
+      }
+      g.endMode = end2;
+      render();
+    });
     q("[data-whenq]", (el) => {
       g.afterPrev = false;
       g.startAt = el.dataset.whenq;
@@ -7494,6 +7660,18 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       return null;
     }
     /** 2.5: start conditions set up in the integration ({cheap: {limit, entity}, pv: {entity, need_w}}). */
+    /** 2.7: expected duration of the dialog's print (when.js planDuration) or null. */
+    _planFor(g) {
+      const st = this._ents && this._ents.files && this._st(this._ents.files);
+      const model = st && st.attributes && st.attributes.start_model;
+      const heads = new Set(g.used.map((f) => g.map[f.index]).filter((v) => v !== void 0 && v !== null)).size;
+      return planDuration(g.file.time, { leveling: g.prefs.bed_leveling, flow: g.prefs.flow_calibration, heads }, model);
+    }
+    /** 2.7: the start key to plan with – the picked time, or the start for the wanted end. */
+    _planStartKey(g, plan, latest) {
+      if (!g.startAt) return "";
+      return g.endMode && plan && !latest && !g.afterPrev ? planStart(g.startAt, plan.total) : g.startAt;
+    }
     _queueConds() {
       const st = this._ents && this._ents.queue && this._st(this._ents.queue);
       const c = st && st.attributes && st.attributes.start_when;
@@ -7543,7 +7721,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         const path = `/api/${DOMAIN}/gcode/${entry}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
         const url = await this._signed(path);
         const a = document.createElement("a");
-        a.href = url;
+        try {
+          a.href = new URL(url, window.location.href).href;
+        } catch (_e) {
+          a.href = url;
+        }
         a.download = f.path.split("/").pop();
         a.rel = "noopener";
         this.shadowRoot.appendChild(a);
@@ -7584,6 +7766,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         confirmed: false,
         // 2.4: optional start time for the queue ("YYYY-MM-DDTHH:MM", browser time) and the bed question then
         startAt: "",
+        // 2.7: startAt is the wanted end ("Fertig um ca."), the start follows from planDuration
+        endMode: false,
         confirmBed: true,
         // 2.4.0b4: "right after" the running/previous print (queue_add after_prev), always with the bed question
         afterPrev: false,
@@ -7790,7 +7974,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         host.innerHTML = `<dialog class="u1dlg" aria-label="${tr("Druck starten")}"></dialog>`;
         this._dlgEl = host.querySelector("dialog");
         this._dlgEl.addEventListener("close", () => {
-          this._dlg = null;
+          if (!this._dlgEl.open) this._dlg = null;
         });
         this._dlgEl.addEventListener("cancel", (e) => {
           if (this._dlg && this._dlg.busy) e.preventDefault();
@@ -7814,8 +7998,10 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const conds = hasQueue ? this._queueConds() : {};
       const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
       const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
-      const pastAt = hasQueue && !afterPrev && whenPast(g.startAt);
-      const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1e3, f.time) : null;
+      const plan = this._planFor(g);
+      const startKey = this._planStartKey(g, plan, !!when);
+      const pastAt = hasQueue && !afterPrev && whenPast(startKey);
+      const overlap = hasQueue && startKey && !afterPrev ? this._planOverlap(Date.parse(startKey) / 1e3, f.time) : null;
       const meta = [];
       if (f.time) meta.push(fmtMin(f.time / 60));
       if (f.weight) meta.push(`${Math.round(f.weight)} g`);
@@ -7918,7 +8104,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         </label>
         ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>
           <div class="dlg-note" data-tone="warn" data-expwarn><ha-icon icon="mdi:flask-outline"></ha-icon>${tr("Experimentell: hängt von deinen Preis- bzw. PV-Sensoren ab. Prüfe die ersten Starts selbst und setze am besten eine späteste Startzeit.")}</div>` : ""}` : ""}
-        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy }) : ""}
+        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy, plan }) : ""}
         ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name ? tr("Überschneidet sich mit „{name}“ (bis {until}). Der Auftrag wartet dann, bis der Drucker frei ist, und fragt nach dem Druckbett.", overlap) : tr("Der laufende Druck ist erst gegen {until} fertig. Der Auftrag wartet dann und fragt nach dem Druckbett.", overlap))}</div>` : ""}
         ${planned && !afterPrev ? `<div class="bed-ask" role="radiogroup" aria-label="${tr("Druckbett")}">
@@ -7952,6 +8138,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       }));
       el.querySelectorAll("[data-pref]").forEach((c) => c.addEventListener("change", () => {
         g.prefs[c.dataset.pref] = c.checked;
+        if (g.endMode && c.dataset.pref !== "timelapse") this._renderDialog();
       }));
       const conf = el.querySelector("[data-confirm]");
       if (conf) conf.addEventListener("change", () => {
@@ -7983,7 +8170,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       if (det) det.addEventListener("toggle", () => {
         g.settingsOpen = det.open;
       });
-      wireWhen(el, g, () => this._renderDialog());
+      wireWhen(el, g, () => this._renderDialog(), this._planFor(g));
       const swhen = el.querySelector("[data-startwhen]");
       if (swhen) swhen.addEventListener("change", () => {
         g.startWhen = swhen.value;
@@ -8042,8 +8229,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           data.start_when = g.startWhen;
           data.confirm_bed = !!g.confirmBed;
         }
-        if (g.startAt) {
-          const at = new Date(g.startAt);
+        const startKey = this._planStartKey(g, this._planFor(g), !!(g.startWhen && conds[g.startWhen]));
+        if (startKey) {
+          const at = new Date(startKey);
           if (!Number.isNaN(at.getTime())) {
             data.start_at = at.toISOString();
             data.confirm_bed = !!g.confirmBed;
@@ -8587,8 +8775,53 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
             ${this._stat(tr("Höchster (mm)"), num(m.max, 3))}
             ${this._stat(tr("Messpunkte"), `${m.cols} × ${m.rows}`)}
           </div>
-          <div class="mesh">${this._meshSvg(m)}</div>` : `<div class="t-label">${tr("Kein Höhenprofil geladen. Es entsteht bei einem Druckstart mit Bettnivellierung.")}</div>`}
+          <div class="mesh">${this._meshSvg(m)}</div>
+          ${this._meshHistory(m)}` : `<div class="t-label">${tr("Kein Höhenprofil geladen. Es entsteht bei einem Druckstart mit Bettnivellierung.")}</div>`}
       </section>`;
+    }
+    /**
+     * 2.7: when the mesh was probed, earlier measurements (spread) and the download of
+     * all of them as CSV (spreadsheet) or JSON – from the integration's history.
+     */
+    _meshHistory(m) {
+      const hist = Array.isArray(m.history) ? m.history : [];
+      if (!m.measured_at && !hist.length) return "";
+      const when = m.measured_at ? m.measured_first ? tr("Geladen seit {t}", { t: fmtDate(m.measured_at) }) : tr("Gemessen {t}", { t: fmtDate(m.measured_at) }) : "";
+      const older = hist.slice(1);
+      return `
+      <div class="mesh-foot">
+        ${when ? `<span class="t-label">${esc(when)}</span>` : ""}
+        <span class="mesh-dl">
+          <button type="button" class="tonal" data-meshdl="csv" title="${tr("Alle Messungen als CSV (Tabelle)")}"><ha-icon icon="mdi:download"></ha-icon>CSV</button>
+          <button type="button" class="outline" data-meshdl="json" title="${tr("Alle Messungen als JSON")}"><ha-icon icon="mdi:code-json"></ha-icon>JSON</button>
+        </span>
+      </div>
+      ${older.length ? `<details class="mesh-older">
+        <summary class="t-label">${tr("Frühere Messungen ({n})", { n: older.length })}</summary>
+        <div class="mesh-list">${older.map((e) => `<div class="mesh-row"><span>${esc(e.first ? tr("seit {t}", { t: fmtDate(e.at) }) : fmtDate(e.at))}</span>
+          <span class="t-label">${tr("Spanne {v} mm", { v: num(e.range, 3) })}</span></div>`).join("")}</div>
+      </details>` : ""}`;
+    }
+    /** 2.7: download of the stored measurements (signed, absolute for the Android download manager). */
+    async _meshDownload(fmt) {
+      const entry = this._entryData().config_entry_id;
+      if (!entry) return;
+      try {
+        const url = await this._signed(`/api/${DOMAIN}/mesh/${entry}/${fmt}`);
+        const a = document.createElement("a");
+        try {
+          a.href = new URL(url, window.location.href).href;
+        } catch (_e) {
+          a.href = url;
+        }
+        a.download = `u1-bed-mesh.${fmt}`;
+        a.rel = "noopener";
+        this.shadowRoot.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (_e) {
+        this._toast(tr("Download fehlgeschlagen"));
+      }
     }
     /**
      * Heatmap of the probed points. Rows run along Y with the first row at the
@@ -8797,6 +9030,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     /** Console form, input history (arrow keys) and the draft surviving a rebuild. */
     _wireMachine(r) {
+      r.querySelectorAll("[data-meshdl]").forEach((b) => b.addEventListener("click", () => this._meshDownload(b.dataset.meshdl)));
       const form = r.querySelector("[data-conform]");
       if (form) {
         const inp = form.querySelector("[data-conin]");
@@ -11179,6 +11413,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     connectedCallback() {
       document.addEventListener("visibilitychange", this._onVis);
+      this._fixDialogs();
       if (!this._langOff) this._langOff = onLangLoaded(() => {
         this._renderKey = null;
         if (this._hass) this.hass = this._hass;
@@ -11213,6 +11448,31 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         if (this._lvTick % 10 === 1) this._tickTemps();
       }, 1e3);
       this._tickCamera();
+    }
+    /**
+     * 2.7: HA moves cards around (masonry relayout, app back in the foreground, back
+     * gesture on the phone). A modal <dialog> taken out of the page loses its modal state
+     * but stays open – it then hung inline at the end of the card (print dialog after
+     * "reprint" from the history). Close such dialogs; a print dialog that is sending
+     * right now comes back as a modal instead.
+     */
+    _fixDialogs() {
+      if (!this.shadowRoot) return;
+      this.shadowRoot.querySelectorAll("dialog[open]").forEach((d) => {
+        let modal;
+        try {
+          modal = d.matches(":modal");
+        } catch (_e) {
+          return;
+        }
+        if (modal) return;
+        if (d === this._dlgEl && this._dlg && this._dlg.busy && typeof d.showModal === "function") {
+          d.close();
+          d.showModal();
+        } else {
+          d.close();
+        }
+      });
     }
     disconnectedCallback() {
       document.removeEventListener("visibilitychange", this._onVis);

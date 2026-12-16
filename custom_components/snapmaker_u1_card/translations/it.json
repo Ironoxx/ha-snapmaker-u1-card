@@ -73,6 +73,8 @@
               "camera_wake": "Tieni attiva la telecamera",
               "live_notify_budget": "Notifica di avanzamento: aggiornamenti al giorno",
               "live_notify_image": "Notifica di avanzamento: immagine della telecamera",
+              "live_notify_local": "Notifica di avanzamento: più spesso a casa (push locale)",
+              "notify_image_info": "Informazioni nell'immagine della fotocamera",
               "notify_click_url": "Apri al tocco"
             },
             "data_description": {
@@ -84,6 +86,8 @@
               "camera_wake": "Invia camera.start_monitor ogni 10 s come l’app Snapmaker. Serve se l’immagine si blocca con il firmware originale; il firmware modificato di solito non ne ha bisogno.",
               "live_notify_budget": "Limite massimo per la notifica di avanzamento continua (Android) al giorno e per telefono. L’app Companion consente circa 500 push al giorno; i messaggi di fine, errore e pausa non contano qui.",
               "live_notify_image": "Mostra l’immagine della telecamera quando la notifica di avanzamento è espansa (aggiornata a ogni avanzamento, nessun push extra).",
+              "live_notify_local": "I telefoni collegati direttamente a Home Assistant (app companion con connessione persistente) ricevono l'avanzamento a ogni punto percentuale, al massimo una volta al minuto – tramite la connessione locale, senza contare nel limite giornaliero. Fuori casa valgono i limiti normali.",
+              "notify_image_info": "Scrive avanzamento, strato, tempo rimanente e fine, testina, temperature e la prossima pausa nell'immagine della fotocamera delle notifiche. L'immagine viene preparata solo quando parte una notifica.",
               "notify_click_url": "Percorso della dashboard o URL aperto al tocco di una notifica, es. /dashboard-printer/0 o /lovelace/printer. Vuoto = predefinito dell’app."
             }
           },
@@ -235,6 +239,8 @@
           "camera_wake": "Tieni attiva la telecamera",
           "live_notify_budget": "Notifica di avanzamento: aggiornamenti al giorno",
           "live_notify_image": "Notifica di avanzamento: immagine della telecamera",
+          "live_notify_local": "Notifica di avanzamento: più spesso a casa (push locale)",
+          "notify_image_info": "Informazioni nell'immagine della fotocamera",
           "notify_click_url": "Apri al tocco"
         },
         "data_description": {
@@ -246,6 +252,8 @@
           "camera_wake": "Invia camera.start_monitor ogni 10 s come l’app Snapmaker. Serve se l’immagine si blocca con il firmware originale; il firmware modificato di solito non ne ha bisogno.",
           "live_notify_budget": "Limite massimo per la notifica di avanzamento continua (Android) al giorno e per telefono. L’app Companion consente circa 500 push al giorno; i messaggi di fine, errore e pausa non contano qui.",
           "live_notify_image": "Mostra l’immagine della telecamera quando la notifica di avanzamento è espansa (aggiornata a ogni avanzamento, nessun push extra).",
+          "live_notify_local": "I telefoni collegati direttamente a Home Assistant (app companion con connessione persistente) ricevono l'avanzamento a ogni punto percentuale, al massimo una volta al minuto – tramite la connessione locale, senza contare nel limite giornaliero. Fuori casa valgono i limiti normali.",
+          "notify_image_info": "Scrive avanzamento, strato, tempo rimanente e fine, testina, temperature e la prossima pausa nell'immagine della fotocamera delle notifiche. L'immagine viene preparata solo quando parte una notifica.",
           "notify_click_url": "Percorso della dashboard o URL aperto al tocco di una notifica, es. /dashboard-printer/0 o /lovelace/printer. Vuoto = predefinito dell’app."
         }
       },
@@ -342,6 +350,8 @@
               "camera_wake": "Tieni attiva la telecamera",
               "live_notify_budget": "Notifica di avanzamento: aggiornamenti al giorno",
               "live_notify_image": "Notifica di avanzamento: immagine",
+              "live_notify_local": "Notifica di avanzamento: più spesso a casa (push locale)",
+              "notify_image_info": "Informazioni nell'immagine della fotocamera",
               "notify_click_url": "Apri al tocco"
             },
             "data_description": {
@@ -353,6 +363,8 @@
               "camera_wake": "Invia camera.start_monitor ogni 10 s come l’app Snapmaker. Serve se l’immagine si blocca con il firmware originale; il firmware modificato di solito non ne ha bisogno.",
               "live_notify_budget": "Limite massimo per la notifica di avanzamento continua (Android) al giorno e per telefono. L’app Companion consente circa 500 push al giorno; i messaggi di fine, errore e pausa non contano qui.",
               "live_notify_image": "Immagine quando la notifica di avanzamento è espansa: immagine della telecamera (aggiornata a ogni avanzamento) o anteprima del modello dello slicer. Nessun push extra.",
+              "live_notify_local": "I telefoni collegati direttamente a Home Assistant (app companion con connessione persistente) ricevono l'avanzamento a ogni punto percentuale, al massimo una volta al minuto – tramite la connessione locale, senza contare nel limite giornaliero. Fuori casa valgono i limiti normali.",
+              "notify_image_info": "Scrive avanzamento, strato, tempo rimanente e fine, testina, temperature e la prossima pausa nell'immagine della fotocamera delle notifiche. L'immagine viene preparata solo quando parte una notifica.",
               "notify_click_url": "Percorso della dashboard o URL aperto al tocco di una notifica, es. /dashboard-printer/0 o /lovelace/printer. Vuoto = predefinito dell’app."
             }
           },

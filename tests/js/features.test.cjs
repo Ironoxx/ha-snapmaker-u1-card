@@ -267,6 +267,43 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   }
   D().querySelector('[data-dlg="cancel"]').click();
 
+  // 5b2. 2.7: "Fertig um ca." – start = end − (slicer time × factor + start sequence)
+  states["sensor.snapmaker_u1_card_druckdateien"].attributes.start_model =
+    { base_s: 300, leveling_s: 420, flow_head_s: 120, factor: 1, learned: { base_s: true } };
+  card.hass = hass();
+  R().querySelector('[data-print="box.gcode"]').click();
+  D().querySelector('[data-whenmode="end"]').click();
+  assert.strictEqual(D().querySelector('[data-whenmode="end"]').getAttribute("aria-pressed"), "true");
+  assert.match(text(D().querySelector("[data-whenplan]")), /Slicer-Zeit \(1 h\) plus ca\. 5 min für den Druckstart \(Ablauf 5 min\)/);
+  D().querySelector("[data-whenown]").click();
+  [...D().querySelectorAll("[data-whenday]")][2].click();
+  tap(37, 72); tap(121, 214); // end 22:30 the day after tomorrow
+  assert.match(text(D().querySelector("[data-whensum]")), /Fertig ca\. übermorgen 22:30 · Start übermorgen 21:25/);
+  // bed leveling on: +7 min
+  const lev = D().querySelector('[data-pref="bed_leveling"]');
+  lev.checked = true; lev.dispatchEvent(new w.Event("change"));
+  assert.match(text(D().querySelector("[data-whensum]")), /Start übermorgen 21:18/);
+  assert.match(text(D().querySelector("[data-whenplan]")), /Bettnivellierung 7 min/);
+  D().querySelector('[data-dlg="queue"]').click();
+  await tick(); await tick();
+  const qe = calls.pop();
+  assert.strictEqual(qe[2].start_at, new Date(`${key2.slice(0, 10)}T21:18`).toISOString(), "Start aus der Endzeit");
+  // an end that cannot be reached any more blocks planning; quick picks that do not fit are hidden
+  R().querySelector('[data-print="box.gcode"]').click();
+  assert.ok(D().querySelector('[data-whenmode="end"]'), "Modus-Wahl");
+  D().querySelector('[data-whenmode="end"]').click();
+  assert.ok(![...D().querySelectorAll("[data-whenq]")].some((b) => /In 1 Std\./.test(text(b))), "in 1 h passt nicht (Druck 1 h 5 min)");
+  card._dlg.startAt = (() => { const n = new Date(Date.now() + 30 * 60000); return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}T${pad2(n.getHours())}:${pad2(n.getMinutes())}`; })();
+  card._renderDialog();
+  assert.match(text(D().querySelector("[data-whenlate]")), /Passt nicht mehr: frühestens fertig ca\./);
+  assert.ok(D().querySelector('[data-dlg="queue"]').disabled, "nicht erreichbares Ende nicht planbar");
+  // back to "Start um": the moment is kept as the start
+  D().querySelector('[data-whenmode="start"]').click();
+  assert.match(text(D().querySelector("[data-whensum]")), /^\s*Start: /);
+  D().querySelector('[data-dlg="cancel"]').click();
+  delete states["sensor.snapmaker_u1_card_druckdateien"].attributes.start_model;
+  card.hass = hass();
+
   // 5c. 2.4.0b4: "right after" – no start time, always the bed question; overlap warning
   const jq = states["sensor.snapmaker_u1_card_warteschlange"].attributes.jobs;
   const at = new Date(`${key2.slice(0, 10)}T22:00`).getTime() / 1000;

@@ -1,5 +1,6 @@
 /** Timelapse tab: videos on the printer and in the media archive. */
 
+import { DOMAIN } from "../const.js";
 import { archiveName, esc, fmtDate } from "../format.js";
 import { tr } from "../i18n.js";
 
@@ -105,7 +106,7 @@ export const TimelapseMixin = (Base) => class extends Base {
     this._showVideo(archiveName(v.file), fmtDate(new Date(v.modified * 1000).toISOString()), v.file,
       async () => {
         const res = await this._hass.callWS({ type: "media_source/resolve_media", media_content_id: v.media_id, expires: 3600 });
-        return { url: res.url, poster: v.poster_url || "" };
+        return { url: res.url, poster: v.poster_url || "", dl: await this._dlUrl("ar", v.dl) };
       });
   }
 
@@ -124,6 +125,19 @@ export const TimelapseMixin = (Base) => class extends Base {
     return url;
   }
 
+  /**
+   * 2.7: download link – an ASCII id instead of the file name, absolute and signed. The
+   * companion app passes downloads to Android's download manager, which re-encoded the
+   * file name and broke the signature ("<Unnamed> – download failed"). Null for an older
+   * integration without ids: the player URL is used then, as before.
+   */
+  async _dlUrl(kind, id) {
+    const entry = this._d.timelapses && this._d.timelapses.entry_id;
+    if (!id || !entry) return null;
+    const url = await this._signed(`/api/${DOMAIN}/download/${entry}/${kind}/${id}`);
+    try { return new URL(url, window.location.href).href; } catch (_e) { return url; }
+  }
+
   _videoPath(v, file) {
     const tl = this._d.timelapses;
     return `${tl.url}/${encodeURIComponent(v.root)}/${file.split("/").map(encodeURIComponent).join("/")}`;
@@ -140,6 +154,7 @@ export const TimelapseMixin = (Base) => class extends Base {
     }
     this._showVideo(v.name, fmtDate(v.recorded), v.path.split("/").pop(), async () => ({
       url: await this._signed(this._videoPath(v, v.path)), poster: v.poster_url || v.thumb_url || "",
+      dl: await this._dlUrl("tl", v.dl),
     }));
   }
 
@@ -165,11 +180,11 @@ export const TimelapseMixin = (Base) => class extends Base {
     dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
     if (!dlg.open) { if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); }
     try {
-      const { url, poster } = await source();
+      const { url, poster, dl } = await source();
       const box = dlg.querySelector(".vid-box");
       if (!box) return;
       box.innerHTML = `<video controls autoplay playsinline preload="metadata" ${poster ? `poster="${esc(poster)}"` : ""} src="${esc(url)}"></video>`;
-      dlg.querySelector("[data-dl]").setAttribute("href", url);
+      dlg.querySelector("[data-dl]").setAttribute("href", dl || url);
     } catch (err) {
       const box = dlg.querySelector(".vid-box");
       if (box) box.innerHTML = `<div class="dlg-error"><ha-icon icon="mdi:alert-circle"></ha-icon>${esc((err && err.message) || tr("Video nicht abrufbar"))}</div>`;

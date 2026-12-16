@@ -55,7 +55,11 @@ The integration subscribes to `print_stats`, `toolhead`, `virtual_sdcard` and `e
 
 **Progress notification (Android).** Switch *Progress notification (Android)* (also in the card's system tab, off by default). Android phones among the notification targets get an ongoing notification with a progress bar and a countdown to the expected end. The countdown runs on the phone, so the remaining time costs no pushes. Updates only on a 10 % step, when the expected end moves by more than max(5 min, 10 %), and on pause/resume; at most one every 3 min and 25 per print, plus a daily budget per phone (option, default 150; the companion app allows about 500 pushes per day through the cloud relay). The notification starts after the start sequence, uses a silent channel (`alert_once`, low importance) and is removed at the end. End, error and pause notifications are not affected by the budget. Switch attributes: `sent_today`, `budget`, `targets`.
 
+**At home more often** (2.7, option *Progress notification: more often at home*, off by default). While a phone is connected to Home Assistant directly – companion app with *Persistent connection*, which opens the local push channel – its progress notification goes over that connection instead of the cloud relay: every percent, at most once a minute, not counted in the daily budget or the 25 per print. Phones without a local connection at that moment (away from home) keep the normal limits. Switch attributes: `local` (phones reached locally right now), `sent_local`.
+
 **Tap and image.** Option *Open when tapped* (`notify_click_url`): tapping any notification of the integration opens this path or URL (e.g. `/dashboard-printer/0`). The "print finished" notification shows the result photo; the progress notification shows the camera image when expanded (option, on by default).
+
+**Figures in the camera image** (2.7, option *Figures in the camera image*, off by default). Notifications with the camera image (events and the progress notification) then show a dark band at the bottom with progress, layer, remaining time and end, the active head with its temperature, the bed and the next pause. The image is only prepared when a notification goes out (one camera image, drawn with Pillow), kept in memory for the last few notifications and served at `/api/snapmaker_u1_card/push_image/…` with the same login as the camera image. Without a camera image or on an error the plain camera image is sent.
 
 **Result photo.** With a camera configured, the integration takes the image at the end of the print once the head has left the part: after the last extrusion it reads the head position (`motion_report`) for up to 15 s and shoots as soon as the head is 25 mm outside the parts' outline (`EXCLUDE_OBJECT_DEFINE`) or the bed has already dropped by 15 mm. The chamber light is switched on for the photo and back off afterwards if it was off. Without position or outline: 2 s after the last extrusion; without a time profile: in the last layer from 99.5 %. On cancel or error the image is taken at that moment. It is stored under `.storage/snapmaker_u1_card/thumbs/<entry>/results/` and appears in the history next to the thumbnail. Photos are kept for the prints in the history.
 
@@ -64,6 +68,8 @@ The integration subscribes to `print_stats`, `toolhead`, `virtual_sdcard` and `e
 ## Bed mesh, flow, top cover and chamber heater
 
 **Bed mesh.** The card shows the probed points of the mesh Klipper has loaded (`bed_mesh.probed_matrix`) as a heatmap: red above, blue below zero, the front of the printer at the bottom. The mesh is created when a print starts with bed leveling; without one the card says so.
+
+**Measurements with date and time** (2.7). Every newly probed mesh is noted with date and time (the last 20, in the integration's storage; a mesh Klipper loads again after a boot is no new measurement). The panel shows *Measured …*, the earlier measurements with their spread and two buttons: **CSV** (one row per point: `measured_at, profile, x_index, y_index, x_mm, y_mm, z_mm`, opens in a spreadsheet) and **JSON** (all measurements with matrix, min, max, range). Endpoint: `/api/snapmaker_u1_card/mesh/<entry>/csv|json` (signed). The first mesh seen has no known measuring time and says *Loaded since …*.
 
 **Flow** is Klipper's extrusion factor (`M221`), 100 % = as sliced. Klipper keeps the value until it is changed or Klipper restarts, so set it back to 100 % after a test.
 
@@ -100,7 +106,7 @@ Detection runs when the printer comes online, when images keep failing and every
 
 ## File management
 
-Above the file list: search (across **all** files on the printer, not only the newest), sorting (newest, name, print time) and folder chips. Older matches appear as a list; tapping loads metadata and thumbnail and opens the print dialog. In the print dialog: *Download* (the G-code through Home Assistant, also works remotely), *Rename / move* (subfolders with `/` are created) and *Delete*. Both are blocked while the file is printing or queued. Services: `file_details`, `move_file`, `delete_file`.
+Above the file list: search (across **all** files on the printer, not only the newest; 2.7: like a file explorer – every word must appear somewhere in the name or folder, case, accents and `_ - .` do not matter, older matches as tiles below, with the number of matches and an × to clear), sorting (newest, name, print time) and folder chips. Older matches appear as a list; tapping loads metadata and thumbnail and opens the print dialog. In the print dialog: *Download* (the G-code through Home Assistant, also works remotely), *Rename / move* (subfolders with `/` are created) and *Delete*. Both are blocked while the file is printing or queued. Services: `file_details`, `move_file`, `delete_file`.
 
 **Slicer settings.** The print dialog shows what the file was sliced with: profile, layer height (first layer), walls/top/bottom layers, infill and pattern, supports, brim, prime tower, seam, plate type, speeds and nozzle/bed temperature per used filament (first layer in brackets). The integration reads the settings block at the end of the G-code once per file version (the last 256 KB, Orca/Snapmaker Orca and PrusaSlicer key names). Service `file_settings` (`path`). The printer does not report which plate is on the bed, so there is no plate warning.
 
@@ -124,6 +130,8 @@ Option *Switch off after idle* (minutes, 0 = off; hours up to 2.5.1, old values 
 
 - **Update entity "Firmware"**: installed version from the printer (`/machine/system_info`), latest from Snapmaker's release commits of the firmware sources on GitHub (`Snapmaker/u1-moonraker`, `Snapmaker/u1-klipper`), once a day. Updating still happens on the printer (display or Snapmaker app); the entity only reports. Note: Snapmaker may change how it publishes on GitHub; "latest" then stays at the last known version.
 - **Self test** (*System* tab or service `self_test`): printer and Klipper, live connection, firmware, free space on the printer (warning below 500 MiB; 2.4.0b4: also the G-code storage and Home Assistant's media folder with the timelapse backup – warning below 2 GB or 10 %), Moonraker integration (2.5.0b3: only an entry for the same printer counts, as a note), camera (fetches an image), power switch/energy/price entities, notification services, Spoolman, Assist sentences, media folder. ✓ fine, ! note, ✗ error.
+
+- **paxx12 check** (2.7): if `/firmware-config/` answers 502/503/504 or not at all (the service is still starting after a boot, paxx12 #981), the known version stays and the check runs again after 1, 2, 5, 10 and then every 15 minutes, instead of showing *service off* until the next restart.
 
 ## Statistics per material
 
@@ -217,6 +225,8 @@ The spool per head is also available on `sensor.…_slot_1` … `_slot_4` (attri
 ## Timelapses
 
 The stock firmware stores timelapses in the Moonraker folder `camera` (`Name_YYYYMMDDhhmmss.mp4` with `_cover.jpg`). The integration searches all folders except config and logs, so Fluidd timelapses (`timelapse`) are found too. Playback goes through an authenticated proxy of the integration with short-lived signed links. It only serves files from the list, never arbitrary paths from the printer.
+
+**Download** (2.7). *Download* uses its own link with a short id instead of the file name and sends the video as an attachment with its name (`Content-Disposition`), absolute and signed – what the Android download manager of the companion app needs (before: "<Unnamed> – download failed"). With the printer off a timelapse that is backed up comes from the media folder.
 
 **Backup.** With *Timelapse backup* the integration copies every new video including its preview to `<media>/snapmaker_u1/` ("Local media" in the media browser, "Saved in media" in the card, playable even with the printer off). Nothing is copied during a print. So the folder does not fill up, only the newest 50 videos are kept by default (option *Keep in media folder*); optionally also an age limit in days. Removed backups are not downloaded again.
 

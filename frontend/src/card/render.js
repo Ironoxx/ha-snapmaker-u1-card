@@ -53,7 +53,7 @@ export const RenderMixin = (Base) => class extends Base {
       (() => { const s = this._screenInfo(); return s ? `scr${s.width}x${s.height}` : "noscr"; })(),
       this._ents.ownCamera ? (this._st(this._ents.ownCamera)?.attributes.mode || "") : "",
       (() => { const l = this._st(this._ents.liveNotify); return l ? `${l.state}${l.attributes.sent_today}${(l.attributes.targets || []).length}` : ""; })(),
-      d.mesh ? `m${d.mesh.profile}${d.mesh.range}${d.mesh.mean}${d.mesh.cols}x${d.mesh.rows}` : "nomesh",
+      d.mesh ? `m${d.mesh.profile}${d.mesh.range}${d.mesh.mean}${d.mesh.cols}x${d.mesh.rows}${d.mesh.measured_at || ""}${(d.mesh.history || []).length}` : "nomesh",
       d.cover ? `cover${d.cover.mode}` : "nocover",
       d.chamber ? `ch${d.chamber.filter !== null && d.chamber.filter !== undefined}` : "noch",
       `f${this._ents.flow && d.flow !== null}`,
@@ -71,6 +71,10 @@ export const RenderMixin = (Base) => class extends Base {
         now.map((v, i) => (v !== was[i] ? i : -1)).filter((i) => i >= 0).join(","));
     }
     this._renderKey = key;
+    // 2.7: a rebuild while typing in the file search (status update during a print) keeps
+    // the focus and the caret – the keyboard on the phone stays open
+    const act = this.shadowRoot && this.shadowRoot.activeElement;
+    this._fsFocus = act && act.matches && act.matches("[data-fsearch]") ? (act.selectionStart ?? null) : undefined;
 
     const card = this._root(true);
     const html = this._body();
@@ -307,6 +311,8 @@ export const RenderMixin = (Base) => class extends Base {
     if (fsearch) {
       const fs = this._fstate || (this._fstate = { q: "", sort: "new", folder: "" });
       fsearch.addEventListener("input", () => { fs.q = fsearch.value; this._filterFiles(); });
+      const fclear = r.querySelector("[data-fclear]");
+      if (fclear) fclear.addEventListener("click", () => { fs.q = ""; fsearch.value = ""; this._filterFiles(); fsearch.focus(); });
       r.querySelector("[data-fsort]").addEventListener("change", (e) => { fs.sort = e.target.value; this._filterFiles(); });
       r.querySelectorAll("[data-ffolder]").forEach((b) => b.addEventListener("click", () => {
         fs.folder = b.dataset.ffolder;
@@ -314,6 +320,11 @@ export const RenderMixin = (Base) => class extends Base {
         this._filterFiles();
       }));
       this._filterFiles();
+      if (this._fsFocus !== undefined) {
+        fsearch.focus();
+        if (this._fsFocus !== null) try { fsearch.setSelectionRange(this._fsFocus, this._fsFocus); } catch (_e) { /* type=search */ }
+        this._fsFocus = undefined;
+      }
     }
     // thumbnail of a file that is gone: the printer icon instead of a broken image
     r.querySelectorAll(".hist-thumb img").forEach((img) => img.addEventListener("error", () => {

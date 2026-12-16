@@ -578,7 +578,7 @@ def _delta(start: float | None, end: float | None) -> float | None:
 _CARRY = ("name", "thumb", "filaments", "filament_total", "filament_used", "print_duration",
           "map_table", "spool_ids", "spool_start", "spool_changes", "moonraker_spools", "source", "mapping", "options",
           "pause_layers", "begin_s",
-          "slicer_print_s")
+          "slicer_print_s", "prep_phases")
 
 
 def _close(active: dict[str, Any], counters: dict[str, float | None],

@@ -480,19 +480,39 @@ class UpkeepMixin:
 
         Stores ``firmware["variant"]`` (paxx12 | stock) and, with paxx12, its version,
         Snapmaker base, profile and active slot. Runs once per connection.
+
+        2.7: a 502/503/504 or a timeout is often only temporary (the service is still
+        starting after a boot, paxx12 #981). Then the known version stays and the check
+        runs again later (1, 2, 5, 10, then every 15 minutes) instead of stopping with
+        "service off" until the next restart.
         """
         try:
             code, status = await self.client.firmware_config()
         except MoonrakerError as err:
             _LOGGER.debug("paxx12 check: %s", err)
-            return
+            code, status = None, None
         if code == 200 and isinstance(status, dict):
             info = parse_firmware_config(status)
-        elif code in (401, 403, 502):
-            # the page exists, but needs a login or its service is off (advanced mode)
-            info = {"variant": "paxx12", "note": "login" if code in (401, 403) else "service_off"}
+            self._paxx_retry_at, self._paxx_retries = 0.0, 0
+        elif code in (401, 403):
+            # the page exists, but needs a login
+            info = {"variant": "paxx12", "note": "login"}
+            self._paxx_retry_at, self._paxx_retries = 0.0, 0
+        elif code is None or code in (502, 503, 504):
+            delays = (60, 120, 300, 600, 900)
+            self._paxx_retry_at = time.monotonic() + delays[min(self._paxx_retries, len(delays) - 1)]
+            self._paxx_retries += 1
+            if code is None:
+                # not reachable: leave everything as it is
+                return
+            if self.firmware.get("variant") == "paxx12" and (self.firmware.get("paxx") or {}).get("version"):
+                _LOGGER.debug("paxx12 check: HTTP %s, keeping %s, again later", code, self.firmware["paxx"]["version"])
+                return
+            # the page exists, its service does not answer (yet) – advanced mode off or still starting
+            info = {"variant": "paxx12", "note": "service_off"}
         else:
             info = {"variant": "stock"}
+            self._paxx_retry_at, self._paxx_retries = 0.0, 0
         changed = info.get("variant") != self.firmware.get("variant") or info.get("version") != self.firmware.get("paxx", {}).get("version")
         self.firmware["variant"] = info.pop("variant")
         self.firmware["paxx"] = info if self.firmware["variant"] == "paxx12" else {}

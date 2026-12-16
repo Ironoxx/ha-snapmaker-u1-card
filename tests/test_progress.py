@@ -9,6 +9,9 @@ import pytest
 pytest.importorskip("pytest_homeassistant_custom_component")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError  # noqa: E402
+
+from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 from custom_components.snapmaker_u1_card.coordinator import progress as prog  # noqa: E402
 from custom_components.snapmaker_u1_card.layers import (  # noqa: E402
@@ -90,6 +93,11 @@ async def test_begin_is_recorded_and_learned(hass: HomeAssistant, mock_client, n
     await hass.async_block_till_done(wait_background_tasks=True)
     await _refresh(hass, entry)
     assert "begin_s" not in coord._print_state["active"]
+    # 2.7: phases of the start sequence (machine_state.action), 100 s each between two polls
+    for code in (257, 256, 320, 321, 134):
+        st["machine_state_manager"] = {"main_state": 1, "action_code": code}
+        await _refresh(hass, entry)
+        coord._prep_tick = (coord._prep_tick[0] - 100, *coord._prep_tick[1:])
     st = _status(mock_client, "printing", "sub/new.gcode", print_duration=300)
     st["virtual_sdcard"] = {"file_position": coord.layer_view["meta"]["begin"] + 1, "progress": 0.1}
     await _refresh(hass, entry)
@@ -105,6 +113,15 @@ async def test_begin_is_recorded_and_learned(hass: HomeAssistant, mock_client, n
     last = coord._history()[0]
     assert last["prep_s"] == 300 and last["speed_factor"] == pytest.approx(0.9, abs=0.002)
     assert coord._speed_prior() == (pytest.approx(0.9, abs=0.002), 300)
+    ph = last["prep_phases"]
+    assert ph["leveling"] == pytest.approx(200, abs=1) and ph["flow"] == pytest.approx(200, abs=1)
+    assert sorted(ph["flow_heads"]) == [0, 1]
+    model = coord.start_model()
+    assert model["leveling_s"] == 200 and model["flow_head_s"] == 100
+    assert model["base_s"] == 0 and model["factor"] == pytest.approx(0.9, abs=0.002)
+    assert model["learned"] == {"base_s": True, "leveling_s": True, "flow_head_s": True}
+    files = next(s for s in hass.states.async_all("sensor") if "start_model" in s.attributes)
+    assert files.attributes["start_model"]["leveling_s"] == 200
 
 
 # ── Progress notification ───────────────────────────────────────────────────
@@ -161,6 +178,51 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         await hass.async_block_till_done()
         clears = [c for c in _live(notifications) if c.data["message"] == "clear_notification"]
         assert len(clears) == 1
+
+
+async def test_progress_notification_local_push(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7: phones on the local push channel get every percent, once a minute, outside the budget."""
+    MockConfigEntry(domain="mobile_app", data={"device_name": "Handy", "webhook_id": "W1", "os_name": "Android"}).add_to_hass(hass)
+    MockConfigEntry(domain="mobile_app", data={"device_name": "Tablet", "webhook_id": "W2", "os_name": "Android"}).add_to_hass(hass)
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy", "notify.mobile_app_tablet"],
+                         live_notify_budget=10, live_notify_local=True)
+    coord = entry.runtime_data
+
+    async def tablet(call):
+        notifications.append(call)
+    hass.services.async_register("notify", "mobile_app_tablet", tablet)
+    await coord.async_set_live_notify(True)
+    hass.data.setdefault("mobile_app", {})["push_channel"] = {"W1": object()}  # only the phone is home
+    assert coord.live_status()["local"] == ["notify.mobile_app_handy"]
+    active = {"file": "a.gcode", "started": 1.0, "begin_s": 60, "name": "Teil"}
+    clock = [1000.0]
+    to = lambda svc: [c for c in _live(notifications) if c.service == svc]  # noqa: E731
+    with patch.object(prog.time, "monotonic", lambda: clock[0]):
+        coord._live_tick("printing", active, 0.05, 3600, 3, 100)
+        await hass.async_block_till_done()
+        assert len(to("mobile_app_handy")) == 1 and len(to("mobile_app_tablet")) == 1
+        assert coord.live_sent_today() == 1, "only the relay push counts"
+        # +1 %, after a minute: the local phone only
+        clock[0] += prog.LOCAL_GAP_S + 1
+        coord._live_tick("printing", active, 0.06, 3540, 4, 100)
+        await hass.async_block_till_done()
+        assert len(to("mobile_app_handy")) == 2 and len(to("mobile_app_tablet")) == 1
+        # same percent: nothing; next percent within the minute: nothing
+        coord._live_tick("printing", active, 0.065, 3520, 4, 100)
+        clock[0] += 10
+        coord._live_tick("printing", active, 0.07, 3500, 4, 100)
+        await hass.async_block_till_done()
+        assert len(to("mobile_app_handy")) == 2
+        for i in range(30):  # far beyond MAX_PER_PRINT for the relay: no cap locally
+            clock[0] += prog.LOCAL_GAP_S + 1
+            coord._live_tick("printing", active, (8 + i) / 100, 3400 - i * 60, 5 + i, 100)
+        await hass.async_block_till_done()
+        assert len(to("mobile_app_handy")) == 32
+        assert coord.live_sent_today() == len(to("mobile_app_tablet")) < 10, "budget counts the relay pushes only"
+        assert coord.live_status()["sent_local"] == 32
+    # option off (default): the phone is treated like the others
+    with patch.object(type(coord), "_live_local_on", lambda self: False):
+        assert coord.live_status()["local"] == []
 
 
 async def test_progress_notification_waits_for_start_sequence(hass: HomeAssistant, mock_client, notifications) -> None:
@@ -310,3 +372,61 @@ async def test_progress_notification_removed_at_print_end_after_restart(hass: Ho
     clear = msgs.index("clear_notification")
     done = next(i for i, c in enumerate(notifications) if "fertig" in c.data.get("title", "") or "finished" in c.data.get("title", ""))
     assert clear < done, "removed before the result push"
+
+
+# ── 2.7: figures in the camera image of notifications ───────────────────────
+def _jpeg(w=640, h=360) -> bytes:
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (90, 110, 130)).save(buf, "JPEG")
+    return buf.getvalue()
+
+
+def test_push_image_lines_and_render() -> None:
+    import io
+
+    from PIL import Image
+
+    from custom_components.snapmaker_u1_card.push_image import overlay_lines, render_overlay
+    status = {"extruder1": {"temperature": 219.4, "target": 220}, "heater_bed": {"temperature": 60.2, "target": 60}}
+    info = {"progress": 0.424, "layer": 57, "total_layers": 130, "remaining": 4500, "eta": time.time() + 4500,
+            "active_head": 1, "next_pause": {"in_s": 480, "layer": 17}, "state": "printing"}
+    lines = overlay_lines(status, info, True)
+    assert lines[0].startswith("42 % · Schicht 57/130 · noch 1 h 15 min · fertig ~")
+    assert lines[1] == "Kopf 2 219/220 °C · Bett 60/60 °C · Pause in 8 min (Schicht 17)"
+    assert overlay_lines({}, {"state": "paused", "progress": 0.5}, False) == ["50 % · Paused"]
+    assert overlay_lines({}, {}, True) == []
+    out = render_overlay(_jpeg(1920, 1080), lines)
+    with Image.open(io.BytesIO(out)) as img:
+        assert img.size == (1280, 720), "scaled to MAX_WIDTH"
+        # bottom band darker than the top
+        assert sum(img.getpixel((5, 715))) < sum(img.getpixel((5, 5)))
+
+
+async def test_notification_image_with_figures(hass: HomeAssistant, hass_client, mock_client, notifications) -> None:
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"], camera="camera.drucker",
+                         notify_image_info=True)
+    coord = entry.runtime_data
+    _status(mock_client, "printing", "a.gcode", print_duration=100)
+    await _refresh(hass, entry)
+    image = type("I", (), {"content": _jpeg()})()
+    with patch("homeassistant.components.camera.async_get_image", AsyncMock(return_value=image)) as get:
+        _status(mock_client, "paused", "a.gcode")
+        await _refresh(hass, entry)
+        await hass.async_block_till_done()
+    get.assert_awaited()
+    url = notifications[-1].data["data"]["image"]
+    assert url.startswith(f"/api/snapmaker_u1_card/push_image/{entry.entry_id}/") and url.endswith(".jpg")
+    client = await hass_client()
+    resp = await client.get(url)
+    assert resp.status == 200 and resp.headers["Content-Type"] == "image/jpeg"
+    assert (await resp.read())[:2] == b"\xff\xd8"
+    assert (await client.get(url.replace(url.rsplit("/", 1)[-1], "0000.jpg"))).status == 404
+    # camera fails: the plain camera image as before
+    with patch("homeassistant.components.camera.async_get_image", AsyncMock(side_effect=HomeAssistantError("x"))):
+        coord._notify("paused", {"name": "a"})
+        await hass.async_block_till_done()
+    assert notifications[-1].data["data"]["image"] == "/api/camera_proxy/camera.drucker"
+    assert len(coord.push_images) == 1

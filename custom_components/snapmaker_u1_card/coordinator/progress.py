@@ -9,6 +9,11 @@ notice changes:
 - the expected end moves by more than max(5 min, 10 % of the remaining time),
 - the print is paused or resumed.
 
+2.7 (option): phones connected to Home Assistant directly (local push channel of
+the companion app, e.g. "persistent connection" at home) get the updates over that
+connection – every percent, at most once a minute, outside the daily budget and the
+per-print limit. Away from home (no local channel) the limits above apply again.
+
 Limits keep the companion app's daily push quota (about 500 per device via the
 cloud relay) free for the important notifications: at most one update every
 ``MIN_GAP_S``, at most ``MAX_PER_PRINT`` per print and a daily budget
@@ -30,9 +35,11 @@ from homeassistant.util import slugify
 from ..const import (
     CONF_LIVE_BUDGET,
     CONF_LIVE_IMAGE,
+    CONF_LIVE_LOCAL,
     CONF_NOTIFY,
     DEFAULT_LIVE_BUDGET,
     DEFAULT_LIVE_IMAGE,
+    DEFAULT_LIVE_LOCAL,
     DOMAIN,
     LIVE_IMAGES,
 )
@@ -45,6 +52,9 @@ STEP_PCT = 10
 DRIFT_MIN_S = 300
 DRIFT_SHARE = 0.10
 CHANNEL = "Snapmaker U1 Fortschritt"
+# 2.7: local push (phone at home): every percent, at most once a minute
+LOCAL_GAP_S = 60
+LOCAL_STEP_PCT = 1
 
 
 def utc_day() -> str:
@@ -83,8 +93,9 @@ class ProgressNotifyMixin:
         self._ln: dict[str, Any] = dict(current) if isinstance(current, dict) and current.get("key") else {}
 
     def _live_stored(self) -> dict[str, Any]:
-        current = {k: self._ln[k] for k in ("key", "sent", "step", "eta", "state") if k in self._ln} \
-            if self._ln.get("sent") else None
+        local = self._ln.get("local") or {}
+        current = {k: self._ln[k] for k in ("key", "sent", "step", "eta", "state", "local") if k in self._ln} \
+            if self._ln.get("sent") or local.get("sent") else None
         return {"enabled": self.live_notify_on, "day": self._ln_day, "count": self._ln_count, "current": current}
 
     @property
@@ -97,16 +108,39 @@ class ProgressNotifyMixin:
         return self._ln_count
 
     def live_status(self) -> dict[str, Any]:
+        targets = self._live_targets()
         return {
             "sent_today": self.live_sent_today(),
             "budget": self.live_budget,
             "sent_this_print": self._ln.get("sent", 0),
-            "targets": [f"notify.{t}" for t in self._live_targets()],
+            "targets": [f"notify.{t}" for t in targets],
+            # 2.7: phones reached over the local connection right now (option live_notify_local)
+            "local": [f"notify.{t}" for t in targets if self._local_push(t)] if self._live_local_on() else [],
+            "sent_local": (self._ln.get("local") or {}).get("sent", 0),
         }
+
+    # ── 2.7: local push (phone connected directly) ─────────────────────────
+    def _live_local_on(self) -> bool:
+        return bool(self.options.get(CONF_LIVE_LOCAL, DEFAULT_LIVE_LOCAL))
+
+    def _local_push(self, service: str) -> bool:
+        """True if the companion app of ``notify.<service>`` is connected locally right now.
+
+        mobile_app keeps one push channel per webhook while the app holds its
+        WebSocket open; its notify service then sends over it instead of the relay.
+        """
+        channels = (self.hass.data.get("mobile_app") or {}).get("push_channel")
+        if not isinstance(channels, dict) or not channels:
+            return False
+        for entry in self.hass.config_entries.async_entries("mobile_app"):
+            name = entry.data.get("device_name")
+            if name and f"mobile_app_{slugify(name)}" == service:
+                return entry.data.get("webhook_id") in channels
+        return False
 
     async def async_set_live_notify(self, on: bool) -> None:
         self.live_notify_on = on
-        if not on and self._ln.get("sent"):
+        if not on and (self._ln.get("sent") or (self._ln.get("local") or {}).get("sent")):
             self._live_clear()
         self._save()
         self.async_update_listeners()
@@ -141,7 +175,7 @@ class ProgressNotifyMixin:
         key = f"{(active or {}).get('file')}|{(active or {}).get('started')}" if active else None
         if self._ln.get("key") and self._ln.get("key") != key:
             # print over (or a new one started): remove the ongoing notification
-            if self._ln.get("sent"):
+            if self._ln.get("sent") or (self._ln.get("local") or {}).get("sent"):
                 self._live_clear()
             self._ln = {}
         if not running or not self.live_notify_on:
@@ -159,31 +193,51 @@ class ProgressNotifyMixin:
         if print_state == "printing" and ln["sent"] == 0 and "begin_s" not in (active or {}):
             return
         now = time.monotonic()
-        pct = max(0, min(100, int((progress or 0) * 100)))
-        step = pct // STEP_PCT
+        # round first: 0.29 * 100 = 28.999… would show 28 %
+        pct = max(0, min(100, int(round((progress or 0) * 100, 6))))
         eta = time.time() + remaining if remaining is not None else None
-        state_changed = ln["state"] is not None and ln["state"] != print_state
-        reason = None
-        if ln["sent"] == 0 or state_changed:
-            reason = "state" if state_changed else "start"
-        elif print_state == "printing":
-            if step > ln["step"]:
-                reason = "step"
-            elif (eta is not None and ln["eta"] is not None and remaining is not None
-                  and abs(eta - ln["eta"]) > max(DRIFT_MIN_S, DRIFT_SHARE * remaining)):
-                reason = "drift"
-        if reason is None:
+        # 2.7: phones connected locally get their own, finer updates (no budget)
+        local = [t for t in targets if self._local_push(t)] if self._live_local_on() else []
+        remote = [t for t in targets if t not in local]
+        if local:
+            lst = ln.setdefault("local", {"sent": 0, "step": -1, "eta": None, "state": None, "at": 0.0})
+            if self._live_due(lst, print_state, pct // LOCAL_STEP_PCT, eta, remaining, now, LOCAL_GAP_S, None):
+                self._live_send(local, active or {}, print_state, pct, eta, layer, total_layers)
+                lst.update(sent=lst["sent"] + 1, step=pct // LOCAL_STEP_PCT, eta=eta, state=print_state, at=now)
+                self._save(30)
+        if not remote or self.live_sent_today() >= self.live_budget:
             return
-        if reason not in ("start", "state") and now - ln["at"] < MIN_GAP_S:
+        step = pct // STEP_PCT
+        if not self._live_due(ln, print_state, step, eta, remaining, now, MIN_GAP_S, MAX_PER_PRINT):
             return
-        if ln["sent"] >= MAX_PER_PRINT and reason != "state":
-            return
-        if self.live_sent_today() >= self.live_budget:
-            return
-        self._live_send(targets, active or {}, print_state, pct, eta, layer, total_layers)
+        self._live_send(remote, active or {}, print_state, pct, eta, layer, total_layers)
         ln.update(sent=ln["sent"] + 1, step=step, eta=eta, state=print_state, at=now)
         self._ln_count += 1
         self._save(30)
+
+    @staticmethod
+    def _live_due(st: dict[str, Any], print_state: str | None, step: int, eta: float | None,
+                  remaining: float | None, now: float, gap: float, cap: int | None) -> bool:
+        """Is an update due for this state (sent, step, eta, state, at)?
+
+        First update, pause/resume at once; while printing a new step or a moved
+        end time, at most every ``gap`` seconds and ``cap`` times per print (None = no cap).
+        """
+        state_changed = st["state"] is not None and st["state"] != print_state
+        reason = None
+        if st["sent"] == 0 or state_changed:
+            reason = "state" if state_changed else "start"
+        elif print_state == "printing":
+            if step > st["step"]:
+                reason = "step"
+            elif (eta is not None and st["eta"] is not None and remaining is not None
+                  and abs(eta - st["eta"]) > max(DRIFT_MIN_S, DRIFT_SHARE * remaining)):
+                reason = "drift"
+        if reason is None:
+            return False
+        if reason not in ("start", "state") and now - st.get("at", 0.0) < gap:
+            return False
+        return not (cap is not None and st["sent"] >= cap and reason != "state")
 
     # ── Sending ─────────────────────────────────────────────────────────────
     def _live_tag(self) -> str:
@@ -224,20 +278,20 @@ class ProgressNotifyMixin:
             data["chronometer"] = True
             data["when"] = math.ceil(eta)
             data["when_relative"] = False
-        for service in targets:
-            self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "notify", service, {"title": name, "message": " · ".join(parts), "data": data},
-                    blocking=False,
-                ),
-                f"{DOMAIN} progress {service}",
-            )
+        # 2.7: with notify_image_info the camera image carries the figures of this poll
+        camera = self.camera_entity() if image and image.startswith("/api/camera_proxy/") else None
+        figures = {"progress": pct / 100, "layer": layer, "total_layers": total_layers,
+                   "remaining": eta - time.time() if eta is not None else None, "eta": eta,
+                   "active_head": (self.data.active_head if self.data else None),
+                   "next_pause": (self.data.next_pause if self.data else None), "state": print_state}
+        self._send_notify([(service, {"title": name, "message": " · ".join(parts), "data": data})
+                           for service in targets], camera, figures)
 
     def _live_end(self) -> None:
         """Print over: remove the ongoing notification right away (before the result push)."""
         # Also when nothing is known about it (e.g. after a restart with an older version):
         # clearing a notification that does not exist is harmless.
-        if self._ln.get("sent") or self.live_notify_on:
+        if self._ln.get("sent") or (self._ln.get("local") or {}).get("sent") or self.live_notify_on:
             self._live_clear()
         self._ln = {}
         self._save(5)

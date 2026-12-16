@@ -560,6 +560,15 @@ export const STYLES = `
   .mesh-val { font-size: 9.5px; font-weight: 600; fill: var(--u1-on); font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
   .mesh-val.strong { fill: #fff; }
   .mesh .tlegend i { height: 10px; width: 10px; opacity: .7; }
+  /* 2.7: measured at, download, earlier measurements */
+  .mesh-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .mesh-dl { display: inline-flex; gap: 8px; margin-left: auto; }
+  .mesh-dl button { height: 32px; padding: 0 14px; }
+  .mesh-older { margin-top: 6px; }
+  .mesh-older summary { cursor: pointer; padding: 4px 0; }
+  .mesh-list { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+  .mesh-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums;
+    padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--u1-outline) 40%, transparent); }
   .con-log {
     max-height: 220px; min-height: 64px; overflow-y: auto; padding: 8px 10px; border-radius: var(--u1-r-s);
     background: var(--u1-panel-high); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere;
@@ -601,9 +610,19 @@ export const STYLES = `
     border: 1px solid var(--u1-outline); background: var(--u1-panel-high); color: var(--u1-on); font: inherit;
   }
   .ftools select { flex: 0 0 auto; }
+  /* 2.7: search box with icon and clear button; hidden tiles really disappear
+     (button { display: inline-flex } would otherwise override [hidden]) */
+  .fsearch-box { position: relative; flex: 1 1 160px; min-width: 0; display: flex; align-items: center; }
+  .fsearch-box > ha-icon { position: absolute; left: 9px; --mdc-icon-size: 18px; color: var(--u1-on-variant); pointer-events: none; }
+  .ftools .fsearch-box input[type=search] { flex: 1 1 auto; padding: 0 36px 0 32px; }
+  .ftools .fsearch-box input[type=search]::-webkit-search-cancel-button { display: none; }
+  .fsearch-box [data-fclear] { position: absolute; right: 2px; height: 32px; width: 32px; min-width: 32px; padding: 0; }
+  .fsearch-box [data-fclear][hidden] { display: none; }
+  button.file[hidden] { display: none; }
+  button.file.old .file-thumb ha-icon { --mdc-icon-size: 32px; opacity: .7; }
+  .fcount[hidden] { display: none; }
   .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .files-more { display: flex; flex-direction: column; gap: 4px; }
-  .files-more button { justify-content: flex-start; text-align: left; }
+  .files-more { display: flex; flex-direction: column; gap: 8px; }
   dialog.u1photo { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 92vh; overflow: visible; }
   dialog.u1photo::backdrop { background: rgba(0,0,0,.8); }
   dialog.u1photo img { display: block; max-width: 96vw; max-height: 92vh; border-radius: var(--u1-r-m); object-fit: contain; cursor: zoom-out; }

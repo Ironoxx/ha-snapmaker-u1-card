@@ -444,6 +444,32 @@ async def test_paxx12_without_login_and_stock(hass: HomeAssistant, mock_client) 
     assert ent.attributes["installed_version"] == "1.6.0", "base version without the paxx12 one"
 
 
+async def test_paxx12_502_is_temporary(hass: HomeAssistant, mock_client) -> None:
+    """2.7: a 502 of the firmware-config service (still starting, paxx12 #981) is retried later."""
+    mock_client["firmware_config"].return_value = (502, None)
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    assert coord.firmware["paxx"] == {"note": "service_off"}
+    assert coord._paxx_retry_at > 0 and coord._paxx_retries == 1
+    calls = mock_client["firmware_config"].await_count
+    # not yet due: no extra request
+    coord._machine_slow_at = -1e9
+    await coord.async_refresh()
+    assert mock_client["firmware_config"].await_count == calls
+    # due and the service answers now -> version known, retry over
+    mock_client["firmware_config"].return_value = (200, {"system": {"items": [
+        {"label": "Version", "value": "2.1.2-paxx12-25"}, {"label": "Base", "value": "2.1.2.159"}]}})
+    coord._paxx_retry_at = 1.0
+    coord._machine_slow_at = -1e9
+    await coord.async_refresh()
+    assert coord.firmware["paxx"]["version"] == "2.1.2-paxx12-25"
+    assert coord._paxx_retry_at == 0.0 and coord._paxx_retries == 0
+    # a later 502 keeps the known version (and asks again later)
+    mock_client["firmware_config"].return_value = (502, None)
+    await coord._detect_paxx()
+    assert coord.firmware["paxx"]["version"] == "2.1.2-paxx12-25" and coord._paxx_retry_at > 0
+
+
 async def test_self_test(hass: HomeAssistant, mock_client, notifications) -> None:
     await _setup(hass, notify_targets=["notify.mobile_app_handy", "notify.weg"])
     hass.config.language = "de"

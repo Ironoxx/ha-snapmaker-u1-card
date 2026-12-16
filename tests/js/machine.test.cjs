@@ -92,6 +92,26 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   assert.ok(!R().querySelector(".mesh-svg") && R().textContent.includes("Kein Höhenprofil"), "Hinweis ohne Mesh");
   states["sensor.snapmaker_u1_card_bed_mesh_spread"] = keep;
   card.hass = hass();
+  // 2.7: measured at, earlier measurements and download (signed path of the integration)
+  assert.ok(!R().querySelector("[data-meshdl]"), "ohne Verlauf kein Download");
+  states["sensor.snapmaker_u1_card_bed_mesh_spread"] = { ...keep, attributes: { ...keep.attributes,
+    measured_at: "2026-12-16T11:51:00+01:00",
+    history: [{ at: "2026-12-16T11:51:00+01:00", range: 0.2 }, { at: "2026-12-10T09:00:00+01:00", range: 1.214, first: true }] } };
+  card.hass = hass();
+  assert.ok(/Gemessen 16\.12\./.test(R().textContent), "Messzeitpunkt");
+  assert.ok(/Frühere Messungen \(1\)/.test(R().textContent) && /Spanne 1,214 mm/.test(R().textContent), "frühere Messung");
+  const signedWs = [];
+  card._hass = { ...card._hass, callWS: async (m) => { signedWs.push(m); return { path: `${m.path}?authSig=X` }; } };
+  let clicked = null;
+  const origClick = w.HTMLAnchorElement.prototype.click;
+  w.HTMLAnchorElement.prototype.click = function () { clicked = this.getAttribute("href"); };
+  R().querySelector('[data-meshdl="csv"]').click();
+  await flush(); await flush();
+  w.HTMLAnchorElement.prototype.click = origClick;
+  assert.strictEqual(signedWs[0].path, "/api/snapmaker_u1_card/mesh/E1/csv");
+  assert.ok(clicked && clicked.endsWith("/api/snapmaker_u1_card/mesh/E1/csv?authSig=X"), "CSV-Download");
+  states["sensor.snapmaker_u1_card_bed_mesh_spread"] = keep;
+  card.hass = hass();
 
   // 3. No top cover entity: no panel; with one: mode, filter hours and fan sliders
   assert.ok(!R().textContent.includes("Top Cover"), "kein Top-Cover-Panel ohne Abdeckung");

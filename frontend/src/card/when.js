@@ -11,6 +11,10 @@
  * g.startAt ("" = no start time). Everything here is plain functions on that string; the
  * dialog renders the HTML and calls wireWhen() once per render. No timers, no polling – the
  * pointer handlers only redraw the SVG while dragging and render the dialog on release.
+ *
+ * 2.7: "Fertig um" – with g.endMode the picked time is the wanted end. The dialog passes
+ * `plan` (expected duration incl. the start sequence, see planDuration) and computes the
+ * start from it (planStart); only ends that can still be reached are offered.
  */
 
 import { esc } from "../format.js";
@@ -44,7 +48,7 @@ export function dayWord(d, now = new Date()) {
 }
 
 /** Minutes -> "9 h 36 min" / "25 min". */
-function span(min) {
+export function span(min) {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
@@ -75,6 +79,34 @@ export function whenSummary(v, now = new Date()) {
   return min > 0
     ? tr("Start: {day} {time} (in {span})", { day: dayWord(d, now), time, span: span(min) })
     : tr("Start: {day} {time}", { day: dayWord(d, now), time });
+}
+
+/**
+ * 2.7: expected duration of a print in seconds (null without slicer time):
+ * slicer time × this printer's speed factor + start sequence (rest of the sequence,
+ * bed leveling if on, flow calibration per head used if on). `model` comes from the
+ * integration (files sensor, start_model); without it the start values apply.
+ */
+export function planDuration(slicerS, { leveling, flow, heads }, model) {
+  if (!(slicerS > 0)) return null;
+  const m = { base_s: 305, leveling_s: 405, flow_head_s: 120, factor: 1, ...(model || {}) };
+  const factor = m.factor > 0.3 && m.factor < 3 ? m.factor : 1;
+  const parts = { base: m.base_s, leveling: leveling ? m.leveling_s : 0, flow: flow ? m.flow_head_s * Math.max(1, heads || 1) : 0 };
+  const prep = parts.base + parts.leveling + parts.flow;
+  return { total: Math.round(slicerS * factor + prep), prep, parts, factor, heads: Math.max(1, heads || 1), slicer: slicerS };
+}
+
+/** 2.7: start key for an end key and a duration (seconds), rounded down to the minute. */
+export function planStart(endKey, totalS) {
+  const end = parseLocal(endKey);
+  if (!end || !(totalS > 0)) return "";
+  return localKey(new Date(end.getTime() - Math.ceil(totalS / 60) * 60000));
+}
+
+/** 2.7: "HH:MM" (with the day word unless today). */
+function clock(d, now) {
+  const t = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return dayOffset(d, now) === 0 ? t : `${dayWord(d, now)} ${t}`;
 }
 
 /** True when the picked time lies in the past (planning is then blocked). */
@@ -175,24 +207,52 @@ export function monthGrid(month, selDay, now = new Date()) {
  * HTML of the picker. `g` is the dialog state (startAt, afterPrev, whenStep, whenOpen,
  * calMonth); `canAfter` shows the "right after" chip; `latest` labels it as the latest start.
  */
-export function whenHtml(g, { canAfter, latest, busy }) {
+export function whenHtml(g, { canAfter, latest, busy, plan }) {
   const now = new Date();
   const d = parseLocal(g.startAt);
   const dis = busy ? "disabled" : "";
-  const quick = quickPicks(now).map((q) => `<button type="button" class="chip" data-whenq="${q.value}"
+  // 2.7: "Fertig um" needs the slicer time and no start condition (that sets the latest start)
+  const endMode = !!(g.endMode && plan && !latest && !g.afterPrev);
+  const fits = (v) => !endMode || parseLocal(planStart(v, plan.total)) > now;
+  const quick = quickPicks(now).filter((q) => fits(q.value)).map((q) => `<button type="button" class="chip" data-whenq="${q.value}"
       aria-pressed="${!g.afterPrev && g.startAt === q.value}" ${dis}>${esc(q.label)}</button>`).join("");
+  const modes = plan && !latest && !g.afterPrev ? `<div class="chips when-mode" role="radiogroup" aria-label="${tr("Zeit bezieht sich auf")}">
+      <button type="button" class="chip" data-whenmode="start" aria-pressed="${!endMode}" ${dis}><ha-icon icon="mdi:play-outline"></ha-icon>${tr("Start um")}</button>
+      <button type="button" class="chip" data-whenmode="end" aria-pressed="${endMode}" ${dis}><ha-icon icon="mdi:flag-checkered"></ha-icon>${tr("Fertig um ca.")}</button>
+    </div>` : "";
   const after = canAfter ? `<button type="button" class="chip" data-whenafter aria-pressed="${!!g.afterPrev}" ${dis}>
       <ha-icon icon="mdi:transfer-right"></ha-icon>${tr("Direkt danach")}</button>` : "";
   const own = `<button type="button" class="chip" data-whenown aria-pressed="${!!(g.whenOpen && !g.afterPrev)}" ${dis}>
       <ha-icon icon="mdi:clock-edit-outline"></ha-icon>${tr("Eigene Zeit")}</button>`;
   let body = "";
   if (d && !g.afterPrev) {
-    body += `<div class="when-sum${whenPast(g.startAt, now) ? " past" : ""}" data-whensum>
-        <ha-icon icon="mdi:calendar-clock"></ha-icon>
-        <button type="button" class="when-edit" data-whenown ${dis}>${esc(whenSummary(g.startAt, now))}</button>
+    const startKey = endMode ? planStart(g.startAt, plan.total) : g.startAt;
+    const late = whenPast(startKey, now);
+    const text = endMode
+      ? tr("Fertig ca. {end} · Start {start}", { end: clock(d, now), start: clock(parseLocal(startKey), now) })
+      : whenSummary(g.startAt, now);
+    body += `<div class="when-sum${late ? " past" : ""}" data-whensum>
+        <ha-icon icon="${endMode ? "mdi:flag-checkered" : "mdi:calendar-clock"}"></ha-icon>
+        <button type="button" class="when-edit" data-whenown ${dis}>${esc(text)}</button>
         <button type="button" class="icon ghost" data-whenclear title="${tr("Startzeit entfernen")}" ${dis}><ha-icon icon="mdi:close"></ha-icon></button>
       </div>`;
-    if (whenPast(g.startAt, now)) body += `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Diese Zeit ist schon vorbei.")}</div>`;
+    if (late && endMode && !whenPast(g.startAt, now)) {
+      const first = new Date(now.getTime() + Math.ceil(plan.total / 60) * 60000);
+      body += `<div class="map-issue" style="color:var(--u1-error)" data-whenlate><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Passt nicht mehr: frühestens fertig ca. {t}.", { t: clock(first, now) })}</div>`;
+    } else if (late) {
+      body += `<div class="map-issue" style="color:var(--u1-error)"><ha-icon icon="mdi:clock-alert-outline"></ha-icon>${tr("Diese Zeit ist schon vorbei.")}</div>`;
+    }
+  }
+  if (endMode) {
+    const p = plan.parts;
+    const parts = [
+      p.base ? tr("Ablauf {m} min", { m: Math.round(p.base / 60) }) : "",
+      p.leveling ? tr("Bettnivellierung {m} min", { m: Math.round(p.leveling / 60) }) : "",
+      p.flow ? tr("Flusskalibrierung {n} × {m} min", { n: plan.heads, m: Math.round(p.flow / plan.heads / 60) }) : "",
+    ].filter(Boolean).join(", ");
+    body += `<div class="t-label" data-whenplan>${esc(tr("Ungefähr: beruht auf der Slicer-Zeit ({slicer}) plus ca. {prep} für den Druckstart ({parts}).", {
+      slicer: span(Math.round(plan.slicer / 60)), prep: span(Math.round(plan.prep / 60)), parts,
+    }))}${Math.abs(plan.factor - 1) >= 0.03 ? ` ${esc(tr("Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).", { f: plan.factor.toFixed(2).replace(".", ",") }))}` : ""}</div>`;
   }
   if (g.whenOpen && !g.afterPrev) {
     const sel = d || new Date(now.getTime() + 3600000);
@@ -222,7 +282,8 @@ export function whenHtml(g, { canAfter, latest, busy }) {
   }
   return `<div class="when" data-when>
       <div class="pause-in when-label"><ha-icon icon="mdi:clock-outline"></ha-icon>
-        <span>${latest ? tr("Spätestens um (optional)") : tr("Startzeit (Warteschlange)")}</span></div>
+        <span>${latest ? tr("Spätestens um (optional)") : endMode ? tr("Endzeit (Warteschlange)") : tr("Startzeit (Warteschlange)")}</span></div>
+      ${modes}
       <div class="chips">${quick}${after}${own}</div>
       ${body}
     </div>`;
@@ -232,14 +293,28 @@ export function whenHtml(g, { canAfter, latest, busy }) {
  * Wire the picker inside `root`. `g` is the dialog state, `render()` re-renders the dialog.
  * Only the clock redraws itself while a finger moves; every other change renders once.
  */
-export function wireWhen(root, g, render) {
+export function wireWhen(root, g, render, plan = null) {
   const q = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (ev) => { ev.preventDefault(); fn(el); }));
+  // default: in 1 h – as an end time ("Fertig um") the first end that fits, plus 15 min
   const base = () => parseLocal(g.startAt) || (() => {
-    const d = new Date(Date.now() + 3600000);
+    const ahead = g.endMode && plan ? (Math.ceil(plan.total / 60) + 15) * 60000 : 3600000;
+    const d = new Date(Date.now() + ahead);
     d.setSeconds(0, 0);
     d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5);
     return d;
   })();
+  q("[data-whenmode]", (el) => {
+    const end = el.dataset.whenmode === "end";
+    if (end === !!g.endMode) return;
+    // keep the moment: a start becomes its end and the other way round
+    if (g.startAt && plan) {
+      const d = parseLocal(g.startAt);
+      const ms = Math.ceil(plan.total / 60) * 60000;
+      g.startAt = localKey(new Date(d.getTime() + (end ? ms : -ms)));
+    }
+    g.endMode = end;
+    render();
+  });
   q("[data-whenq]", (el) => { g.afterPrev = false; g.startAt = el.dataset.whenq; g.whenOpen = false; g.calOpen = false; render(); });
   q("[data-whenafter]", () => { g.afterPrev = !g.afterPrev; if (g.afterPrev) { g.whenOpen = false; g.calOpen = false; } render(); });
   q("[data-whenown]", () => {

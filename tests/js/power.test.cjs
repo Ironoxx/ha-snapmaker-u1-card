@@ -51,7 +51,7 @@ own("sensor.snapmaker_u1_card_druckhistorie", "2", { entry_id: "E1", prints: [
 own("sensor.snapmaker_u1_card_zeitraffer", "1", { entry_id: "E1", url: "/api/snapmaker_u1_card/video/E1", videos: [
   { root: "camera", path: "Nuss_2_PLA_1h17m_20261008195643.mp4", name: "Nuss 2 PLA 1h17m",
     recorded: "2026-10-08T19:56:43", size: 17019965, poster: "Nuss_2_PLA_1h17m_20261008195643_cover.jpg",
-    poster_url: "/snapmaker_u1_card/thumbs/E1/tl/abc.jpg" },
+    poster_url: "/snapmaker_u1_card/thumbs/E1/tl/abc.jpg", dl: "0123456789abcdef" },
 ], playable: true }, "timelapses");
 
 const calls = [], ws = [];
@@ -191,7 +191,10 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.ok(vd.hasAttribute("open") && video, "Player offen");
   assert.strictEqual(video.getAttribute("src"),
     "/api/snapmaker_u1_card/video/E1/camera/Nuss_2_PLA_1h17m_20261008195643.mp4?authSig=X");
-  assert.ok(vd.querySelector("[data-dl]").getAttribute("href").endsWith(".mp4?authSig=X"), "Download-Link");
+  // 2.7: download over its own ASCII path, absolute (Android download manager)
+  //    (jsdom runs on about:blank, so the relative path stays – in HA it becomes http(s)://…)
+  assert.ok(vd.querySelector("[data-dl]").getAttribute("href")
+    .endsWith("/api/snapmaker_u1_card/download/E1/tl/0123456789abcdef?authSig=X"), "Download-Link");
   assert.ok(ws.every((m) => m.type === "auth/sign_path" && m.expires === 3600));
   const signs = ws.length;
   vd.querySelector("[data-close]").click();

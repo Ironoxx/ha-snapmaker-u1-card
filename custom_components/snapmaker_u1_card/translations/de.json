@@ -73,6 +73,8 @@
               "camera_wake": "Kamera wach halten",
               "live_notify_budget": "Fortschritts-Benachrichtigung: Updates pro Tag",
               "live_notify_image": "Fortschritts-Benachrichtigung: Kamerabild",
+              "live_notify_local": "Fortschritts-Benachrichtigung: im Heimnetz öfter (lokaler Push)",
+              "notify_image_info": "Infos im Kamerabild",
               "notify_click_url": "Beim Antippen öffnen"
             },
             "data_description": {
@@ -84,6 +86,8 @@
               "camera_wake": "Schickt alle 10 s camera.start_monitor wie die Snapmaker-App. Nötig, wenn das Kamerabild bei Stock-Firmware stehen bleibt; angepasste Firmware braucht das meist nicht.",
               "live_notify_budget": "Obergrenze für die Dauer-Benachrichtigung (Android) pro Tag und Handy. Die Companion App erlaubt etwa 500 Pushes pro Tag; Fertig-, Fehler- und Pause-Meldungen zählen hier nicht.",
               "live_notify_image": "Zeigt das Kamerabild, wenn die Fortschritts-Benachrichtigung aufgeklappt wird (aktualisiert mit jedem Fortschritts-Update, keine zusätzlichen Pushes).",
+              "live_notify_local": "Handys, die direkt mit Home Assistant verbunden sind (Companion App mit dauerhafter Verbindung), bekommen den Fortschritt jedes Prozent, höchstens einmal pro Minute – über die lokale Verbindung, nicht im Tageslimit. Unterwegs gelten die normalen Grenzen.",
+              "notify_image_info": "Schreibt Fortschritt, Schicht, Restzeit und Ende, Kopf, Temperaturen und die nächste Pause in das Kamerabild der Benachrichtigungen. Das Bild wird nur erstellt, wenn eine Benachrichtigung rausgeht.",
               "notify_click_url": "Dashboard-Pfad oder URL, die beim Antippen einer Benachrichtigung geöffnet wird, z. B. /dashboard-drucker/0 oder /lovelace/drucker. Leer = Standard der App."
             }
           },
@@ -235,6 +239,8 @@
           "camera_wake": "Kamera wach halten",
           "live_notify_budget": "Fortschritts-Benachrichtigung: Updates pro Tag",
           "live_notify_image": "Fortschritts-Benachrichtigung: Kamerabild",
+          "live_notify_local": "Fortschritts-Benachrichtigung: im Heimnetz öfter (lokaler Push)",
+          "notify_image_info": "Infos im Kamerabild",
           "notify_click_url": "Beim Antippen öffnen"
         },
         "data_description": {
@@ -246,6 +252,8 @@
           "camera_wake": "Schickt alle 10 s camera.start_monitor wie die Snapmaker-App. Nötig, wenn das Kamerabild bei Stock-Firmware stehen bleibt; angepasste Firmware braucht das meist nicht.",
           "live_notify_budget": "Obergrenze für die Dauer-Benachrichtigung (Android) pro Tag und Handy. Die Companion App erlaubt etwa 500 Pushes pro Tag; Fertig-, Fehler- und Pause-Meldungen zählen hier nicht.",
           "live_notify_image": "Zeigt das Kamerabild, wenn die Fortschritts-Benachrichtigung aufgeklappt wird (aktualisiert mit jedem Fortschritts-Update, keine zusätzlichen Pushes).",
+          "live_notify_local": "Handys, die direkt mit Home Assistant verbunden sind (Companion App mit dauerhafter Verbindung), bekommen den Fortschritt jedes Prozent, höchstens einmal pro Minute – über die lokale Verbindung, nicht im Tageslimit. Unterwegs gelten die normalen Grenzen.",
+          "notify_image_info": "Schreibt Fortschritt, Schicht, Restzeit und Ende, Kopf, Temperaturen und die nächste Pause in das Kamerabild der Benachrichtigungen. Das Bild wird nur erstellt, wenn eine Benachrichtigung rausgeht.",
           "notify_click_url": "Dashboard-Pfad oder URL, die beim Antippen einer Benachrichtigung geöffnet wird, z. B. /dashboard-drucker/0 oder /lovelace/drucker. Leer = Standard der App."
         }
       },
@@ -342,6 +350,8 @@
               "camera_wake": "Kamera wach halten",
               "live_notify_budget": "Fortschritts-Benachrichtigung: Updates pro Tag",
               "live_notify_image": "Fortschritts-Benachrichtigung: Bild",
+              "live_notify_local": "Fortschritts-Benachrichtigung: im Heimnetz öfter (lokaler Push)",
+              "notify_image_info": "Infos im Kamerabild",
               "notify_click_url": "Beim Antippen öffnen"
             },
             "data_description": {
@@ -353,6 +363,8 @@
               "camera_wake": "Schickt alle 10 s camera.start_monitor wie die Snapmaker-App. Nötig, wenn das Kamerabild bei Stock-Firmware stehen bleibt; angepasste Firmware braucht das meist nicht.",
               "live_notify_budget": "Obergrenze für die Dauer-Benachrichtigung (Android) pro Tag und Handy. Die Companion App erlaubt etwa 500 Pushes pro Tag; Fertig-, Fehler- und Pause-Meldungen zählen hier nicht.",
               "live_notify_image": "Bild beim Aufklappen der Fortschritts-Benachrichtigung: Kamerabild (mit jedem Update neu) oder das Vorschaubild des Modells aus dem Slicer. Keine zusätzlichen Pushes.",
+              "live_notify_local": "Handys, die direkt mit Home Assistant verbunden sind (Companion App mit dauerhafter Verbindung), bekommen den Fortschritt jedes Prozent, höchstens einmal pro Minute – über die lokale Verbindung, nicht im Tageslimit. Unterwegs gelten die normalen Grenzen.",
+              "notify_image_info": "Schreibt Fortschritt, Schicht, Restzeit und Ende, Kopf, Temperaturen und die nächste Pause in das Kamerabild der Benachrichtigungen. Das Bild wird nur erstellt, wenn eine Benachrichtigung rausgeht.",
               "notify_click_url": "Dashboard-Pfad oder URL, die beim Antippen einer Benachrichtigung geöffnet wird, z. B. /dashboard-drucker/0 oder /lovelace/drucker. Leer = Standard der App."
             }
           },

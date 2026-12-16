@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import secrets
 import time
 from pathlib import Path
 from typing import Any
@@ -23,12 +24,15 @@ from ..const import (
     CONF_NOTIFY2_EVENTS,
     CONF_NOTIFY_EVENTS,
     CONF_NOTIFY_URL,
+    CONF_PUSH_INFO,
     DEFAULT_NOTIFY2_EVENTS,
     DEFAULT_NOTIFY_EVENTS,
+    DEFAULT_PUSH_INFO,
     DOMAIN,
     EVENT_PRINT_FINISHED,
     HISTORY_SIZE,
     NOTIFY2_CHANNEL,
+    PUSH_IMAGE_URL,
     THUMB_URL,
     maint_guide_url,
 )
@@ -42,6 +46,8 @@ from ..parsing import (
     currency_symbol,
     summarize_print,
 )
+from ..push_image import KEEP as PUSH_IMAGES_KEEP
+from ..push_image import overlay_lines, render_overlay
 
 _LOGGER = logging.getLogger(__name__)
 from .helpers import (
@@ -87,6 +93,9 @@ class NotifyMixin:
             if 0.3 < factor < 3:
                 summary["speed_factor"] = round(factor, 3)
                 summary["prep_s"] = round(begin)
+                # 2.7: of which bed leveling / flow calibration (start_model)
+                if isinstance(record.get("prep_phases"), dict):
+                    summary["prep_phases"] = record["prep_phases"]
         self.note_print_ended_for_jobs()  # 2.4.0b4: scheduled jobs now find a used bed
         booked = self.spools.book(record)
         if booked:
@@ -208,12 +217,14 @@ class NotifyMixin:
             return
         data: dict[str, Any] = {"tag": f"{DOMAIN}_{self.config_entry.entry_id}", "group": DOMAIN}
         camera = None if info.get("no_image") else self.camera_entity()
+        info_camera = None
         if info.get("photo"):
             # Result photo (stored by the integration, served by HA)
             data["image"] = info["photo"]
         elif camera:
             # The companion app loads the image with its own authentication.
             data["image"] = f"/api/camera_proxy/{camera}"
+            info_camera = camera
         data.update(self._click_data())
         actions = self._actions(event, de, info)
         if actions:
@@ -229,15 +240,68 @@ class NotifyMixin:
                      "queue", "idle_off", "smoke"):
             # iOS: breaks through focus modes – only for what needs someone soon
             data["push"] = {"interruption-level": "time-sensitive"}
-        for service, channel in targets:
-            payload = {**data, "channel": channel} if channel else data
+        calls = [(service, {"title": title, "message": message,
+                            "data": {**data, "channel": channel} if channel else data})
+                 for service, channel in targets]
+        self._send_notify(calls, info_camera)
+
+    # ── 2.7: camera image with the print's figures (option notify_image_info) ──
+    def _send_notify(self, calls: list[tuple[str, dict[str, Any]]], camera: str | None,
+                     figures: dict[str, Any] | None = None) -> None:
+        """Send notify calls; with the option on and a camera image, the image with info first.
+
+        ``figures`` overrides the print figures (the progress notification passes
+        the values of the running poll); otherwise those of the last poll.
+        """
+        if camera and self.options.get(CONF_PUSH_INFO, DEFAULT_PUSH_INFO):
+            self.hass.async_create_task(self._send_with_info(calls, camera, figures),
+                                        f"{DOMAIN} notify with image info")
+            return
+        for service, payload in calls:
             self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "notify", service, {"title": title, "message": message, "data": payload},
-                    blocking=False,
-                ),
+                self.hass.services.async_call("notify", service, payload, blocking=False),
                 f"{DOMAIN} notify {service}",
             )
+
+    async def _send_with_info(self, calls: list[tuple[str, dict[str, Any]]], camera: str,
+                              figures: dict[str, Any] | None) -> None:
+        url = await self._info_image(camera, figures)
+        for service, payload in calls:
+            if url:
+                payload = {**payload, "data": {**payload["data"], "image": url}}
+            try:
+                await self.hass.services.async_call("notify", service, payload, blocking=False)
+            except HomeAssistantError as err:
+                _LOGGER.warning("Notification to %s failed: %s", service, err)
+
+    def _push_figures(self) -> dict[str, Any]:
+        d = self.data
+        if d is None:
+            return {}
+        return {"progress": d.progress, "layer": d.layer, "total_layers": d.total_layers,
+                "remaining": d.remaining, "eta": d.eta, "active_head": d.active_head,
+                "next_pause": d.next_pause, "state": d.print_state}
+
+    async def _info_image(self, camera: str, figures: dict[str, Any] | None) -> str | None:
+        """Camera image with the figures as a URL of PushImageView; None = keep the plain one."""
+        de = self.hass.config.language.lower().startswith("de")
+        lines = overlay_lines(self._poll_status or {}, figures if figures is not None else self._push_figures(), de)
+        if not lines:
+            return None
+        from homeassistant.components.camera import async_get_image
+
+        try:
+            image = await async_get_image(self.hass, camera, timeout=10)
+            jpeg = await self.hass.async_add_executor_job(render_overlay, image.content, lines)
+        except (HomeAssistantError, OSError, ValueError, TimeoutError) as err:
+            _LOGGER.debug("Image with info not possible, plain camera image: %s", err)
+            return None
+        token = secrets.token_hex(8)
+        images: dict[str, bytes] = self.__dict__.setdefault("push_images", {})
+        images[token] = jpeg
+        while len(images) > PUSH_IMAGES_KEEP:
+            images.pop(next(iter(images)))
+        return f"{PUSH_IMAGE_URL}/{self.config_entry.entry_id}/{token}.jpg"
 
     def _click_data(self) -> dict[str, str]:
         """Tap on a notification opens this dashboard path or URL (Android clickAction, iOS url)."""

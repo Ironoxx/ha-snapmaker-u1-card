@@ -4,6 +4,68 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.0b1
+
+Beta. Three fixes – file search, timelapse download on the phone, a print dialog that stayed on the card – and five new things: bed mesh measurements with date and time to download, planning by end time, more frequent progress at home, figures in the camera image of notifications and a paxx12 check that no longer gives up after one 502. Every new option is off by default and nothing polls the printer more often.
+
+**Fixed**
+- **File search** found nothing: the tiles were hidden by an attribute that the button style overrode. Now it works like a file explorer: every word must appear somewhere in the name or the folder (`klein halter` finds `halter/Klein.gcode`), case, accents and `_ - .` do not matter, older matches appear as tiles below, with the number of matches and an × to clear; the cursor stays in the field while typing.
+- **Timelapse download on Android** ("<Unnamed> – download failed"): the download now has its own link with a short id instead of the file name and comes as an attachment with its name, absolute and signed – what the companion app's download manager needs. With the printer off, a backed-up copy comes from the media folder. The G-code download link is absolute too.
+- **Print dialog stuck at the end of the card** (history → *Print again* → close on the phone): Home Assistant moves cards around (relayout, app back in the foreground, back gesture); a dialog taken out of the page that way lost its modal state but stayed open – inline below the card. Such dialogs are now closed when the card comes back; one that is sending a print right now is shown again.
+
+**Bed mesh measurements with date and time**
+- Every newly probed mesh is noted with date and time (the last 20; a mesh loaded again after a boot is no new measurement). The panel shows *Measured …*, the earlier measurements with their spread and the buttons **CSV** (one row per point with X/Y in mm, for a spreadsheet) and **JSON** (all measurements). New attributes `measured_at`, `history`.
+
+**Plan by end time** (print dialog, queue)
+- *Start at* / *Done at approx.*: pick when the print should be done; the start is the end minus the expected duration – slicer time × this printer's speed factor plus the start sequence (rest of the sequence, bed leveling if on, flow calibration per head used if on). Only ends that can still be reached are offered, and the dialog says that the time is approximate and based on the slicer time.
+- The parts of the start sequence are learned from the machine state of the last prints (start values: 5 min sequence and 7 min bed leveling from a measured print, 2 min flow calibration per head estimated).
+
+**Progress notification more often at home** (option, off)
+- Phones connected to Home Assistant directly (companion app with persistent connection, local push) get the progress every percent, at most once a minute, outside the daily budget. Away from home the normal limits apply.
+
+**Figures in the camera image** (option, off)
+- Notifications with a camera image show progress, layer, remaining time and end, the active head with its temperature, the bed and the next pause in a band at the bottom. The image is only prepared when a notification goes out.
+
+**paxx12**
+- If `/firmware-config/` answers 502 (service still starting after a boot, paxx12 #981), the known version stays and the check runs again later (1, 2, 5, 10, then every 15 minutes) instead of showing *service off* until the next restart.
+
+**Also**
+- Progress percent in the notification is rounded first (0.29 showed 28 %).
+
+Please check: file search with several words; downloading a timelapse and a backed-up video on the phone; history → *Print again* → close; a print with bed leveling (afterwards *Measured …* and the CSV); *Done at approx.* with and without bed leveling/flow calibration; with the new options: progress at home and the camera image of a notification.
+
+### Deutsch
+
+Beta. Drei Korrekturen – Dateisuche, Zeitraffer-Download am Handy, ein Druckdialog, der an der Karte hängen blieb – und fünf neue Dinge: Messungen der Bettnivellierung mit Datum und Uhrzeit zum Herunterladen, Planen nach Endzeit, Fortschritt im Heimnetz öfter, Infos im Kamerabild der Benachrichtigungen und eine paxx12-Prüfung, die nach einem 502 nicht mehr aufgibt. Jede neue Option ist standardmäßig aus, und nichts fragt den Drucker öfter ab.
+
+**Behoben**
+- **Dateisuche** fand nichts: Die Kacheln wurden über ein Attribut ausgeblendet, das der Button-Stil überschrieb. Jetzt funktioniert sie wie im Explorer: Jedes Wort muss irgendwo im Namen oder Ordner vorkommen (`klein halter` findet `halter/Klein.gcode`), Groß-/Kleinschreibung, Akzente und `_ - .` spielen keine Rolle, ältere Treffer stehen als Kacheln darunter, mit Trefferzahl und × zum Leeren; der Cursor bleibt beim Tippen im Feld.
+- **Zeitraffer-Download unter Android** („<Unbenannt> – Fehler bei Download“): Der Download hat jetzt einen eigenen Link mit kurzer Kennung statt des Dateinamens und kommt als Anhang mit seinem Namen, absolut und signiert – das braucht der Download-Manager der Companion App. Bei ausgeschaltetem Drucker kommt eine gesicherte Kopie aus dem Medienordner. Auch der G-Code-Download-Link ist jetzt absolut.
+- **Druckdialog hing am Ende der Karte** (Verlauf → *Nochmal drucken* → am Handy schließen): Home Assistant verschiebt Karten (Neuaufbau, App wieder im Vordergrund, Zurück-Geste); ein so aus der Seite genommener Dialog verlor seinen modalen Zustand, blieb aber offen – unter der Karte. Solche Dialoge werden jetzt geschlossen, wenn die Karte zurückkommt; einer, der gerade einen Druck sendet, wird wieder angezeigt.
+
+**Bettnivellierung mit Datum und Uhrzeit**
+- Jedes neu gemessene Höhenprofil wird mit Datum und Uhrzeit vermerkt (die letzten 20; ein nach einem Neustart wieder geladenes Profil ist keine neue Messung). Das Panel zeigt *Gemessen …*, die früheren Messungen mit ihrer Spanne und die Knöpfe **CSV** (eine Zeile je Punkt mit X/Y in mm, für die Tabellenkalkulation) und **JSON** (alle Messungen). Neue Attribute `measured_at`, `history`.
+
+**Nach Endzeit planen** (Druckdialog, Warteschlange)
+- *Start um* / *Fertig um ca.*: wählen, wann der Druck fertig sein soll; der Start ist das Ende minus der erwarteten Dauer – Slicer-Zeit × Geschwindigkeitsfaktor dieses Druckers plus Startablauf (restlicher Ablauf, Bettnivellierung falls an, Flusskalibrierung je benutztem Kopf falls an). Angeboten werden nur Enden, die noch erreichbar sind, und der Dialog sagt dazu, dass die Zeit ungefähr ist und auf der Slicer-Zeit beruht.
+- Die Anteile des Startablaufs lernt die Integration aus dem Maschinenstatus der letzten Drucke (Startwerte: 5 min Ablauf und 7 min Bettnivellierung aus einem gemessenen Druck, 2 min Flusskalibrierung je Kopf geschätzt).
+
+**Fortschritt im Heimnetz öfter** (Option, aus)
+- Handys, die direkt mit Home Assistant verbunden sind (Companion App mit dauerhafter Verbindung, lokaler Push), bekommen den Fortschritt jedes Prozent, höchstens einmal pro Minute, außerhalb des Tageslimits. Unterwegs gelten die normalen Grenzen.
+
+**Infos im Kamerabild** (Option, aus)
+- Benachrichtigungen mit Kamerabild zeigen Fortschritt, Schicht, Restzeit und Ende, den aktiven Kopf mit Temperatur, das Bett und die nächste Pause in einem Streifen unten. Das Bild entsteht nur, wenn eine Benachrichtigung rausgeht.
+
+**paxx12**
+- Antwortet `/firmware-config/` mit 502 (Dienst startet nach einem Neustart noch, paxx12 #981), bleibt die bekannte Version, und die Prüfung läuft später erneut (1, 2, 5, 10, dann alle 15 Minuten), statt bis zum nächsten Neustart *Dienst aus* zu zeigen.
+
+**Außerdem**
+- Die Prozentzahl in der Benachrichtigung wird zuerst gerundet (0,29 zeigte 28 %).
+
+Bitte testen: Dateisuche mit mehreren Wörtern; einen Zeitraffer und ein gesichertes Video am Handy herunterladen; Verlauf → *Nochmal drucken* → schließen; einen Druck mit Bettnivellierung (danach *Gemessen …* und die CSV); *Fertig um ca.* mit und ohne Bettnivellierung/Flusskalibrierung; mit den neuen Optionen: Fortschritt im Heimnetz und das Kamerabild einer Benachrichtigung.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.6.1
 
 Bugfix release for 2.6 – everything from 2.6.0 below.

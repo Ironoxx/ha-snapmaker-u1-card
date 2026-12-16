@@ -1,7 +1,7 @@
 /** Machine controls: bed mesh heatmap, top cover, G-code console and picking/parking heads. */
 
 import { DOMAIN } from "../const.js";
-import { copyText, esc, num } from "../format.js";
+import { copyText, esc, fmtDate, num } from "../format.js";
 import { tr } from "../i18n.js";
 
 // Console: entries kept in the card (per browser tab) and sent commands for the arrow keys
@@ -35,9 +35,54 @@ export const MachineMixin = (Base) => class extends Base {
             ${this._stat(tr("Höchster (mm)"), num(m.max, 3))}
             ${this._stat(tr("Messpunkte"), `${m.cols} × ${m.rows}`)}
           </div>
-          <div class="mesh">${this._meshSvg(m)}</div>`
+          <div class="mesh">${this._meshSvg(m)}</div>
+          ${this._meshHistory(m)}`
         : `<div class="t-label">${tr("Kein Höhenprofil geladen. Es entsteht bei einem Druckstart mit Bettnivellierung.")}</div>`}
       </section>`;
+  }
+
+  /**
+   * 2.7: when the mesh was probed, earlier measurements (spread) and the download of
+   * all of them as CSV (spreadsheet) or JSON – from the integration's history.
+   */
+  _meshHistory(m) {
+    const hist = Array.isArray(m.history) ? m.history : [];
+    if (!m.measured_at && !hist.length) return "";
+    const when = m.measured_at
+      ? (m.measured_first ? tr("Geladen seit {t}", { t: fmtDate(m.measured_at) }) : tr("Gemessen {t}", { t: fmtDate(m.measured_at) }))
+      : "";
+    const older = hist.slice(1);
+    return `
+      <div class="mesh-foot">
+        ${when ? `<span class="t-label">${esc(when)}</span>` : ""}
+        <span class="mesh-dl">
+          <button type="button" class="tonal" data-meshdl="csv" title="${tr("Alle Messungen als CSV (Tabelle)")}"><ha-icon icon="mdi:download"></ha-icon>CSV</button>
+          <button type="button" class="outline" data-meshdl="json" title="${tr("Alle Messungen als JSON")}"><ha-icon icon="mdi:code-json"></ha-icon>JSON</button>
+        </span>
+      </div>
+      ${older.length ? `<details class="mesh-older">
+        <summary class="t-label">${tr("Frühere Messungen ({n})", { n: older.length })}</summary>
+        <div class="mesh-list">${older.map((e) => `<div class="mesh-row"><span>${esc(e.first ? tr("seit {t}", { t: fmtDate(e.at) }) : fmtDate(e.at))}</span>
+          <span class="t-label">${tr("Spanne {v} mm", { v: num(e.range, 3) })}</span></div>`).join("")}</div>
+      </details>` : ""}`;
+  }
+
+  /** 2.7: download of the stored measurements (signed, absolute for the Android download manager). */
+  async _meshDownload(fmt) {
+    const entry = this._entryData().config_entry_id;
+    if (!entry) return;
+    try {
+      const url = await this._signed(`/api/${DOMAIN}/mesh/${entry}/${fmt}`);
+      const a = document.createElement("a");
+      try { a.href = new URL(url, window.location.href).href; } catch (_e) { a.href = url; }
+      a.download = `u1-bed-mesh.${fmt}`;
+      a.rel = "noopener";
+      this.shadowRoot.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (_e) {
+      this._toast(tr("Download fehlgeschlagen"));
+    }
   }
 
   /**
@@ -229,6 +274,7 @@ export const MachineMixin = (Base) => class extends Base {
 
   /** Console form, input history (arrow keys) and the draft surviving a rebuild. */
   _wireMachine(r) {
+    r.querySelectorAll("[data-meshdl]").forEach((b) => b.addEventListener("click", () => this._meshDownload(b.dataset.meshdl)));
     const form = r.querySelector("[data-conform]");
     if (form) {
       const inp = form.querySelector("[data-conin]");

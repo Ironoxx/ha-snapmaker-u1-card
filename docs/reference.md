@@ -19,7 +19,7 @@ Entity IDs follow the Home Assistant language at setup time; the English names a
 | `sensor.…_energy_print` | kWh of the running or last print (only with an energy meter) |
 | `sensor.…_cost_print` | energy cost so far or total cost of the last print; attributes `energy_cost`, `filament_cost` |
 | `sensor.…_print_history` | count, attribute `prints` with the last 20 prints |
-| `sensor.…_timelapses` | count, attribute `videos`; with backup also `archive` (backed-up videos, status) |
+| `sensor.…_timelapses` | count, attribute `videos`; with backup also `archive` (backed-up videos, status); 2.7: every video has `dl` (id for `/api/snapmaker_u1_card/download/<entry>/tl|ar/<dl>`) |
 | `sensor.…_queue` | number of jobs, attribute `jobs` (id, file, mapping, options, pauses) |
 | `sensor.…_print_hours` | total print hours (Moonraker), attributes `months`, `totals`, `top_files` |
 | `sensor.…_maintenance_due` | number of maintenance items due, attribute `items` |
@@ -44,7 +44,7 @@ Entity IDs follow the Home Assistant language at setup time; the English names a
 | `select.…_ai_detection_<kind>_sensitivity` | 2.5.0b3: `low`, `high` per kind |
 | `number.…_ai_detection_<kind>_check_window` | 2.5.0b3: camera frames 1–20, disabled by default |
 | `number.…_flow` | flow in % (M221, 50–150), also during a print |
-| `sensor.…_bed_mesh_spread` | highest minus lowest probed point of the loaded bed mesh in mm; attributes `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max` |
+| `sensor.…_bed_mesh_spread` | highest minus lowest probed point of the loaded bed mesh in mm; attributes `matrix`, `min`, `max`, `mean`, `profile`, `mesh_min`, `mesh_max`; 2.7: `measured_at`, `measured_first`, `history` (date/time and spread of the last 20 measurements) |
 | `sensor.…_top_cover`, `number.…_top_cover_exhaust_fan`, `number.…_top_cover_circulation_fan` | only once a top cover is detected: chamber mode (`idle`, `cool`, `preheat`, `hot`), attributes `exhaust`, `inner`, `inner_rpm`, `filter_hours`, `desired_temp`; fans in % |
 | `select.…_top_cover_mode`, `number.…_top_cover_chamber_target` | top cover mode (`idle`, `cool`, `preheat`, `hot`) and its chamber target in °C |
 | `select.…_quiet_mode` | 2.6 (#32): `normal`, `reduced` (240 mm/s), `quiet` (170 mm/s) – limits the top speed with `SET_VELOCITY_LIMIT VELOCITY=…`, so the loud fast travel moves get slower while slow moves and the print speed stay; stays chosen (also after a printer restart, it is applied again) until set back to `normal`, which restores the configured `printer.max_velocity`. Attributes `max_velocity` (now), `configured_velocity`. The tool change speeds are fixed configuration and cannot be changed at runtime |
@@ -97,6 +97,8 @@ Moonraker's own queue (`[job_queue]`) is not loaded on the U1 and knows nothing 
 - 2.4.0b4: **a print ended in between** (the bed has a part on it): the question is always asked, also with `confirm_bed: false`. Only a job whose printer stayed untouched since it was planned starts on its own. Due while another print runs: the job waits for its end (`wait`), then asks. Never two jobs at once – one after the other.
 - 2.4.0b4: **right after** (`after_prev: true`, print dialog: *Print right after*): no start time; the job waits for the running print or the job before it and then always asks about the bed (with a camera image when a camera is set up).
 - The print dialog warns when a start time overlaps the running print or another planned job (start + file time).
+
+- 2.7: **Done at approx.** In the print dialog the time can also be the wanted end (*Start at* / *Done at approx.*). The start is the end minus the expected duration: slicer time × this printer's speed factor + the start sequence (rest of the sequence, bed leveling if on, flow calibration per head used if on). The parts are learned from the last finished prints (machine state during the start sequence, history field `prep_phases`), until then start values (5 min, 7 min, 2 min per head). Only ends that can still be reached are offered; the dialog says that the time is approximate and based on the slicer time. The job is planned with the computed start (`start_at`). Files sensor attribute `start_model` (`base_s`, `leveling_s`, `flow_head_s`, `factor`, `learned`).
 - 2.5 (**experimental**): **start when** (`start_when: cheap | pv`, print dialog: *Start when …*): the job starts once the energy price is at or below *“Cheap power” below*, or the PV surplus sensor covers the print (*PV surplus needed*, else the average power of past prints) – each held for 5 minutes. A `start_at` is then the latest start. Then the same bed rules as above. Only state changes of the two entities are followed, and only while such a job waits; a fixed price is never "cheap". Offered in the card only when set up (Settings → Power).
 
 ```yaml

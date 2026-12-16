@@ -256,6 +256,26 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
 
 ⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
     },
+    "2.7": {
+        "de": ("Snapmaker U1 Card 2.7 – das ist neu", f"""- **Nach Endzeit planen:** im Druckdialog „Fertig um ca.“ – der Start ergibt sich aus Slicer-Zeit und Startablauf (Bettnivellierung, Flusskalibrierung je Kopf), gelernt aus deinen Drucken
+- **Bettnivellierung mit Datum und Uhrzeit:** frühere Messungen mit Spanne, Download als CSV oder JSON
+- **Fortschritt im Heimnetz öfter** (Option): jedes Prozent über die lokale Verbindung, ohne Tageslimit
+- **Infos im Kamerabild** der Benachrichtigungen (Option): Fortschritt, Schicht, Ende, Temperaturen, nächste Pause
+- **Dateisuche wie im Explorer**, **Zeitraffer-Download am Handy** und der Druckdialog nach „Nochmal drucken“ behoben
+
+Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.7.0)
+
+⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
+        "en": ("Snapmaker U1 Card 2.7 – what's new", f"""- **Plan by end time:** "Done at approx." in the print dialog – the start follows from the slicer time and the start sequence (bed leveling, flow calibration per head), learned from your prints
+- **Bed mesh with date and time:** earlier measurements with their spread, download as CSV or JSON
+- **Progress more often at home** (option): every percent over the local connection, outside the daily budget
+- **Figures in the camera image** of notifications (option): progress, layer, end, temperatures, next pause
+- **File search like a file explorer**, **timelapse download on the phone** and the print dialog after "Print again" fixed
+
+Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.7.0)
+
+⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
+    },
 }
 
 # One-off news, shown once each (key stays in .storage).

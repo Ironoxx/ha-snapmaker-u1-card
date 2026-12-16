@@ -12,6 +12,8 @@ from custom_components.snapmaker_u1_card.machine import (
     console_responses,
     filament_gcode,
     flow_gcode,
+    mesh_csv,
+    mesh_log_add,
     park_gcode,
     parse_bed_mesh,
     parse_flow,
@@ -52,6 +54,27 @@ def test_bed_mesh() -> None:
     assert parse_bed_mesh({"probed_matrix": [[0.1, 0.2], [0.1]]}) is None  # not rectangular
     assert parse_bed_mesh({"probed_matrix": [[0.1, None], [0.1, 0.2]]}) is None
     assert parse_bed_mesh(None) is None
+
+
+def test_mesh_log() -> None:
+    """2.7: a measurement = a changed matrix; at most 20, newest first; CSV per point."""
+    log: list = []
+    mesh = parse_bed_mesh(MESH)
+    assert mesh_log_add(log, mesh, "2026-12-16T11:00:00+01:00") and log[0]["first"] is True
+    assert not mesh_log_add(log, dict(mesh), "2026-12-16T12:00:00+01:00"), "same mesh again (restart)"
+    assert not mesh_log_add(log, None, "x")
+    for i in range(25):
+        m = parse_bed_mesh({**MESH, "probed_matrix": [[0.1, 0.05, i / 100], [0.0, -0.04, -0.1], [0.08, 0.02, -0.06]]})
+        assert mesh_log_add(log, m, f"2026-12-17T10:{i:02d}:00+01:00")
+    assert len(log) == 20 and log[0]["at"] == "2026-12-17T10:24:00+01:00" and "first" not in log[0]
+    # an older mesh loaded again (saved profile after a boot) is no new measurement
+    assert not mesh_log_add(log, dict(log[5]), "2026-12-18T08:00:00+01:00") and len(log) == 20
+    csv = mesh_csv(log[:1]).splitlines()
+    assert csv[0] == "measured_at,profile,x_index,y_index,x_mm,y_mm,z_mm"
+    assert len(csv) == 1 + 9
+    assert csv[1] == '2026-12-17T10:24:00+01:00,"default",1,1,5.0,5.0,0.100'
+    assert csv[3] == '2026-12-17T10:24:00+01:00,"default",3,1,265.0,5.0,0.240'
+    assert csv[-1].endswith(",3,3,265.0,265.0,-0.060")
 
 
 def test_purifier() -> None:
@@ -138,13 +161,31 @@ def _machine(mock_client, purifier=None) -> dict:
     return st
 
 
-async def test_flow_and_mesh_entities(hass: HomeAssistant, mock_client, notifications) -> None:
+async def test_flow_and_mesh_entities(hass: HomeAssistant, hass_client, mock_client, notifications) -> None:
     _machine(mock_client)
     entry = await _setup(hass)
     flow = hass.states.get("number.snapmaker_u1_card_flow")
     assert flow.state == "100.0"
     mesh = hass.states.get("sensor.snapmaker_u1_card_bed_mesh_spread")
     assert float(mesh.state) == 0.2 and mesh.attributes["cols"] == 3
+    # 2.7: date/time of the measurement, history and download as CSV/JSON
+    assert mesh.attributes["measured_at"] and mesh.attributes["measured_first"] is True
+    assert len(mesh.attributes["history"]) == 1
+    client = await hass_client()
+    resp = await client.get(f"/api/{DOMAIN}/mesh/{entry.entry_id}/csv")
+    assert resp.status == 200 and resp.headers["Content-Disposition"].startswith('attachment; filename="u1-bed-mesh-')
+    assert (await resp.text()).startswith("measured_at,profile,")
+    resp = await client.get(f"/api/{DOMAIN}/mesh/{entry.entry_id}/json")
+    body = await resp.json()
+    assert body["unit"] == "mm" and body["measurements"][0]["matrix"][0] == [0.1, 0.05, -0.02]
+    assert (await client.get(f"/api/{DOMAIN}/mesh/{entry.entry_id}/xml")).status == 404
+    # a new mesh is a new measurement (and is saved)
+    st = mock_client["query"].return_value
+    st["bed_mesh"] = {**MESH, "probed_matrix": [[0.0, 0.0, 0.0], [0.0, 0.01, 0.0], [0.0, 0.0, 0.02]]}
+    await _refresh(hass, entry)
+    mesh = hass.states.get("sensor.snapmaker_u1_card_bed_mesh_spread")
+    assert len(mesh.attributes["history"]) == 2 and "measured_first" not in mesh.attributes
+    assert entry.runtime_data._stored()["mesh_log"][0]["range"] == 0.02
     fil = hass.states.get("sensor.snapmaker_u1_card_filaments")
     assert fil.attributes["head_states"] == ["active", "parked", "parked", "parked"]
     # No cover plugged in: no top cover entities at all

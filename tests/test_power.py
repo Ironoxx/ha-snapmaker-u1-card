@@ -3,6 +3,8 @@ auto-on/-off and the timelapse proxy."""
 
 import asyncio
 import time
+from pathlib import Path
+from urllib.parse import quote
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -19,6 +21,7 @@ from pytest_homeassistant_custom_component.common import (  # noqa: E402
     async_mock_service,
 )
 
+from custom_components.snapmaker_u1_card.video import dl_token  # noqa: E402
 from tests.test_init import API, DOMAIN, PTC, mock_client  # noqa: E402,F401
 
 COORD = "custom_components.snapmaker_u1_card.coordinator.power"
@@ -437,6 +440,43 @@ async def test_timelapses_and_proxy(hass: HomeAssistant, hass_client, mock_clien
             resp = await client.get(f"{base}/{path}")
             assert resp.status == 404, path
         op.assert_not_awaited()
+        # 2.7: download with an ASCII id and Content-Disposition (Android download manager)
+        assert video["dl"] and video["dl"].isalnum()
+        up = Upstream()
+        op.return_value = up
+        resp = await client.get(f"/api/{DOMAIN}/download/{entry.entry_id}/tl/{video['dl']}")
+        assert resp.status == 200
+        name = video["path"].rsplit("/", 1)[-1]
+        assert resp.headers["Content-Disposition"].startswith('attachment; filename="')
+        assert quote(name) in resp.headers["Content-Disposition"]
+        assert await resp.read() == b"\x00\x00\x00\x18"
+        assert op.await_args.args == ("camera", video["path"], {})
+        assert up.released
+        for bad in ("tl/0000000000000000", "xx/" + video["dl"], "ar/" + video["dl"]):
+            resp = await client.get(f"/api/{DOMAIN}/download/{entry.entry_id}/{bad}")
+            assert resp.status == 404, bad
+    # backed-up video from the media folder (printer not needed)
+    coord = entry.runtime_data
+    folder = Path(hass.config.path("media")) / "u1-test"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "Nuss 2 – ä.mp4").write_bytes(b"MP4DATA")
+    coord.archive = type("A", (), {"folder": folder})()
+    coord._archive_list = [{"file": "Nuss 2 – ä.mp4"}]
+    resp = await client.get(f"/api/{DOMAIN}/download/{entry.entry_id}/ar/{dl_token('Nuss 2 – ä.mp4')}")
+    assert resp.status == 200
+    assert await resp.read() == b"MP4DATA"
+    cd = resp.headers["Content-Disposition"]
+    assert cd.isascii() and "filename*=UTF-8''Nuss%202%20%E2%80%93%20%C3%A4.mp4" in cd
+    # printer off: a timelapse that is backed up comes from the media folder
+    (folder / video["path"]).write_bytes(b"BACKUP")
+    coord._archive_list.append({"file": video["path"]})
+    with patch("custom_components.snapmaker_u1_card.video.reachable", return_value=False):
+        resp = await client.get(f"/api/{DOMAIN}/download/{entry.entry_id}/tl/{video['dl']}")
+        assert resp.status == 200 and await resp.read() == b"BACKUP"
+        coord._archive_list.pop()
+        resp = await client.get(f"/api/{DOMAIN}/download/{entry.entry_id}/tl/{video['dl']}")
+        assert resp.status == 503
+    coord.archive = None
     # preview images are stored locally and served statically (not via the proxy)
     assert video["poster_url"].startswith(f"/{DOMAIN}/thumbs/{entry.entry_id}/tl/")
     assert video["thumb_url"].startswith(f"/{DOMAIN}/thumbs/{entry.entry_id}/tl/")

@@ -146,6 +146,18 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.ok(D() && D().hasAttribute("open"), "Druckdialog fuer aeltere Datei");
   assert.match(text(D().querySelector(".dlg-title")), /klein/);
   D().close();
+  // 2.7: like a file explorer – words in any order, separators and case ignored, count, clear
+  search.value = "KLEIN halter"; search.dispatchEvent(new w.Event("input"));
+  assert.deepEqual([...R().querySelectorAll("[data-fopen]")].map((b) => b.dataset.fopen), ["halter/klein.gcode"]);
+  assert.ok(R().querySelector("[data-fopen]").classList.contains("file"), "aeltere Treffer als Kachel");
+  assert.match(text(R().querySelector("[data-fcount]")), /1 Treffer/);
+  assert.ok(!R().querySelector("[data-fclear]").hidden, "X sichtbar");
+  search.value = "gibtsnicht"; search.dispatchEvent(new w.Event("input"));
+  assert.match(text(R().querySelector("[data-fcount]")), /Keine Datei gefunden/);
+  R().querySelector("[data-fclear]").click();
+  assert.strictEqual(search.value, "");
+  assert.ok(R().querySelector("[data-fcount]").hidden && R().querySelector("[data-fclear]").hidden);
+  assert.ok(!R().querySelector('[data-print="box.gcode"]').hidden, "nach Leeren alles da");
   search.value = ""; search.dispatchEvent(new w.Event("input"));
   const chips = [...R().querySelectorAll("[data-ffolder]")].map((b) => b.dataset.ffolder);
   assert.deepEqual(chips, ["", "deko", "halter"]);

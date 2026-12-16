@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "snapmaker_u1_card"
-VERSION = "2.6.1"
+VERSION = "2.7.0b1"
 
 CONF_API_KEY = "api_key"
 CONF_FILES_LIMIT = "files_limit"
@@ -162,6 +162,8 @@ SERVICE_BACKUP_TIMELAPSES = "backup_timelapses"
 # (Range requests for the video player, no printer IP in the browser).
 VIDEO_URL = f"/api/{DOMAIN}/video"
 GCODE_URL = f"/api/{DOMAIN}/gcode"
+DOWNLOAD_URL = f"/api/{DOMAIN}/download"  # 2.7: video downloads
+MESH_URL = f"/api/{DOMAIN}/mesh"  # 2.7: bed mesh history as CSV/JSON
 UPLOAD_URL = f"/api/{DOMAIN}/upload"
 
 # Keep Snapmaker's camera service streaming (camera.start_monitor): off | printing | always.
@@ -171,6 +173,14 @@ CONF_LIVE_IMAGE = "live_notify_image"
 # camera | thumbnail (slicer preview of the model) | off; older versions stored True/False
 DEFAULT_LIVE_IMAGE = "camera"
 LIVE_IMAGES = ("camera", "thumbnail", "off")
+# 2.7: progress notification more often while the phone is connected locally (local push,
+# companion app persistent connection) – not over the cloud relay, so outside the budget
+CONF_LIVE_LOCAL = "live_notify_local"
+DEFAULT_LIVE_LOCAL = False
+# 2.7: progress, layer, end, temperatures, head and next pause written into the camera image
+CONF_PUSH_INFO = "notify_image_info"
+DEFAULT_PUSH_INFO = False
+PUSH_IMAGE_URL = f"/api/{DOMAIN}/push_image"
 # Tapping a notification opens this path/URL (e.g. /dashboard-drucker/0)
 CONF_NOTIFY_URL = "notify_click_url"
 DEFAULT_LIVE_BUDGET = 150  # progress updates per day and device

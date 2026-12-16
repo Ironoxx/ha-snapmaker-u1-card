@@ -377,7 +377,7 @@ export const StateMixin = (Base) => class extends Base {
     const st = this._ents && this._ents.timelapses && this._st(this._ents.timelapses);
     const a = st && st.attributes;
     if (!a || !Array.isArray(a.videos)) return null;
-    return { videos: a.videos, url: a.url, playable: a.playable !== false, archive: a.archive || null };
+    return { videos: a.videos, url: a.url, playable: a.playable !== false, archive: a.archive || null, entry_id: a.entry_id || null };
   }
 
   /** Tool changes from the integration's sensors; null without firmware counters. */

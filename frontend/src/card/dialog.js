@@ -4,7 +4,7 @@ import { colorDistance, onColor, suggestMapping } from "../color.js";
 import { DOMAIN, MAINT_LABELS } from "../const.js";
 import { esc, fixed, fmtMin, fmtMoney, fmtStart } from "../format.js";
 import { tr } from "../i18n.js";
-import { whenHtml, whenPast, wireWhen } from "./when.js";
+import { planDuration, planStart, whenHtml, whenPast, wireWhen } from "./when.js";
 
 // 2.4.0b4: largest colour distance (color.js, 0–765) for a spare spool to count as "the same colour"
 const SPARE_COLOR_MAX = 120;
@@ -45,6 +45,20 @@ export const PrintDialogMixin = (Base) => class extends Base {
   }
 
   /** 2.5: start conditions set up in the integration ({cheap: {limit, entity}, pv: {entity, need_w}}). */
+  /** 2.7: expected duration of the dialog's print (when.js planDuration) or null. */
+  _planFor(g) {
+    const st = this._ents && this._ents.files && this._st(this._ents.files);
+    const model = st && st.attributes && st.attributes.start_model;
+    const heads = new Set(g.used.map((f) => g.map[f.index]).filter((v) => v !== undefined && v !== null)).size;
+    return planDuration(g.file.time, { leveling: g.prefs.bed_leveling, flow: g.prefs.flow_calibration, heads }, model);
+  }
+
+  /** 2.7: the start key to plan with – the picked time, or the start for the wanted end. */
+  _planStartKey(g, plan, latest) {
+    if (!g.startAt) return "";
+    return g.endMode && plan && !latest && !g.afterPrev ? planStart(g.startAt, plan.total) : g.startAt;
+  }
+
   _queueConds() {
     const st = this._ents && this._ents.queue && this._st(this._ents.queue);
     const c = st && st.attributes && st.attributes.start_when;
@@ -103,7 +117,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
       const path = `/api/${DOMAIN}/gcode/${entry}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
       const url = await this._signed(path);
       const a = document.createElement("a");
-      a.href = url;
+      // 2.7: absolute, the Android download manager gets the link outside the WebView
+      try { a.href = new URL(url, window.location.href).href; } catch (_e) { a.href = url; }
       a.download = f.path.split("/").pop();
       a.rel = "noopener";
       this.shadowRoot.appendChild(a);
@@ -147,6 +162,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
       confirmed: false,
       // 2.4: optional start time for the queue ("YYYY-MM-DDTHH:MM", browser time) and the bed question then
       startAt: "",
+      // 2.7: startAt is the wanted end ("Fertig um ca."), the start follows from planDuration
+      endMode: false,
       confirmBed: true,
       // 2.4.0b4: "right after" the running/previous print (queue_add after_prev), always with the bed question
       afterPrev: false,
@@ -324,7 +341,9 @@ export const PrintDialogMixin = (Base) => class extends Base {
     if (!this._dlgEl || !this._dlgEl.isConnected) {
       host.innerHTML = `<dialog class="u1dlg" aria-label="${tr("Druck starten")}"></dialog>`;
       this._dlgEl = host.querySelector("dialog");
-      this._dlgEl.addEventListener("close", () => { this._dlg = null; });
+      // the close event comes later: if the card has shown the dialog again meanwhile
+      // (card._fixDialogs while sending), its state stays
+      this._dlgEl.addEventListener("close", () => { if (!this._dlgEl.open) this._dlg = null; });
       this._dlgEl.addEventListener("cancel", (e) => { if (this._dlg && this._dlg.busy) e.preventDefault(); });
     }
     const slots = this._slots() || [];
@@ -348,10 +367,13 @@ export const PrintDialogMixin = (Base) => class extends Base {
     const conds = hasQueue ? this._queueConds() : {};
     const when = !afterPrev && conds[g.startWhen] ? g.startWhen : "";
     const planned = hasQueue && (!!g.startAt || afterPrev || !!when);
-    // 2.5.0b2: a start time in the past cannot be planned
-    const pastAt = hasQueue && !afterPrev && whenPast(g.startAt);
+    // 2.7: "Fertig um ca." – the start follows from the expected duration
+    const plan = this._planFor(g);
+    const startKey = this._planStartKey(g, plan, !!when);
+    // 2.5.0b2: a start time in the past cannot be planned (2.7: nor an end that no longer fits)
+    const pastAt = hasQueue && !afterPrev && whenPast(startKey);
     // 2.4.0b4: the planned time collides with the running print or another timed job
-    const overlap = hasQueue && g.startAt && !afterPrev ? this._planOverlap(Date.parse(g.startAt) / 1000, f.time) : null;
+    const overlap = hasQueue && startKey && !afterPrev ? this._planOverlap(Date.parse(startKey) / 1000, f.time) : null;
 
     const meta = [];
     if (f.time) meta.push(fmtMin(f.time / 60));
@@ -458,7 +480,7 @@ export const PrintDialogMixin = (Base) => class extends Base {
         </label>
         ${when ? `<div class="t-label" data-condnow>${esc(this._condNow(when, conds[when]))}</div>
           <div class="dlg-note" data-tone="warn" data-expwarn><ha-icon icon="mdi:flask-outline"></ha-icon>${tr("Experimentell: hängt von deinen Preis- bzw. PV-Sensoren ab. Prüfe die ersten Starts selbst und setze am besten eine späteste Startzeit.")}</div>` : ""}` : ""}
-        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy }) : ""}
+        ${hasQueue ? whenHtml(g, { canAfter: busyPrinter || (this._d.queue || []).length > 0, latest: !!when, busy: g.busy, plan }) : ""}
         ${afterPrev ? `<div class="t-label">${tr("Wartet, bis der Druck davor fertig ist. Dann kommt die Frage, ob das Druckbett frei ist – mit Kamerabild, falls vorhanden.")}</div>` : ""}
         ${overlap ? `<div class="map-issue" data-overlap><ha-icon icon="mdi:calendar-alert"></ha-icon>${esc(overlap.name
           ? tr("Überschneidet sich mit „{name}“ (bis {until}). Der Auftrag wartet dann, bis der Drucker frei ist, und fragt nach dem Druckbett.", overlap)
@@ -496,6 +518,8 @@ export const PrintDialogMixin = (Base) => class extends Base {
     }));
     el.querySelectorAll("[data-pref]").forEach((c) => c.addEventListener("change", () => {
       g.prefs[c.dataset.pref] = c.checked;
+      // 2.7: leveling / flow calibration change the start for "Fertig um ca."
+      if (g.endMode && c.dataset.pref !== "timelapse") this._renderDialog();
     }));
     const conf = el.querySelector("[data-confirm]");
     if (conf) conf.addEventListener("change", () => { g.confirmed = conf.checked; this._renderDialog(); });
@@ -520,7 +544,7 @@ export const PrintDialogMixin = (Base) => class extends Base {
     const det = el.querySelector("[data-settings]");
     if (det) det.addEventListener("toggle", () => { g.settingsOpen = det.open; });
     // 2.5.0b2: start-time picker (chips, days, month calendar, clock face)
-    wireWhen(el, g, () => this._renderDialog());
+    wireWhen(el, g, () => this._renderDialog(), this._planFor(g));
     const swhen = el.querySelector("[data-startwhen]");
     if (swhen) swhen.addEventListener("change", () => { g.startWhen = swhen.value; this._renderDialog(); });
     // 2.5.0b2: one bed question when planning – ask at the start time, or the bed is empty now
@@ -569,9 +593,10 @@ export const PrintDialogMixin = (Base) => class extends Base {
     if (toQueue && g.afterPrev) data.after_prev = true;
     else if (toQueue) {
       if (g.startWhen && conds[g.startWhen]) { data.start_when = g.startWhen; data.confirm_bed = !!g.confirmBed; }
-      if (g.startAt) {
+      const startKey = this._planStartKey(g, this._planFor(g), !!(g.startWhen && conds[g.startWhen]));
+      if (startKey) {
         // browser local time -> absolute UTC time; the integration shows it in HA's time zone
-        const at = new Date(g.startAt);
+        const at = new Date(startKey);
         if (!Number.isNaN(at.getTime())) { data.start_at = at.toISOString(); data.confirm_bed = !!g.confirmBed; }
       }
     }

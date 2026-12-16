@@ -199,7 +199,8 @@ const pressed = (name) => calls.some((c) => c[1] === "machine_command" && c[2].a
   w.HTMLAnchorElement.prototype.click = function () { clicked = { href: this.getAttribute("href"), download: this.download }; };
   await card._downloadFile();
   assert.strictEqual(ws[0].path, "/api/snapmaker_u1_card/gcode/E1/sub/Teil%201.gcode");
-  assert.deepStrictEqual(clicked, { href: "/api/snapmaker_u1_card/gcode/E1/sub/Teil%201.gcode?authSig=X", download: "Teil 1.gcode" });
+  // 2.7: absolute (the Android download manager gets the link outside the WebView)
+  assert.deepStrictEqual(clicked, { href: "http://ha.local/api/snapmaker_u1_card/gcode/E1/sub/Teil%201.gcode?authSig=X", download: "Teil 1.gcode" });
 
   console.log("SAFETY OK – emergency stop modes, confirm dialog, tablet layout, camera wake, version notice, direct stream, progress switch, download");
   process.exit(0); // a pending pause would hold its timer

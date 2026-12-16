@@ -305,6 +305,7 @@ export class SnapmakerU1Card extends U1Base {
 
   connectedCallback() {
     document.addEventListener("visibilitychange", this._onVis);
+    this._fixDialogs();
     // 2.4.0b3: redraw once the language table (loaded on demand) has arrived
     if (!this._langOff) this._langOff = onLangLoaded(() => { this._renderKey = null; if (this._hass) this.hass = this._hass; });
     // Stream only while the card is visible (other view, scrolled away,
@@ -336,6 +337,28 @@ export class SnapmakerU1Card extends U1Base {
       if (this._lvTick % 10 === 1) this._tickTemps();
     }, 1000);
     this._tickCamera();
+  }
+
+  /**
+   * 2.7: HA moves cards around (masonry relayout, app back in the foreground, back
+   * gesture on the phone). A modal <dialog> taken out of the page loses its modal state
+   * but stays open – it then hung inline at the end of the card (print dialog after
+   * "reprint" from the history). Close such dialogs; a print dialog that is sending
+   * right now comes back as a modal instead.
+   */
+  _fixDialogs() {
+    if (!this.shadowRoot) return;
+    this.shadowRoot.querySelectorAll("dialog[open]").forEach((d) => {
+      let modal;
+      try { modal = d.matches(":modal"); } catch (_e) { return; } // older browser without :modal
+      if (modal) return;
+      if (d === this._dlgEl && this._dlg && this._dlg.busy && typeof d.showModal === "function") {
+        d.close();
+        d.showModal();
+      } else {
+        d.close();
+      }
+    });
   }
 
   disconnectedCallback() {

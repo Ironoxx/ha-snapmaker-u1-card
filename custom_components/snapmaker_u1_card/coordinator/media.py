@@ -42,6 +42,7 @@ from ..parsing import (
     read_settings_block,
     thumbnail_source,
 )
+from ..video import dl_token
 
 _LOGGER = logging.getLogger(__name__)
 from .helpers import (
@@ -62,7 +63,8 @@ class MediaMixin:
             return None
         entry = self.config_entry.entry_id
         videos = [
-            {**v, "poster_url": f"{THUMB_URL}/{entry}/archive/{Path(v['file']).stem}.jpg"} if v.get("poster") else v
+            {**v, "dl": dl_token(v["file"]),  # 2.7: id for the download link
+             **({"poster_url": f"{THUMB_URL}/{entry}/archive/{Path(v['file']).stem}.jpg"} if v.get("poster") else {})}
             for v in self._archive_list[:30]
         ]
         return {

@@ -73,6 +73,8 @@
               "camera_wake": "Garder la caméra éveillée",
               "live_notify_budget": "Notification de progression : mises à jour par jour",
               "live_notify_image": "Notification de progression : image de la caméra",
+              "live_notify_local": "Notification de progression : plus souvent à la maison (push local)",
+              "notify_image_info": "Infos dans l'image de la caméra",
               "notify_click_url": "Ouvrir au toucher"
             },
             "data_description": {
@@ -84,6 +86,8 @@
               "camera_wake": "Envoie camera.start_monitor toutes les 10 s comme l’application Snapmaker. Nécessaire si l’image se fige avec le firmware d’origine ; le firmware modifié n’en a généralement pas besoin.",
               "live_notify_budget": "Limite pour la notification de progression continue (Android) par jour et par téléphone. L’application Companion autorise environ 500 push par jour ; les messages de fin, d’erreur et de pause ne comptent pas ici.",
               "live_notify_image": "Affiche l’image de la caméra quand la notification de progression est dépliée (mise à jour à chaque progression, sans push supplémentaire).",
+              "live_notify_local": "Les téléphones connectés directement à Home Assistant (application compagnon avec connexion persistante) reçoivent la progression à chaque pour cent, au plus une fois par minute – via la connexion locale, sans compter dans la limite journalière. Hors de la maison, les limites normales s'appliquent.",
+              "notify_image_info": "Écrit la progression, la couche, le temps restant et la fin, la tête, les températures et la prochaine pause dans l'image caméra des notifications. L'image n'est préparée que lorsqu'une notification part.",
               "notify_click_url": "Chemin du tableau de bord ou URL ouvert au toucher d’une notification, p. ex. /dashboard-printer/0 ou /lovelace/printer. Vide = valeur par défaut de l’application."
             }
           },
@@ -235,6 +239,8 @@
           "camera_wake": "Garder la caméra éveillée",
           "live_notify_budget": "Notification de progression : mises à jour par jour",
           "live_notify_image": "Notification de progression : image de la caméra",
+          "live_notify_local": "Notification de progression : plus souvent à la maison (push local)",
+          "notify_image_info": "Infos dans l'image de la caméra",
           "notify_click_url": "Ouvrir au toucher"
         },
         "data_description": {
@@ -246,6 +252,8 @@
           "camera_wake": "Envoie camera.start_monitor toutes les 10 s comme l’application Snapmaker. Nécessaire si l’image se fige avec le firmware d’origine ; le firmware modifié n’en a généralement pas besoin.",
           "live_notify_budget": "Limite pour la notification de progression continue (Android) par jour et par téléphone. L’application Companion autorise environ 500 push par jour ; les messages de fin, d’erreur et de pause ne comptent pas ici.",
           "live_notify_image": "Affiche l’image de la caméra quand la notification de progression est dépliée (mise à jour à chaque progression, sans push supplémentaire).",
+          "live_notify_local": "Les téléphones connectés directement à Home Assistant (application compagnon avec connexion persistante) reçoivent la progression à chaque pour cent, au plus une fois par minute – via la connexion locale, sans compter dans la limite journalière. Hors de la maison, les limites normales s'appliquent.",
+          "notify_image_info": "Écrit la progression, la couche, le temps restant et la fin, la tête, les températures et la prochaine pause dans l'image caméra des notifications. L'image n'est préparée que lorsqu'une notification part.",
           "notify_click_url": "Chemin du tableau de bord ou URL ouvert au toucher d’une notification, p. ex. /dashboard-printer/0 ou /lovelace/printer. Vide = valeur par défaut de l’application."
         }
       },
@@ -342,6 +350,8 @@
               "camera_wake": "Garder la caméra éveillée",
               "live_notify_budget": "Notification de progression : mises à jour par jour",
               "live_notify_image": "Notification de progression : image",
+              "live_notify_local": "Notification de progression : plus souvent à la maison (push local)",
+              "notify_image_info": "Infos dans l'image de la caméra",
               "notify_click_url": "Ouvrir au toucher"
             },
             "data_description": {
@@ -353,6 +363,8 @@
               "camera_wake": "Envoie camera.start_monitor toutes les 10 s comme l’application Snapmaker. Nécessaire si l’image se fige avec le firmware d’origine ; le firmware modifié n’en a généralement pas besoin.",
               "live_notify_budget": "Limite pour la notification de progression continue (Android) par jour et par téléphone. L’application Companion autorise environ 500 push par jour ; les messages de fin, d’erreur et de pause ne comptent pas ici.",
               "live_notify_image": "Image quand la notification de progression est dépliée : image de la caméra (mise à jour à chaque progression) ou aperçu du modèle du slicer. Sans push supplémentaire.",
+              "live_notify_local": "Les téléphones connectés directement à Home Assistant (application compagnon avec connexion persistante) reçoivent la progression à chaque pour cent, au plus une fois par minute – via la connexion locale, sans compter dans la limite journalière. Hors de la maison, les limites normales s'appliquent.",
+              "notify_image_info": "Écrit la progression, la couche, le temps restant et la fin, la tête, les températures et la prochaine pause dans l'image caméra des notifications. L'image n'est préparée que lorsqu'une notification part.",
               "notify_click_url": "Chemin du tableau de bord ou URL ouvert au toucher d’une notification, p. ex. /dashboard-printer/0 ou /lovelace/printer. Vide = valeur par défaut de l’application."
             }
           },
