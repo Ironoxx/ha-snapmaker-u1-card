@@ -194,9 +194,15 @@ async def test_progress_notification_local_push(hass: HomeAssistant, mock_client
     await coord.async_set_live_notify(True)
     hass.data.setdefault("mobile_app", {})["push_channel"] = {"W1": object()}  # only the phone is home
     assert coord.live_status()["local"] == ["notify.mobile_app_handy"]
-    active = {"file": "a.gcode", "started": 1.0, "begin_s": 60, "name": "Teil"}
+    # the coordinator's own polls see the same print (no stray "print over" in between)
+    _status(mock_client, "printing", "a.gcode", print_duration=100)
+    await _refresh(hass, entry)
+    active = coord._print_state["active"]
+    active["begin_s"] = 60
+    active["name"] = "Teil"
     clock = [1000.0]
-    to = lambda svc: [c for c in _live(notifications) if c.service == svc]  # noqa: E731
+    to = lambda svc: [c for c in _live(notifications)  # noqa: E731
+                      if c.service == svc and c.data["message"] != "clear_notification"]
     with patch.object(prog.time, "monotonic", lambda: clock[0]):
         coord._live_tick("printing", active, 0.05, 3600, 3, 100)
         await hass.async_block_till_done()
