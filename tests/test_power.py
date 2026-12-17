@@ -316,8 +316,10 @@ async def test_full_print_cycle(hass: HomeAssistant, mock_client, notifications,
 
     assert len(notifications) == 2
     msg = notifications[1].data
-    assert msg["title"] == "Snapmaker U1: Druck fertig"
-    assert msg["message"] == "new · 59 min · 10 g · 1,00 kWh · 0,47 € · 30 Kopfwechsel"
+    # 2.7 (#41): name in the title, figures in the text (two lines with an image on Android)
+    assert msg["title"] == "Druck fertig: new"
+    assert msg["message"] == "59 min · 10 g · 1,00 kWh · 0,47 € · 30 Kopfwechsel"
+    assert msg["data"]["notification_icon"] == "mdi:printer-3d-nozzle"
     assert hass.states.get(OWN_SWITCH).attributes["auto_off_pending"] is True
     assert hass.states.get(SWITCH).state == "on"
 
@@ -373,7 +375,7 @@ async def test_notify_events_filter(hass: HomeAssistant, mock_client, notificati
     await _refresh(hass, entry)
     _status(mock_client, "error", "b.gcode")
     await _refresh(hass, entry)
-    assert len(notifications) == 1 and notifications[0].data["title"] == "Snapmaker U1: Druckfehler"
+    assert len(notifications) == 1 and notifications[0].data["title"] == "Druckfehler: b"
     assert notifications[0].data["data"]["priority"] == "high"
 
 
@@ -786,3 +788,13 @@ async def test_smoke_alarm_switches_off(hass: HomeAssistant, mock_client) -> Non
     assert coord.smoke_alarm is None
     await coord.async_power_on()
     assert hass.states.get(SWITCH).state == "on"
+
+
+def test_result_notification_text() -> None:
+    """2.7 (#41): long names shortened for the title; without figures the text keeps the name."""
+    from custom_components.snapmaker_u1_card.coordinator.helpers import notify_message, short_name
+    assert short_name("Nuss") == "Nuss"
+    long = "Grosses_Gehaeuse_Unterteil_mit_Deckel_PETG_0.2mm_4h12m"
+    assert len(short_name(long)) == 40 and short_name(long).endswith("…")
+    assert notify_message({"name": "Box", "name_in_title": True}, True) == "Box"
+    assert notify_message({"name": "Box", "name_in_title": True, "duration": 600, "filament_g": 3}, False) == "10 min · 3 g"

@@ -143,6 +143,19 @@ def remaining_seconds(duration: Any, progress: Any) -> float | None:
     return duration * (1 - progress) / progress
 
 
+# 2.7: result events whose notification carries the print's name in the title
+RESULT_EVENTS = ("complete", "cancelled", "error")
+# 2.7 (#41): status bar symbol of all notifications (Android companion app)
+NOTIFY_ICON = "mdi:printer-3d-nozzle"
+NAME_MAX = 40
+
+
+def short_name(name: str, limit: int = NAME_MAX) -> str:
+    """A long file name shortened for the notification title ("Sehr langer Na…")."""
+    name = name.strip()
+    return name if len(name) <= limit else name[: limit - 1].rstrip(" _-.") + "…"
+
+
 def notify_message(info: dict[str, Any], de: bool = True, currency: str = "€") -> str:
     """Short text for the notification."""
     name = str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))
@@ -185,7 +198,8 @@ def notify_message(info: dict[str, Any], de: bool = True, currency: str = "€")
         if de:
             return f"{info.get('name')} – Druckbett räumen und in der Karte starten ({n} in der Warteschlange)."
         return f"{info.get('name')} – clear the bed and start it from the card ({n} queued)."
-    parts = [str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))]
+    # 2.7: with name_in_title the name is in the title already – only the figures here
+    parts = [] if info.get("name_in_title") else [str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))]
     duration = info.get("duration")
     if duration:
         hours, rest = divmod(int(duration), 3600)
@@ -200,6 +214,9 @@ def notify_message(info: dict[str, Any], de: bool = True, currency: str = "€")
     # One pick of the only head is no change worth mentioning
     if (info.get("switches") or 0) > 1:
         parts.append(f"{info['switches']} {'Kopfwechsel' if de else 'tool changes'}")
+    if not parts:
+        # no figures (e.g. cancelled right away): the full name, the text must not be empty
+        return str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))
     return " · ".join(parts)
 
 

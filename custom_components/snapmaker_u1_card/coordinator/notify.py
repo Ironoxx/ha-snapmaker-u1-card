@@ -53,16 +53,19 @@ _LOGGER = logging.getLogger(__name__)
 from .helpers import (
     AUTO_OFF_RESULTS,
     EARLY_PHOTO_DELAY_S,
+    NOTIFY_ICON,
     PHOTO_BED_DROP_MM,
     PHOTO_MARGIN_MM,
     PHOTO_NOTIFY_WAIT_S,
     PHOTO_WAIT_S,
+    RESULT_EVENTS,
     RESULT_TEXT,
     RESULT_TEXT_EN,
     _position,
     _prune_dir,
     _write,
     notify_message,
+    short_name,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -210,6 +213,14 @@ class NotifyMixin:
         # 2.4: event entity for own automations, whether or not notifications are set up
         attrs = {k: info[k] for k in ("name", "file", "result") if info.get(k) is not None}
         attrs["message"] = message
+        if event in RESULT_EVENTS and (info.get("name") or info.get("file")):
+            # 2.7 (#41, dshokouhi): with an image Android shows only two lines of text.
+            # The name moves into the title (shortened), the text keeps the figures.
+            # The event entity keeps the full message (automations may read it).
+            result = (RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)
+            name = short_name(str(info.get("name") or info.get("file")))
+            title = f"{who}: {result} – {name}" if naming.several_printers(self.hass) else f"{result}: {name}"
+            message = notify_message({**info, "name_in_title": True}, de, currency_symbol(self.hass.config.currency))
         for listener in list(self.__dict__.get("_event_listeners", [])):
             listener(event, attrs)
         targets = self._notify_targets(event)
@@ -236,6 +247,9 @@ class NotifyMixin:
         # picked up or HA is opened. Only the live progress (progress.py) stays normal.
         data["priority"] = "high"
         data["ttl"] = 0
+        # 2.7 (#41, dshokouhi): printer symbol in the Android status bar instead of the
+        # HA logo – the same as the progress notification
+        data["notification_icon"] = NOTIFY_ICON
         if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm",
                      "queue", "idle_off", "smoke"):
             # iOS: breaks through focus modes – only for what needs someone soon
