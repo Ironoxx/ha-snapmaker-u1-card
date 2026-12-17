@@ -225,6 +225,10 @@ class NotifyMixin:
         # picked up or HA is opened. Only the live progress (progress.py) stays normal.
         data["priority"] = "high"
         data["ttl"] = 0
+
+        # Customize the icon to make it unique
+        data["notification_icon"] = "mdi:printer-3d"
+        
         if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm",
                      "queue", "idle_off", "smoke"):
             # iOS: breaks through focus modes – only for what needs someone soon
