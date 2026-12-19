@@ -19,6 +19,7 @@ from ..api import (
 )
 from ..archive import ARCHIVE_DIR, media_root
 from ..backup import backup_config, list_snapshots
+from ..browser_push import is_browser
 from ..const import (
     BACKUP_DIR,
     CONF_ARCHIVE,
@@ -292,8 +293,11 @@ class UpkeepMixin:
             add("notify", None, t("Keine Benachrichtigung eingerichtet", "No notifications set up"))
         for target in targets:
             name = str(target).removeprefix("notify.")
-            add("notify", self.hass.services.has_service("notify", name),
-                f"notify.{name}" + ("" if self.hass.services.has_service("notify", name) else t(" fehlt", " missing")))
+            # 2.7: a browser (HTML5 notify entity) is no notify service of its own
+            browser = is_browser(self.hass, name)
+            there = browser or self.hass.services.has_service("notify", name)
+            add("notify", there, f"notify.{name}" + (t(" (Browser)", " (browser)") if browser else "")
+                + ("" if there else t(" fehlt", " missing")))
         # Spoolman
         if self.spools.enabled:
             await self.spools.async_refresh()

@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -335,6 +336,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                                 map_table=last.get("map_table") or [])
         self._prev = self._offline()
         self._unsub_action = self.hass.bus.async_listen(EVENT_NOTIFY_ACTION, self._on_notify_action)
+        # 2.7: buttons of browser notifications (HTML5 integration, dispatcher signal "html5")
+        self._unsub_html5 = async_dispatcher_connect(self.hass, "html5", self._on_html5_callback)
         self._start_smoke_watch()
         self._start_camera_wake()
         try:  # energy dashboard as a price source (optional component)
@@ -478,6 +481,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         if self._unsub_action:
             self._unsub_action()
             self._unsub_action = None
+        if getattr(self, "_unsub_html5", None):
+            self._unsub_html5()
+            self._unsub_html5 = None
         if self._unsub_smoke:
             self._unsub_smoke()
             self._unsub_smoke = None

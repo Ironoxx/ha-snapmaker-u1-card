@@ -7,9 +7,11 @@ import logging
 import secrets
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
@@ -17,6 +19,7 @@ from .. import naming
 from ..api import (
     MoonrakerError,
 )
+from ..browser_push import absolute_signed, html5_call, is_browser
 from ..const import (
     CONF_AUTO_OFF,
     CONF_NOTIFY,
@@ -281,7 +284,15 @@ class NotifyMixin:
 
         ``figures`` overrides the print figures (the progress notification passes
         the values of the running poll); otherwise those of the last poll.
+        2.7: browsers (HTML5 notify entities) get their own call, see browser_push.
         """
+        browsers = [(s, p) for s, p in calls if is_browser(self.hass, s)]
+        if browsers:
+            calls = [c for c in calls if c not in browsers]
+            self.hass.async_create_task(self._send_browsers(browsers, camera, figures),
+                                        f"{DOMAIN} browser notification")
+        if not calls:
+            return
         if camera and self.options.get(CONF_PUSH_INFO, DEFAULT_PUSH_INFO):
             self.hass.async_create_task(self._send_with_info(calls, camera, figures),
                                         f"{DOMAIN} notify with image info")
@@ -303,6 +314,42 @@ class NotifyMixin:
             except HomeAssistantError as err:
                 _LOGGER.warning("Notification to %s failed: %s", service, err)
 
+    async def _send_browsers(self, calls: list[tuple[str, dict[str, Any]]], camera: str | None,
+                             figures: dict[str, Any] | None) -> None:
+        """2.7: html5.send_message per browser; the picture as an absolute, signed link.
+
+        The camera image is taken once now (with the figures if notify_image_info is
+        on) – a browser cannot load /api/camera_proxy without a login. The result
+        photo of "print finished" is sent as it is (signed).
+        """
+        snapshot: str | None = None
+        taken = False
+        for service, payload in calls:
+            img = (payload.get("data") or {}).get("image")
+            path = None
+            if img and not str(img).startswith("/api/camera_proxy/"):
+                path = str(img)  # result photo or thumbnail of the integration
+            elif img and camera:
+                if not taken:
+                    snapshot = await self._info_image(camera, figures, plain=True,
+                                                      overlay=bool(self.options.get(CONF_PUSH_INFO, DEFAULT_PUSH_INFO)))
+                    taken = True
+                path = snapshot
+            call = html5_call(f"notify.{service}", payload, absolute_signed(self.hass, path))
+            try:
+                await self.hass.services.async_call("html5", "send_message", call, blocking=False)
+            except (HomeAssistantError, ValueError) as err:
+                _LOGGER.warning("Browser notification to notify.%s failed: %s", service, err)
+
+    @callback
+    def _on_html5_callback(self, target: str, event_type: str, payload: dict[str, Any]) -> None:
+        """2.7: a button in a browser notification (HTML5 integration's callback)."""
+        if event_type != "clicked" or not (payload or {}).get("action"):
+            return
+        self.hass.async_create_task(
+            self._on_notify_action(SimpleNamespace(data={"action": payload["action"]})),
+            f"{DOMAIN} browser action")
+
     def _push_figures(self) -> dict[str, Any]:
         d = self.data
         if d is None:
@@ -311,17 +358,24 @@ class NotifyMixin:
                 "remaining": d.remaining, "eta": d.eta, "active_head": d.active_head,
                 "next_pause": d.next_pause, "state": d.print_state}
 
-    async def _info_image(self, camera: str, figures: dict[str, Any] | None) -> str | None:
-        """Camera image with the figures as a URL of PushImageView; None = keep the plain one."""
+    async def _info_image(self, camera: str, figures: dict[str, Any] | None, *,
+                          overlay: bool = True, plain: bool = False) -> str | None:
+        """Camera image with the figures as a URL of PushImageView; None = keep the plain one.
+
+        2.7: ``plain`` – also without figures (or with ``overlay`` off) keep a snapshot:
+        browsers cannot load the camera proxy themselves.
+        """
         de = self.hass.config.language.lower().startswith("de")
-        lines = overlay_lines(self._poll_status or {}, figures if figures is not None else self._push_figures(), de)
-        if not lines:
+        lines = overlay_lines(self._poll_status or {}, figures if figures is not None else self._push_figures(), de) \
+            if overlay else []
+        if not lines and not plain:
             return None
         from homeassistant.components.camera import async_get_image
 
         try:
             image = await async_get_image(self.hass, camera, timeout=10)
-            jpeg = await self.hass.async_add_executor_job(render_overlay, image.content, lines)
+            jpeg = await self.hass.async_add_executor_job(render_overlay, image.content, lines) \
+                if lines else image.content
         except (HomeAssistantError, OSError, ValueError, TimeoutError) as err:
             _LOGGER.debug("Image with info not possible, plain camera image: %s", err)
             return None
