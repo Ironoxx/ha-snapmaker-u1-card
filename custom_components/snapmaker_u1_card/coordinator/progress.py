@@ -52,6 +52,10 @@ STEP_PCT = 10
 DRIFT_MIN_S = 300
 DRIFT_SHARE = 0.10
 CHANNEL = "Snapmaker U1 Fortschritt"
+# 2.7: the notification removes itself this long after the expected end (Android
+# "timeout") – in case the clear message never reaches the phone
+LIVE_TIMEOUT_EXTRA_S = 2 * 3600
+LIVE_TIMEOUT_PAUSED_S = 12 * 3600
 # 2.7: local push (phone at home): every percent, at most once a minute
 LOCAL_GAP_S = 60
 LOCAL_STEP_PCT = 1
@@ -278,6 +282,10 @@ class ProgressNotifyMixin:
             data["chronometer"] = True
             data["when"] = math.ceil(eta)
             data["when_relative"] = False
+        # 2.7: safety net – every update sets it anew. If the clear at the end is lost
+        # (Thomas' Pixel 9: still there a day later), Android removes it by itself.
+        data["timeout"] = (int(max(0.0, eta - time.time())) + LIVE_TIMEOUT_EXTRA_S
+                           if eta is not None and not paused else LIVE_TIMEOUT_PAUSED_S)
         # 2.7: with notify_image_info the camera image carries the figures of this poll
         camera = self.camera_entity() if image and image.startswith("/api/camera_proxy/") else None
         figures = {"progress": pct / 100, "layer": layer, "total_layers": total_layers,
@@ -297,10 +305,13 @@ class ProgressNotifyMixin:
         self._save(5)
 
     def _live_clear(self) -> None:
+        # 2.7: delivered at once like the event pushes (2.5.2). Without priority high /
+        # ttl 0, FCM held the clear back in Doze and the notification stayed.
+        data = {"tag": self._live_tag(), "priority": "high", "ttl": 0}
         for service in self._live_targets():
             self.hass.async_create_task(
                 self.hass.services.async_call(
-                    "notify", service, {"message": "clear_notification", "data": {"tag": self._live_tag()}},
+                    "notify", service, {"message": "clear_notification", "data": data},
                     blocking=False,
                 ),
                 f"{DOMAIN} progress clear {service}",

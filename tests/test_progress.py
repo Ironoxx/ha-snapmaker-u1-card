@@ -153,6 +153,8 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         d = first[0].data["data"]
         assert d["progress"] == 5 and d["chronometer"] is True and d["alert_once"] is True
         assert d["importance"] == "low" and d["when"] > time.time()
+        # 2.7: removes itself 2 h after the expected end if the clear never arrives
+        assert 3600 + prog.LIVE_TIMEOUT_EXTRA_S - 5 <= d["timeout"] <= 3600 + prog.LIVE_TIMEOUT_EXTRA_S
         assert "Schicht 3/100" in first[0].data["message"] or "Layer 3/100" in first[0].data["message"]
         # same step, small drift: nothing
         coord._live_tick("printing", active, 0.08, 3500, 5, 100)
@@ -167,6 +169,7 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         await hass.async_block_till_done()
         sent = _live(notifications)
         assert len(sent) == 3 and "chronometer" not in sent[-1].data["data"]
+        assert sent[-1].data["data"]["timeout"] == prog.LIVE_TIMEOUT_PAUSED_S
         # budget (3) used up: no further updates today
         clock[0] += prog.MIN_GAP_S + 1
         coord._live_tick("printing", active, 0.5, 1800, 50, 100)
@@ -178,6 +181,8 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         await hass.async_block_till_done()
         clears = [c for c in _live(notifications) if c.data["message"] == "clear_notification"]
         assert len(clears) == 1
+        # 2.7: delivered at once (Doze held the normal-priority clear back)
+        assert clears[0].data["data"]["priority"] == "high" and clears[0].data["data"]["ttl"] == 0
 
 
 async def test_progress_notification_local_push(hass: HomeAssistant, mock_client, notifications) -> None:
