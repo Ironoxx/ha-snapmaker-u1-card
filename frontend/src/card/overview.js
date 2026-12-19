@@ -40,6 +40,7 @@ export const OverviewMixin = (Base) => class extends Base {
       overlay = `<div class="overlay">
         <div class="overlay-ring" data-tone="warn"><ha-icon icon="mdi:pause"></ha-icon></div>
         <div class="overlay-title">${tr("Pausiert")}</div>
+        ${d.pauseReason ? `<div class="overlay-reason">${esc(d.pauseReason)}</div>` : ""}
         <div class="overlay-sub">${tr("Temperaturen werden gehalten")}</div>
       </div>`;
     } else if (d.state === "error") {

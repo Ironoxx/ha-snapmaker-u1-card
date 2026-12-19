@@ -130,6 +130,20 @@ states["sensor.snapmaker_u1_card_filaments"].attributes.print_state = null;
 states[`sensor.${P}_current_print_state`].state = "paused";
 card.hass = hass();
 assert.ok(R().querySelector("[data-act=resume]"), "Fallback Moonraker");
+// 2.7: pause reason from print_stats.message in the camera overlay
+const reason = () => { const e = R().querySelector(".overlay-reason"); return e ? e.textContent.trim() : null; };
+assert.ok(R().querySelector(".overlay"), "Pausen-Overlay");
+{
+  assert.strictEqual(reason(), null, "ohne Meldung kein Grund");
+  add(`sensor.${P}_current_print_message`, "detected dirty bed");
+  card.hass = hass();
+  assert.strictEqual(reason(), "Fremdkörper auf dem Bett", "Grund übersetzt");
+  states[`sensor.${P}_current_print_message`].state = "something odd";
+  card.hass = hass();
+  assert.strictEqual(reason(), "Something odd", "unbekannt wie gemeldet");
+  states[`sensor.${P}_current_print_message`].state = "";
+  card.hass = hass();
+}
 
 // 8. Spool restore: head reloaded without spool -> "Wieder #5 …?", one tap
 states["sensor.snapmaker_u1_card_filaments"].attributes.spoolman = {

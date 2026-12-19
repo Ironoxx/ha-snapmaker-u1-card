@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.c5888f3b.json",
-    "fr": "fr.e6982696.json",
-    "it": "it.ed026243.json",
-    "nl": "nl.ae6bd3e4.json",
-    "pt": "pt.353f6d1a.json",
-    "tr": "tr.cf6f0ceb.json",
-    "zh": "zh.37a04ec3.json"
+    "es": "es.4c1668ff.json",
+    "fr": "fr.df8f75fc.json",
+    "it": "it.044e30fa.json",
+    "nl": "nl.736d2819.json",
+    "pt": "pt.6ce674d8.json",
+    "tr": "tr.0873edea.json",
+    "zh": "zh.b415e7af.json"
   };
 
   // frontend/src/i18n.js
@@ -761,6 +761,10 @@
     "Ungefähr: beruht auf der Slicer-Zeit ({slicer}) plus ca. {prep} für den Druckstart ({parts}).": "Approximate: based on the slicer time ({slicer}) plus approx. {prep} for the print start ({parts}).",
     "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "The slicer time is adjusted by ×{f} (how accurate this printer has been so far).",
     "Endzeit (Warteschlange)": "End time (queue)",
+    "Spaghetti erkannt": "Spaghetti detected",
+    "Filament leer": "Filament ran out",
+    "Filament verheddert": "Filament tangled",
+    "Druckplatte prüfen": "Check the build plate",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -1521,6 +1525,21 @@
   };
 
   // frontend/src/card/state.js
+  var PAUSE_REASONS = [
+    [["dirty bed", "clean_bed", "clean bed", "foreign"], "Fremdkörper auf dem Bett"],
+    [["spaghetti"], "Spaghetti erkannt"],
+    [["residue"], "Rückstände im Druck"],
+    [["runout", "run out"], "Filament leer"],
+    [["tangle"], "Filament verheddert"],
+    [["plate"], "Druckplatte prüfen"]
+  ];
+  function pauseReason(message) {
+    const text = String(message || "").trim();
+    const low = text.toLowerCase();
+    if (!text || ["paused", "pause", "print paused", "unknown", "unavailable", "—"].includes(low)) return "";
+    const hit = PAUSE_REASONS.find(([keys]) => keys.some((k) => low.includes(k)));
+    return hit ? tr(hit[1]) : text.charAt(0).toUpperCase() + text.slice(1);
+  }
   var StateMixin = (Base) => class extends Base {
     /**
      * State of an entity. Since 2.0 the integration reads the printer values itself
@@ -1724,6 +1743,8 @@
         jobsQueued: (this._attr("queue", "jobs") || []).length,
         message: this._s(`sensor.${P("current_print_message")}`) || this._s(`sensor.${P("printer_message")}`, ""),
         display: this._s(`sensor.${P("current_display_message")}`, ""),
+        // 2.7: why the firmware paused (print_stats.message only – not "Printer is ready")
+        pauseReason: state === "paused" ? pauseReason(this._s(`sensor.${P("current_print_message")}`, "")) : "",
         filename: (this._s(`sensor.${P("filename")}`, "") || "").replace(/\.(gcode|3mf)$/i, ""),
         progress: this._n(`sensor.${P("progress")}`, 0),
         // Durations in minutes (fmtMin). The unit comes from the entity: users can
@@ -2453,6 +2474,7 @@
         overlay = `<div class="overlay">
         <div class="overlay-ring" data-tone="warn"><ha-icon icon="mdi:pause"></ha-icon></div>
         <div class="overlay-title">${tr("Pausiert")}</div>
+        ${d.pauseReason ? `<div class="overlay-reason">${esc(d.pauseReason)}</div>` : ""}
         <div class="overlay-sub">${tr("Temperaturen werden gehalten")}</div>
       </div>`;
       } else if (d.state === "error") {
@@ -5400,6 +5422,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     font-weight: var(--md-sys-typescale-title-medium-weight, 500);
   }
   .overlay-sub { font-size: 12px; color: var(--u1-on-variant); max-width: 30ch; }
+  /* 2.7: why the firmware paused (e.g. foreign object on the bed) */
+  .overlay-reason { font-size: 14px; font-weight: 500; color: var(--u1-warn); max-width: 34ch; }
 
   .stage-actions {
     display: flex; gap: 8px; padding: 12px; flex-wrap: wrap;
@@ -6494,6 +6518,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const key = [
         LANG,
         d.online ? d.state : "offline",
+        // 2.7: the pause reason is in the camera overlay
+        d.paused ? d.pauseReason || "" : "",
         d.heads.map((h) => `${h.name}|${h.material}|${h.colors.join("/")}|${h.vendor}|${h.official}|${h.active}|${h.heater}`).join(","),
         this._cfg.network_tracker ? d.network : "",
         !!d.filename,

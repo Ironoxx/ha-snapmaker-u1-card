@@ -20,6 +20,8 @@ export const RenderMixin = (Base) => class extends Base {
     const key = [
       LANG,
       d.online ? d.state : "offline",
+      // 2.7: the pause reason is in the camera overlay
+      d.paused ? d.pauseReason || "" : "",
       d.heads.map((h) => `${h.name}|${h.material}|${h.colors.join("/")}|${h.vendor}|${h.official}|${h.active}|${h.heater}`).join(","),
       this._cfg.network_tracker ? d.network : "",
       !!d.filename,

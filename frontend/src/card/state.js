@@ -3,6 +3,28 @@
 import { MACHINE_NS, SUFFIX } from "../const.js";
 import { LANG, tr } from "../i18n.js";
 
+/**
+ * 2.7: readable pause reason from print_stats.message (Snapmaker writes e.g.
+ * "detected dirty bed" after the bed check at the start). Same keywords as the
+ * integration (coordinator/helpers.py PAUSE_REASONS); unknown messages as they are.
+ */
+const PAUSE_REASONS = [
+  [["dirty bed", "clean_bed", "clean bed", "foreign"], "Fremdkörper auf dem Bett"],
+  [["spaghetti"], "Spaghetti erkannt"],
+  [["residue"], "Rückstände im Druck"],
+  [["runout", "run out"], "Filament leer"],
+  [["tangle"], "Filament verheddert"],
+  [["plate"], "Druckplatte prüfen"],
+];
+
+export function pauseReason(message) {
+  const text = String(message || "").trim();
+  const low = text.toLowerCase();
+  if (!text || ["paused", "pause", "print paused", "unknown", "unavailable", "—"].includes(low)) return "";
+  const hit = PAUSE_REASONS.find(([keys]) => keys.some((k) => low.includes(k)));
+  return hit ? tr(hit[1]) : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export const StateMixin = (Base) => class extends Base {
   /**
    * State of an entity. Since 2.0 the integration reads the printer values itself
@@ -225,6 +247,8 @@ export const StateMixin = (Base) => class extends Base {
         this._s(`sensor.${P("current_print_message")}`) ||
         this._s(`sensor.${P("printer_message")}`, ""),
       display: this._s(`sensor.${P("current_display_message")}`, ""),
+      // 2.7: why the firmware paused (print_stats.message only – not "Printer is ready")
+      pauseReason: state === "paused" ? pauseReason(this._s(`sensor.${P("current_print_message")}`, "")) : "",
       filename: (this._s(`sensor.${P("filename")}`, "") || "").replace(/\.(gcode|3mf)$/i, ""),
       progress: this._n(`sensor.${P("progress")}`, 0),
       // Durations in minutes (fmtMin). The unit comes from the entity: users can

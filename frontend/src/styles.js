@@ -316,6 +316,8 @@ export const STYLES = `
     font-weight: var(--md-sys-typescale-title-medium-weight, 500);
   }
   .overlay-sub { font-size: 12px; color: var(--u1-on-variant); max-width: 30ch; }
+  /* 2.7: why the firmware paused (e.g. foreign object on the bed) */
+  .overlay-reason { font-size: 14px; font-weight: 500; color: var(--u1-warn); max-width: 34ch; }
 
   .stage-actions {
     display: flex; gap: 8px; padding: 12px; flex-wrap: wrap;
