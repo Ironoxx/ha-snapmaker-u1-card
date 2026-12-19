@@ -250,7 +250,7 @@ class FilamentsSensor(U1Entity, SensorEntity):
     _attr_icon = "mdi:printer-3d-nozzle"
     _unrecorded_attributes = frozenset({"slots", "map_table", "preferences", "entry_id", "live", "spoolman",
                                         "active_head", "cpu_count", "runout", "head_states",
-                                        "print_state"})
+                                        "print_state", "pause_message"})
 
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "filaments")
@@ -280,6 +280,8 @@ class FilamentsSensor(U1Entity, SensorEntity):
             # print state from the live subscription: changes at once, the
             # Moonraker integration only shows it at its next poll
             "print_state": d.print_state if d.online else None,
+            # 2.7: why the firmware paused (raw print_stats.message, only if new with the pause)
+            "pause_message": self.coordinator.pause_msg if d.online else None,
             # printer CPU cores: puts the system load (load average) into context
             "cpu_count": d.cpu_count,
             # spool runs out during the print: {head: {minutes, takeover}}

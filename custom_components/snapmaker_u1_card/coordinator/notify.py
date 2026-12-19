@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
@@ -172,11 +173,22 @@ class NotifyMixin:
         "paused".
         """
         prev, self._last_state = self._last_state, state
+        msg = str(message or "").strip() or None
+        if state == "printing":
+            # a message that was there while printing is no reason for a later pause
+            self._msg_running, self.pause_msg = msg, None
+        elif state == "paused":
+            # new with the pause (it may come one poll later); after a restart of HA
+            # during a pause (prev None) the message counts too
+            if msg and msg != self._msg_running and (self.pause_msg is None or prev is None):
+                self.pause_msg = msg
+        else:
+            self.pause_msg = self._msg_running = None
         if state == "paused" and prev == "printing":
             active = self._print_state.get("active") or {}
             info: dict[str, Any] = {"file": filename, "name": active.get("name")}
-            if message and str(message).strip():
-                info["reason"] = str(message).strip()
+            if self.pause_msg:
+                info["reason"] = self.pause_msg
             self._notify("paused", info)
             return True
         return False
@@ -338,7 +350,7 @@ class NotifyMixin:
             call = html5_call(f"notify.{service}", payload, absolute_signed(self.hass, path))
             try:
                 await self.hass.services.async_call("html5", "send_message", call, blocking=False)
-            except (HomeAssistantError, ValueError) as err:
+            except (HomeAssistantError, ValueError, vol.Invalid) as err:
                 _LOGGER.warning("Browser notification to notify.%s failed: %s", service, err)
 
     @callback

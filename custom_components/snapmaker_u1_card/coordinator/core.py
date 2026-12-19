@@ -147,6 +147,9 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._counters: dict[str, float | None] = {"switches": None, "energy": None}
         self._prev: U1Data = U1Data()
         self._last_state: str | None = None
+        # 2.7: why the firmware paused (print_stats.message, only if new with the pause)
+        self.pause_msg: str | None = None
+        self._msg_running: str | None = None
         # Auto-off: time of the print end from which switching off is allowed.
         self.auto_off_armed: float | None = None
         # 2.6: auto-off – (hottest heater, since) of the cooling, wait reason logged

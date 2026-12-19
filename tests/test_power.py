@@ -822,3 +822,29 @@ async def test_paused_notification_with_reason(hass: HomeAssistant, mock_client,
     msg = [n for n in notifications if n.data.get("title", "").startswith("Druck pausiert")][-1].data
     assert msg["title"] == "Druck pausiert: Fremdkörper auf dem Bett"
     assert msg["message"].startswith("a")
+
+
+async def test_pause_reason_stale_and_late(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7: a message left over from before the pause is no reason; a late one still counts."""
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"], notify_events=["paused"])
+    hass.config.language = "de"
+    coord = entry.runtime_data
+    _status(mock_client, "printing", "a.gcode", message="detected dirty bed")  # resumed earlier, message stays
+    await _refresh(hass, entry)
+    _status(mock_client, "paused", "a.gcode", message="detected dirty bed")  # paused by hand
+    await _refresh(hass, entry)
+    titles = [n.data["title"] for n in notifications if "Druck pausiert" in n.data.get("title", "")]
+    assert titles == ["Snapmaker U1: Druck pausiert"] and coord.pause_msg is None
+    # resumed, paused by the firmware; its message comes one poll later
+    _status(mock_client, "printing", "a.gcode")
+    await _refresh(hass, entry)
+    _status(mock_client, "paused", "a.gcode")
+    await _refresh(hass, entry)
+    _status(mock_client, "paused", "a.gcode", message="e0_filament runout")
+    await _refresh(hass, entry)
+    assert coord.pause_msg == "e0_filament runout"
+    fil = next(s for s in hass.states.async_all("sensor") if "pause_message" in s.attributes)
+    assert fil.attributes["pause_message"] == "e0_filament runout"
+    _status(mock_client, "printing", "a.gcode", message="e0_filament runout")
+    await _refresh(hass, entry)
+    assert coord.pause_msg is None

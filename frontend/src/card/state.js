@@ -247,8 +247,12 @@ export const StateMixin = (Base) => class extends Base {
         this._s(`sensor.${P("current_print_message")}`) ||
         this._s(`sensor.${P("printer_message")}`, ""),
       display: this._s(`sensor.${P("current_display_message")}`, ""),
-      // 2.7: why the firmware paused (print_stats.message only – not "Printer is ready")
-      pauseReason: state === "paused" ? pauseReason(this._s(`sensor.${P("current_print_message")}`, "")) : "",
+      // 2.7: why the firmware paused – from the integration (only a message new with the
+      // pause), else print_stats.message of the Moonraker integration (never "Printer is ready")
+      pauseReason: state === "paused"
+        ? pauseReason(fst && fst.attributes && "pause_message" in fst.attributes
+          ? fst.attributes.pause_message : this._s(`sensor.${P("current_print_message")}`, ""))
+        : "",
       filename: (this._s(`sensor.${P("filename")}`, "") || "").replace(/\.(gcode|3mf)$/i, ""),
       progress: this._n(`sensor.${P("progress")}`, 0),
       // Durations in minutes (fmtMin). The unit comes from the entity: users can

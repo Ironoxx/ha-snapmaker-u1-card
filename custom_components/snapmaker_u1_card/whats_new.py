@@ -261,6 +261,8 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
 - **Bettnivellierung mit Datum und Uhrzeit:** frühere Messungen mit Spanne, Download als CSV oder JSON
 - **Fortschritt im Heimnetz öfter** (Option): jedes Prozent über die lokale Verbindung, ohne Tageslimit
 - **Infos im Kamerabild** der Benachrichtigungen (Option): Fortschritt, Schicht, Ende, Temperaturen, nächste Pause
+- **Browser-Benachrichtigungen** über die HTML5-Integration, mit Kamerabild und Knöpfen
+- **Pausengrund** in Benachrichtigung und Karte (z. B. Fremdkörper auf dem Bett)
 - **Dateisuche wie im Explorer**, **Zeitraffer-Download am Handy** und der Druckdialog nach „Nochmal drucken“ behoben
 
 Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.7.0)
@@ -270,6 +272,8 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
 - **Bed mesh with date and time:** earlier measurements with their spread, download as CSV or JSON
 - **Progress more often at home** (option): every percent over the local connection, outside the daily budget
 - **Figures in the camera image** of notifications (option): progress, layer, end, temperatures, next pause
+- **Browser notifications** over the HTML5 integration, with camera image and buttons
+- **Pause reason** in the notification and the card (e.g. foreign object on the bed)
 - **File search like a file explorer**, **timelapse download on the phone** and the print dialog after "Print again" fixed
 
 Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.7.0)

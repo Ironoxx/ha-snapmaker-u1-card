@@ -141,6 +141,15 @@ assert.ok(R().querySelector(".overlay"), "Pausen-Overlay");
   states[`sensor.${P}_current_print_message`].state = "something odd";
   card.hass = hass();
   assert.strictEqual(reason(), "Something odd", "unbekannt wie gemeldet");
+  // the integration's pause_message wins (a message left from before the pause is none)
+  states[`sensor.${P}_current_print_message`].state = "detected dirty bed";
+  states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message = null;
+  card.hass = hass();
+  assert.strictEqual(reason(), null, "veraltete Meldung kein Grund");
+  states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message = "e0_filament runout";
+  card.hass = hass();
+  assert.strictEqual(reason(), "Filament leer", "Grund der Integration");
+  delete states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message;
   states[`sensor.${P}_current_print_message`].state = "";
   card.hass = hass();
 }

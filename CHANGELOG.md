@@ -4,6 +4,58 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.0b2
+
+Beta. Notifications: browsers as a target, why a print paused, a progress notification that no longer stays after the print, and a printer symbol with the name in the title. New options are off by default, nothing polls the printer more often.
+
+**Browser notifications** (Home Assistant 2026.12 or newer)
+- Browsers registered with Home Assistant's **HTML5** integration (Web Push, needs HTTPS) can be picked as notification targets (`notify.<browser>`) and get the same event notifications as the phone – also with the dashboard closed, as long as the browser runs.
+- The camera image is taken when the notification goes out and sent as a signed link: as the small picture next to the text and, where the browser shows one, as the large image (with the figures if *Figures in the camera image* is on); *print finished* carries the result photo.
+- Buttons (pause, resume, cancel, light, …) work as in the app; notifications with buttons stay until answered. No progress notification in browsers.
+
+**Why it paused**
+- If the firmware pauses on its own, the notification says why in the title – e.g. *Print paused: Foreign object on the bed* ("detected dirty bed" after the bed check at the start), spaghetti, residue, filament ran out or tangled; unknown messages as the printer writes them. Only a message that is new with the pause counts, so a pause by hand after an earlier one shows no old reason.
+- The card shows the reason in the pause overlay of the camera image, the progress notification says *Paused – …*, the event entity has `reason` and `reason_text`.
+
+**Progress notification stayed after the print**
+- The message that removes it went out with normal priority and Android held it back (still there a day later). It now goes out with high priority like the event pushes, and every update sets a timeout: the notification removes itself 2 hours after the expected end (12 hours while paused) should the removal still not arrive.
+
+**Symbol and title** (thanks to dshokouhi, #41)
+- All notifications show a printer symbol in the Android status bar instead of the Home Assistant logo.
+- With an image Android shows only two lines of text: for *finished*, *cancelled* and *error* the print's name is now in the title (shortened to 40 characters) and the text keeps the figures. With one printer the title no longer starts with "Snapmaker U1:". The event entity keeps the full message.
+
+**Also**
+- Development tools updated (eslint 10.17, jsdom 31.3).
+
+Please check: a pause (by hand and – if it happens – by the bed check); a finished print (symbol, title, the progress notification disappears); with HTML5 set up: a browser as target, picture and buttons.
+
+### Deutsch
+
+Beta. Benachrichtigungen: Browser als Ziel, warum ein Druck pausiert, eine Fortschritts-Benachrichtigung, die nach dem Druck nicht mehr stehen bleibt, und ein Drucker-Symbol mit dem Namen im Titel. Neue Optionen sind standardmäßig aus, nichts fragt den Drucker öfter ab.
+
+**Browser-Benachrichtigungen** (ab Home Assistant 2026.12)
+- Browser, die bei der **HTML5**-Integration von Home Assistant angemeldet sind (Web-Push, braucht HTTPS), lassen sich als Benachrichtigungsziel wählen (`notify.<browser>`) und bekommen dieselben Ereignis-Benachrichtigungen wie das Handy – auch bei geschlossenem Dashboard, solange der Browser läuft.
+- Das Kamerabild wird beim Senden aufgenommen und als signierter Link geschickt: als kleines Bild neben dem Text und, wo der Browser eins zeigt, als großes Bild (mit den Infos, wenn *Infos im Kamerabild* an ist); *Druck fertig* trägt das Ergebnisfoto.
+- Knöpfe (Pausieren, Fortsetzen, Abbrechen, Licht, …) funktionieren wie in der App; Benachrichtigungen mit Knöpfen bleiben stehen, bis sie beantwortet sind. Keine Fortschritts-Benachrichtigung im Browser.
+
+**Warum pausiert**
+- Pausiert die Firmware selbst, steht der Grund im Titel – z. B. *Druck pausiert: Fremdkörper auf dem Bett* („detected dirty bed“ nach der Bettprüfung am Start), Spaghetti, Rückstände, Filament leer oder verheddert; unbekannte Meldungen so, wie der Drucker sie schreibt. Es zählt nur eine Meldung, die mit der Pause neu kommt – eine Pause per Hand nach einer früheren zeigt keinen alten Grund.
+- Die Karte zeigt den Grund im Pausen-Overlay des Kamerabilds, die Fortschritts-Benachrichtigung *Pausiert – …*, die Ereignis-Entität hat `reason` und `reason_text`.
+
+**Fortschritts-Benachrichtigung blieb nach dem Druck stehen**
+- Die Nachricht zum Entfernen ging mit normaler Priorität raus, und Android hielt sie zurück (am nächsten Tag noch da). Jetzt geht sie wie die Ereignis-Pushes mit hoher Priorität raus, und jedes Update setzt einen Timeout: Die Benachrichtigung verschwindet von selbst 2 Stunden nach dem erwarteten Ende (12 Stunden bei Pause), falls das Entfernen trotzdem nicht ankommt.
+
+**Symbol und Titel** (danke an dshokouhi, #41)
+- Alle Benachrichtigungen zeigen in der Android-Statusleiste ein Drucker-Symbol statt des Home-Assistant-Logos.
+- Mit Bild zeigt Android nur zwei Zeilen Text: Bei *fertig*, *abgebrochen* und *Fehler* steht der Name des Drucks jetzt im Titel (gekürzt auf 40 Zeichen), im Text bleiben die Zahlen. Bei einem Drucker beginnt der Titel nicht mehr mit „Snapmaker U1:“. Die Ereignis-Entität behält die vollständige Meldung.
+
+**Außerdem**
+- Entwicklungswerkzeuge aktualisiert (eslint 10.17, jsdom 31.3).
+
+Bitte testen: eine Pause (per Hand und – falls es vorkommt – durch die Bettprüfung); ein fertiger Druck (Symbol, Titel, die Fortschritts-Benachrichtigung verschwindet); mit eingerichtetem HTML5: ein Browser als Ziel, Bild und Knöpfe.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.7.0b1
 
 Beta. Three fixes – file search, timelapse download on the phone, a print dialog that stayed on the card – and five new things: bed mesh measurements with date and time to download, planning by end time, more frequent progress at home, figures in the camera image of notifications and a paxx12 check that no longer gives up after one 502. Every new option is off by default and nothing polls the printer more often.

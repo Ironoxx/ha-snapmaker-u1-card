@@ -258,7 +258,7 @@ class ProgressNotifyMixin:
         paused = print_state == "paused"
         if paused:
             # 2.7: with the reason, e.g. "Pausiert – Fremdkörper auf dem Bett"
-            reason = pause_reason(((self._poll_status or {}).get("print_stats") or {}).get("message"), de)
+            reason = pause_reason(self.pause_msg, de)
             word = "Pausiert" if de else "Paused"
             parts.append(f"{word} – {reason}" if reason else word)
         elif eta is not None:
