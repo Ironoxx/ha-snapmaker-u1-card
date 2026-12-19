@@ -43,6 +43,7 @@ from ..const import (
     DOMAIN,
     LIVE_IMAGES,
 )
+from .helpers import pause_reason
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -256,7 +257,10 @@ class ProgressNotifyMixin:
             parts.append(f"{'Schicht' if de else 'Layer'} {layer}/{total_layers}")
         paused = print_state == "paused"
         if paused:
-            parts.append("Pausiert" if de else "Paused")
+            # 2.7: with the reason, e.g. "Pausiert – Fremdkörper auf dem Bett"
+            reason = pause_reason(((self._poll_status or {}).get("print_stats") or {}).get("message"), de)
+            word = "Pausiert" if de else "Paused"
+            parts.append(f"{word} – {reason}" if reason else word)
         elif eta is not None:
             local = datetime.fromtimestamp(eta).astimezone()
             parts.append(f"{'fertig ~' if de else 'done ~'}{local:%H:%M}")

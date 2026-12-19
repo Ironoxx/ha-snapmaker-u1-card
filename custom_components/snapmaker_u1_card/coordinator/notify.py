@@ -65,6 +65,7 @@ from .helpers import (
     _prune_dir,
     _write,
     notify_message,
+    pause_reason,
     short_name,
 )
 
@@ -160,12 +161,20 @@ class NotifyMixin:
             _LOGGER.debug("Result photo not ready for the notification: %s", err)
         self._notify(event, info)
 
-    def _notify_transition(self, state: str | None, filename: str | None) -> bool:
-        """Report a pause (e.g. filament runout). End/error go through _finished."""
+    def _notify_transition(self, state: str | None, filename: str | None, message: str | None = None) -> bool:
+        """Report a pause (e.g. filament runout). End/error go through _finished.
+
+        2.7: with the reason the firmware gives (print_stats.message, e.g. "detected
+        dirty bed" after the bed check at the start) – before, the push only said
+        "paused".
+        """
         prev, self._last_state = self._last_state, state
         if state == "paused" and prev == "printing":
             active = self._print_state.get("active") or {}
-            self._notify("paused", {"file": filename, "name": active.get("name")})
+            info: dict[str, Any] = {"file": filename, "name": active.get("name")}
+            if message and str(message).strip():
+                info["reason"] = str(message).strip()
+            self._notify("paused", info)
             return True
         return False
 
@@ -211,7 +220,13 @@ class NotifyMixin:
         title = f"{who}: {(RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)}"
         message = notify_message(info, de, currency_symbol(self.hass.config.currency))
         # 2.4: event entity for own automations, whether or not notifications are set up
-        attrs = {k: info[k] for k in ("name", "file", "result") if info.get(k) is not None}
+        attrs = {k: info[k] for k in ("name", "file", "result", "reason") if info.get(k) is not None}
+        reason = pause_reason(info.get("reason"), de) if event == "paused" else None
+        if reason:
+            # 2.7: why it paused – in the title, the name stays in the text
+            attrs["reason_text"] = reason
+            result = (RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)
+            title = f"{who}: {result} – {reason}" if naming.several_printers(self.hass) else f"{result}: {reason}"
         attrs["message"] = message
         if event in RESULT_EVENTS and (info.get("name") or info.get("file")):
             # 2.7 (#41, dshokouhi): with an image Android shows only two lines of text.

@@ -702,7 +702,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             self._save_periodic()
         errors = collect_errors(status)
         self._update_errors(errors)
-        paused = self._notify_transition(print_state, stats.get("filename"))
+        paused = self._notify_transition(print_state, stats.get("filename"), stats.get("message"))
         self._alert_new(errors, print_state, skip=paused)
         vsd = status.get("virtual_sdcard") or {}
         self._print_events(stats, vsd)

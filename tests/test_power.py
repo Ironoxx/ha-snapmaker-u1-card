@@ -798,3 +798,27 @@ def test_result_notification_text() -> None:
     assert len(short_name(long)) == 40 and short_name(long).endswith("…")
     assert notify_message({"name": "Box", "name_in_title": True}, True) == "Box"
     assert notify_message({"name": "Box", "name_in_title": True, "duration": 600, "filament_g": 3}, False) == "10 min · 3 g"
+
+
+def test_pause_reason() -> None:
+    """2.7: the firmware's pause message as a readable reason."""
+    from custom_components.snapmaker_u1_card.coordinator.helpers import pause_reason
+    assert pause_reason("detected dirty bed", True) == "Fremdkörper auf dem Bett"
+    assert pause_reason("detected dirty bed", False) == "Foreign object on the bed"
+    assert pause_reason("Detected spaghetti", True) == "Spaghetti erkannt"
+    assert pause_reason("e1_filament runout", True) == "Filament leer"
+    assert pause_reason("custom stop", True) == "Custom stop"
+    assert pause_reason("", True) is None and pause_reason(None, True) is None
+    assert pause_reason("Paused", True) is None
+
+
+async def test_paused_notification_with_reason(hass: HomeAssistant, mock_client, notifications) -> None:
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"], notify_events=["paused"])
+    hass.config.language = "de"
+    _status(mock_client, "printing", "a.gcode")
+    await _refresh(hass, entry)
+    _status(mock_client, "paused", "a.gcode", message="detected dirty bed")
+    await _refresh(hass, entry)
+    msg = [n for n in notifications if n.data.get("title", "").startswith("Druck pausiert")][-1].data
+    assert msg["title"] == "Druck pausiert: Fremdkörper auf dem Bett"
+    assert msg["message"].startswith("a")

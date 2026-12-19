@@ -150,6 +150,32 @@ NOTIFY_ICON = "mdi:printer-3d-nozzle"
 NAME_MAX = 40
 
 
+# 2.7: why the firmware paused (print_stats.message) – keywords, German, English.
+# Snapmaker writes e.g. "detected dirty bed" after the bed check at the print start.
+PAUSE_REASONS = (
+    (("dirty bed", "clean_bed", "clean bed", "foreign"), "Fremdkörper auf dem Bett", "Foreign object on the bed"),
+    (("spaghetti",), "Spaghetti erkannt", "Spaghetti detected"),
+    (("residue",), "Rückstände im Druck", "Residue in the print"),
+    (("runout", "run out"), "Filament leer", "Filament ran out"),
+    (("tangle",), "Filament verheddert", "Filament tangled"),
+    (("plate",), "Druckplatte prüfen", "Check the build plate"),
+)
+
+
+def pause_reason(message: str | None, de: bool = True) -> str | None:
+    """Readable pause reason from the firmware message; unknown ones as they are."""
+    if not message or not str(message).strip():
+        return None
+    text = str(message).strip()
+    low = text.lower()
+    if low in ("paused", "pause", "print paused"):
+        return None  # says nothing more than the title
+    for keys, de_text, en_text in PAUSE_REASONS:
+        if any(k in low for k in keys):
+            return de_text if de else en_text
+    return short_name(text[:1].upper() + text[1:], 60)
+
+
 def short_name(name: str, limit: int = NAME_MAX) -> str:
     """A long file name shortened for the notification title ("Sehr langer Na…")."""
     name = name.strip()
