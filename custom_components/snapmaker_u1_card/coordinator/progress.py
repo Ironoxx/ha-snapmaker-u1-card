@@ -266,6 +266,10 @@ class ProgressNotifyMixin:
             parts.append(f"{'fertig ~' if de else 'done ~'}{local:%H:%M}")
         data: dict[str, Any] = {
             "tag": self._live_tag(),
+            # 2.7: own group – Android 16 puts ungrouped notifications of an app into
+            # one automatic group, and clear_notification then often leaves the last
+            # one standing (companion app / Android bug, workaround: set a group)
+            "group": self._live_tag(),
             "channel": CHANNEL,
             "importance": "low",
             "alert_once": True,

@@ -153,6 +153,7 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         d = first[0].data["data"]
         assert d["progress"] == 5 and d["chronometer"] is True and d["alert_once"] is True
         assert d["importance"] == "low" and d["when"] > time.time()
+        assert d["group"] == d["tag"], "own group (Android 16 clear bug)"
         # 2.7: removes itself 2 h after the expected end if the clear never arrives
         assert 3600 + prog.LIVE_TIMEOUT_EXTRA_S - 5 <= d["timeout"] <= 3600 + prog.LIVE_TIMEOUT_EXTRA_S
         assert "Schicht 3/100" in first[0].data["message"] or "Layer 3/100" in first[0].data["message"]
