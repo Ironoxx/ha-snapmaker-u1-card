@@ -162,6 +162,13 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   assert.ok(R().textContent.includes("Während des Drucks nur Feineinstellungen"), "Hinweis im Druck");
   states[`sensor.${P}_current_print_state`].state = "standby";
   card.hass = hass();
+  // 2.7: free G-code is for admins only – no console for other users
+  card.hass = { ...hass(), user: { is_admin: false } };
+  card._renderKey = null; card._render();
+  assert.ok(!R().querySelector("[data-conform]"), "keine Konsole ohne Admin");
+  card.hass = { ...hass(), user: { is_admin: true } };
+  card._renderKey = null; card._render();
+  assert.ok(R().querySelector("[data-conform]"), "Konsole für Admins");
   // Copy: one entry (button in the log) and the whole log (button in the head)
   const copied = [];
   Object.defineProperty(w, "isSecureContext", { value: true, configurable: true });

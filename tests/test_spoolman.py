@@ -430,7 +430,7 @@ async def test_spoollink_takes_over_earlier_choice(hass: HomeAssistant, mock_cli
     ptc = mock_client["query"].return_value["print_task_config"]
     ptc["filament_spool_id"] = [0, 0, 0, 0]
     coord = entry.runtime_data
-    coord._cpu_tried = False  # components are read again after reconnecting
+    coord._boot_todo, coord._boot_at = {"components"}, 0.0  # components are read again after reconnecting
     coord._cpu_count = None
     with patch(f"{API}.gcode", AsyncMock()) as gcode:
         await _refresh(hass, entry)

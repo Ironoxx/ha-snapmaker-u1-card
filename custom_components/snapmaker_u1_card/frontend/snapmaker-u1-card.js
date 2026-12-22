@@ -6535,7 +6535,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         d.tc ? `tc${d.tc.inProgress}${d.tc.heads.length}` : "notc",
         d.power ? `p${d.power.on}${d.power.available}${d.power.autoOn}${d.online ? "" : d.power.shuttingDown + "" + d.power.poweringOn}` : "nop",
         d.usage ? `u${d.usage.inProgress}${d.usage.hasEnergy}${d.usage.hasCost}` : "nou",
-        d.history ? d.history.map((h) => `${h.ended}${h.total_cost}`).join(",") : "noh",
+        // 2.7: first image address = access token, it changes daily and with a restart of HA
+        d.history ? d.history.map((h) => `${h.ended}${h.total_cost}`).join(",") + ((d.history.find((h) => h.thumb) || {}).thumb || "") : "noh",
         // 2.4.0b4: printer-only timelapses are greyed while the printer is off
         d.timelapses ? `${d.timelapses.videos.map((v) => v.path).join(",")}${d.timelapses.playable}` : "not",
         d.files ? d.files.map((f) => f.path + f.modified + (f.thumb || "")).join(",") : "none",
@@ -8967,6 +8968,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     // ── G-code console ───────────────────────────────────────────────────────
     _sectionConsole() {
       const d = this._d;
+      if (this._hass && this._hass.user && this._hass.user.is_admin === false) return "";
       return `
       <section class="panel">
         <div class="panel-head">

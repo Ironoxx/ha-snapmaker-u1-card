@@ -40,8 +40,6 @@ from ..parsing import (
     grams_per_slot,
     parse_slots,
 )
-
-_LOGGER = logging.getLogger(__name__)
 from .helpers import (
     _position,
     _takeover,

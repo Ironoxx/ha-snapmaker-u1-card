@@ -30,6 +30,7 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 
+from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from ..const import (
@@ -43,6 +44,7 @@ from ..const import (
     DOMAIN,
     LIVE_IMAGES,
 )
+from ..images import signed
 from .helpers import pause_reason
 
 _LOGGER = logging.getLogger(__name__)
@@ -80,7 +82,7 @@ class ProgressNotifyMixin:
         if mode == "thumbnail":
             thumb = (self._print_state.get("active") or {}).get("thumb")
             if thumb:
-                return str(thumb)  # static path of the integration, loads without login
+                return signed(self.hass, str(thumb))  # 2.7: signed, no longer open to everyone
             mode = "camera"  # no preview in the file: camera instead
         if mode == "camera":
             camera = self.camera_entity()
@@ -262,7 +264,7 @@ class ProgressNotifyMixin:
             word = "Pausiert" if de else "Paused"
             parts.append(f"{word} – {reason}" if reason else word)
         elif eta is not None:
-            local = datetime.fromtimestamp(eta).astimezone()
+            local = dt_util.as_local(dt_util.utc_from_timestamp(eta))  # 2.7: time zone of HA
             parts.append(f"{'fertig ~' if de else 'done ~'}{local:%H:%M}")
         data: dict[str, Any] = {
             "tag": self._live_tag(),

@@ -187,6 +187,8 @@ export const MachineMixin = (Base) => class extends Base {
   // ── G-code console ───────────────────────────────────────────────────────
   _sectionConsole() {
     const d = this._d;
+    // 2.7: the integration takes free G-code from admins only – no console for the others
+    if (this._hass && this._hass.user && this._hass.user.is_admin === false) return "";
     return `
       <section class="panel">
         <div class="panel-head">

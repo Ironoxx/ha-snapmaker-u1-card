@@ -41,6 +41,7 @@ from ..const import (
     maint_guide_url,
 )
 from ..errors import error_text
+from ..images import signed
 from ..jobs import (
     is_pause_copy,
     original_file,
@@ -52,8 +53,6 @@ from ..parsing import (
 )
 from ..push_image import KEEP as PUSH_IMAGES_KEEP
 from ..push_image import overlay_lines, render_overlay
-
-_LOGGER = logging.getLogger(__name__)
 from .helpers import (
     AUTO_OFF_RESULTS,
     EARLY_PHOTO_DELAY_S,
@@ -74,6 +73,9 @@ from .helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# 2.7: a pause reason that arrives this late still goes into the notification
+PAUSE_REASON_LATE_S = 90
 
 
 class NotifyMixin:
@@ -182,6 +184,10 @@ class NotifyMixin:
             # during a pause (prev None) the message counts too
             if msg and msg != self._msg_running and (self.pause_msg is None or prev is None):
                 self.pause_msg = msg
+                sent, self._pause_sent = self._pause_sent, None
+                if prev == "paused" and sent and time.monotonic() - sent[0] < PAUSE_REASON_LATE_S:
+                    # reason came after the notification: replace it silently
+                    self._notify("paused", {**sent[1], "reason": msg, "update": True})
         else:
             self.pause_msg = self._msg_running = None
         if state == "paused" and prev == "printing":
@@ -189,6 +195,7 @@ class NotifyMixin:
             info: dict[str, Any] = {"file": filename, "name": active.get("name")}
             if self.pause_msg:
                 info["reason"] = self.pause_msg
+            self._pause_sent = None if self.pause_msg else (time.monotonic(), info)
             self._notify("paused", info)
             return True
         return False
@@ -251,8 +258,10 @@ class NotifyMixin:
             name = short_name(str(info.get("name") or info.get("file")))
             title = f"{who}: {result} – {name}" if naming.several_printers(self.hass) else f"{result}: {name}"
             message = notify_message({**info, "name_in_title": True}, de, currency_symbol(self.hass.config.currency))
-        for listener in list(self.__dict__.get("_event_listeners", [])):
-            listener(event, attrs)
+        update = bool(info.get("update"))  # 2.7: same event again, only the text is better
+        if not update:
+            for listener in list(self.__dict__.get("_event_listeners", [])):
+                listener(event, attrs)
         targets = self._notify_targets(event)
         if not targets:
             return
@@ -261,7 +270,7 @@ class NotifyMixin:
         info_camera = None
         if info.get("photo"):
             # Result photo (stored by the integration, served by HA)
-            data["image"] = info["photo"]
+            data["image"] = signed(self.hass, str(info["photo"]))  # 2.7: signed link
         elif camera:
             # The companion app loads the image with its own authentication.
             data["image"] = f"/api/camera_proxy/{camera}"
@@ -280,6 +289,8 @@ class NotifyMixin:
         # 2.7 (#41, dshokouhi): printer symbol in the Android status bar instead of the
         # HA logo – the same as the progress notification
         data["notification_icon"] = NOTIFY_ICON
+        if update:
+            data["alert_once"] = True  # replaces the one on the phone without a second sound
         if event in ("error", "paused", "alert", "spool_low", "spool_runout", "cancel_confirm",
                      "queue", "idle_off", "smoke"):
             # iOS: breaks through focus modes – only for what needs someone soon
@@ -391,11 +402,12 @@ class NotifyMixin:
         except (HomeAssistantError, OSError, ValueError, TimeoutError) as err:
             _LOGGER.debug("Image with info not possible, plain camera image: %s", err)
             return None
-        token = secrets.token_hex(8)
+        kind = "p" if figures is not None else "e"  # progress or event, see push_image.KEEP
+        token = kind + secrets.token_hex(8)
         images: dict[str, bytes] = self.__dict__.setdefault("push_images", {})
         images[token] = jpeg
-        while len(images) > PUSH_IMAGES_KEEP:
-            images.pop(next(iter(images)))
+        for old in [t for t in images if t[0] == kind][:-PUSH_IMAGES_KEEP[kind]]:
+            del images[old]
         return f"{PUSH_IMAGE_URL}/{self.config_entry.entry_id}/{token}.jpg"
 
     def _click_data(self) -> dict[str, str]:

@@ -46,8 +46,6 @@ from ..stats import (
     merge_material_years,
 )
 
-_LOGGER = logging.getLogger(__name__)
-
 # 2.4.0b4 self test: free space counts as low below 2 GB or below 10 %
 DISK_LOW_BYTES = 2e9
 DISK_LOW_SHARE = 0.10

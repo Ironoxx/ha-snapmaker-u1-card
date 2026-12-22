@@ -56,7 +56,7 @@ class MachineSensor(U1Entity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         d = self.coordinator.data
-        return {"values": d.machine, "attrs": d.machine_attrs,
+        return {"values": d.machine, "attrs": self.coordinator.images.add(d.machine_attrs),
                 "entry_id": self.coordinator.config_entry.entry_id}
 
 

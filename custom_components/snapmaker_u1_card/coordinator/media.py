@@ -43,8 +43,6 @@ from ..parsing import (
     thumbnail_source,
 )
 from ..video import dl_token
-
-_LOGGER = logging.getLogger(__name__)
 from .helpers import (
     _prune_dir,
     _write,

@@ -350,7 +350,7 @@ async def test_progress_notification_model_preview(hass: HomeAssistant, mock_cli
     coord._print_state["active"] = {"file": "a", "started": 1.0, "begin_s": 50, "thumb": "/snapmaker_u1_card/thumbs/E/a.png"}
     coord._live_tick("printing", coord._print_state["active"], 0.1, 3600, 1, 10)
     await hass.async_block_till_done()
-    assert _live(notifications)[0].data["data"]["image"] == "/snapmaker_u1_card/thumbs/E/a.png"
+    assert _live(notifications)[0].data["data"]["image"].startswith("/snapmaker_u1_card/thumbs/E/a.png?authSig=")
     # Old stored on/off values still work
     from custom_components.snapmaker_u1_card.config_flow import nest_options
     assert nest_options({"live_notify_image": True})["notify"]["live_notify_image"] == "camera"

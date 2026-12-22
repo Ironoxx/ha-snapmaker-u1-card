@@ -55,10 +55,10 @@ from .const import (
     SERVICE_SET_SPOOL,
     SERVICE_START_PRINT,
     START_WHEN,
-    THUMB_URL,
 )
 from .coordinator import U1Coordinator
 from .i18n import tr
+from .images import ThumbView
 from .layer_view import LayerView, TempsView
 from .parsing import (
     DEFECT_NUMBERS,
@@ -267,9 +267,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [
             # 2.4: cached (31 days) – the URL changes with every new file, see resource.card_tag
             StaticPathConfig(CARD_URL, str(frontend_dir), cache_headers=True),
-            StaticPathConfig(THUMB_URL, str(thumb_dir), cache_headers=True),
         ]
     )
+    hass.http.register_view(ThumbView())  # 2.7: images only with login, signed link or token
     hass.http.register_view(TimelapseView())
     settings_ws.async_register(hass)
     spoolman_ws.async_register(hass)
@@ -471,7 +471,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, SERVICE_BACKUP_CONFIG, backup_config_service, schema=REFRESH_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     async def file_details(call: ServiceCall) -> ServiceResponse:
-        return {"file": await _coordinator(hass, call.data.get(ATTR_ENTRY)).async_file_details(call.data["path"])}
+        coord = _coordinator(hass, call.data.get(ATTR_ENTRY))
+        return {"file": coord.images.add(await coord.async_file_details(call.data["path"]))}
 
     async def machine_command(call: ServiceCall) -> None:
         await _coordinator(hass, call.data.get(ATTR_ENTRY)).async_machine_command(
@@ -519,7 +520,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await _coordinator(hass, call.data.get(ATTR_ENTRY)).async_tool_change(
             call.data["head"] - 1, call.data["action"])
 
-    hass.services.async_register(DOMAIN, "send_gcode", send_gcode, schema=SEND_GCODE_SCHEMA,
+    # 2.7: any G-code, so admins only. Automations have no user and keep working.
+    async_register_admin_service(hass, DOMAIN, "send_gcode", send_gcode, schema=SEND_GCODE_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "tool_change", tool_change, schema=TOOL_CHANGE_SCHEMA)
 

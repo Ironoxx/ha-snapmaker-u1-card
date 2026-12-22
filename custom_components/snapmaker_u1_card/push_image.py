@@ -22,7 +22,10 @@ from homeassistant.util import dt as dt_util
 _LOGGER = logging.getLogger(__name__)
 
 MAX_WIDTH = 1280  # larger frames are scaled down (a notification shows ~ 1000 px at most)
-KEEP = 6  # images kept in memory (the last few notifications)
+# Images kept in memory, per kind (first letter of the id). Separate, so that the progress
+# notification (one image a minute at home) does not push out the image of an event that
+# a phone or browser loads hours later.
+KEEP = {"p": 3, "e": 20}  # progress, events
 
 
 def _temp(value: Any, target: Any) -> str | None:

@@ -37,8 +37,6 @@ from .data import U1Data
 
 _LOGGER = logging.getLogger(__name__)
 
-_LOGGER = logging.getLogger(__name__)
-
 
 class SpoolMixin:
     """Spoolman spools: sync, assignment, consumption and run-out warnings."""

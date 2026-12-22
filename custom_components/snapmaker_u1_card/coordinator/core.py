@@ -44,6 +44,7 @@ from ..const import (
     UPDATE_INTERVAL,
 )
 from ..errors import collect_errors
+from ..images import ImageTokens
 from ..jobs import (
     JobQueue,
 )
@@ -64,6 +65,7 @@ from ..parsing import (
     ACTIVE_PRINT_STATES,
     EXTRUDER_OBJECTS,
     SWITCH_FIELDS,
+    energy_dashboard_price,
     energy_kwh,
     material_prices,
     migrate_print_state,
@@ -78,9 +80,6 @@ from ..screen import ScreenMirror
 from ..spools import SpoolManager
 from ..stats import Maintenance
 from ..webcam import Webcam
-
-_LOGGER = logging.getLogger(__name__)
-from ..parsing import energy_dashboard_price
 from .data import U1Data
 from .helpers import (
     FILES_PRINTING_S,
@@ -100,6 +99,11 @@ from .spools import SpoolMixin
 from .upkeep import UpkeepMixin
 
 _LOGGER = logging.getLogger(__name__)
+
+# 2.7: one-time queries after switching on, and the pause before a failed one is repeated
+BOOT_STEPS = ("firmware", "cpu", "velocity", "components", "objects")
+BOOT_RETRY_S = (30, 60, 120, 300, 600)
+BOOT_TRIES = 8
 
 
 
@@ -128,6 +132,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         )
         self.client = client
         self.thumb_dir = thumb_dir
+        self.images = ImageTokens()  # 2.7: access to the stored images
         self.files_limit = files_limit
         # (path, modified) -> prepared file entry; metadata and thumbnail
         # are fetched only once per file version.
@@ -150,6 +155,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         # 2.7: why the firmware paused (print_stats.message, only if new with the pause)
         self.pause_msg: str | None = None
         self._msg_running: str | None = None
+        self._pause_sent: tuple[float, dict[str, Any]] | None = None  # sent without a reason
         # Auto-off: time of the print end from which switching off is allowed.
         self.auto_off_armed: float | None = None
         # 2.6: auto-off – (hottest heater, since) of the cooling, wait reason logged
@@ -176,7 +182,10 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._error_keys: set[str] = set()
         self._starting = False
         self._cpu_count: int | None = None
-        self._cpu_tried = False
+        # 2.7: one-time queries after switching on that are still open, retried with a pause
+        self._boot_todo: set[str] = set(BOOT_STEPS)
+        self._boot_at = 0.0
+        self._boot_tries = 0
         # 2.6 (#32): configured top speed (printer.max_velocity), read once per power-on
         self.velocity_config: float | None = None
         self._silent_at = 0.0
@@ -594,12 +603,50 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         if self.spools.enabled and self.spools.due(SPOOLMAN_INTERVAL_S):
             await self.spools.async_refresh()
 
+    async def _read_boot_info(self) -> None:
+        """Queries that are needed once per switching on: versions, cores, object list …
+
+        2.7: one that fails is asked again (after 30 s, 1, 2, 5, then every 10 min).
+        Before, a single hiccup in the first poll left out the machine values, the
+        chamber heater and the pause reason until the printer had been off again.
+        Everything but the object list is given up after BOOT_TRIES attempts (an
+        older firmware may simply not offer it).
+        """
+        first = self._boot_tries == 0
+        for step in [s for s in BOOT_STEPS if s in self._boot_todo]:
+            try:
+                if step == "firmware":
+                    self.firmware["installed"] = await self.client.firmware_version()
+                elif step == "cpu":
+                    self._cpu_count = await self.client.cpu_count()
+                elif step == "velocity":
+                    await self._read_velocity_config()
+                elif step == "components":
+                    # Moonraker's own [spoolman] (paxx12 SpoolLink or by hand) books usage itself
+                    comps = set(await self.client.components())
+                    self.spools.components = comps
+                    self.spools.external_booking = "spoolman" in comps
+                elif step == "objects":
+                    objects = await self.client.object_list()
+                    self.chamber_heater = find_chamber_heater(objects)
+                    if objects != self._objects:
+                        self._objects = objects
+                        self.live.extra = machine_subscription(objects)
+                        self.hass.async_create_task(self.live.resubscribe(), f"{DOMAIN} resubscribe")
+            except MoonrakerError as err:
+                _LOGGER.debug("Query %s after switching on failed, again later: %s", step, err)
+                continue
+            self._boot_todo.discard(step)
+        if first:
+            await self._detect_paxx()  # has its own retry
+        self._boot_tries += 1
+        if self._boot_tries >= BOOT_TRIES:
+            self._boot_todo &= {"objects"}
+        self._boot_at = time.monotonic() + BOOT_RETRY_S[min(self._boot_tries, len(BOOT_RETRY_S)) - 1]
+
     async def _read_velocity_config(self) -> None:
         """2.6 (#32): the configured top speed – what quiet mode "normal" restores."""
-        try:
-            st = await self.client.query_objects("configfile", fields={"configfile": ("settings",)})
-        except MoonrakerError:
-            return
+        st = await self.client.query_objects("configfile", fields={"configfile": ("settings",)})
         printer = ((st.get("configfile") or {}).get("settings") or {}).get("printer") or {}
         vel = printer.get("max_velocity")
         if isinstance(vel, (int, float)) and vel > 0:
@@ -608,7 +655,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
     def _offline(self) -> U1Data:
         """Data snapshot while the printer is off: keep the last known values."""
         # Re-read firmware/cores after switching on (update on the printer)
-        self._cpu_tried = False
+        self._boot_todo = set(BOOT_STEPS)
+        self._boot_at, self._boot_tries = 0.0, 0
         self._cpu_count = None
         prev = self._prev
         return U1Data(
@@ -819,34 +867,8 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         data.timelapses = self._timelapses
         if self._force_stats or (not printing and now - self._stats_at >= STATS_INTERVAL_S):
             await self._update_stats()
-        if self._cpu_count is None and not self._cpu_tried:
-            self._cpu_tried = True
-            try:
-                self.firmware["installed"] = await self.client.firmware_version()
-            except MoonrakerError:
-                pass
-            await self._detect_paxx()
-            try:
-                self._cpu_count = await self.client.cpu_count()
-            except MoonrakerError:
-                pass
-            await self._read_velocity_config()
-            try:
-                # Moonraker's own [spoolman] (paxx12 SpoolLink or by hand) books usage itself
-                comps = set(await self.client.components())
-                self.spools.components = comps
-                self.spools.external_booking = "spoolman" in comps
-            except MoonrakerError:
-                pass
-            try:
-                objects = await self.client.object_list()
-                self.chamber_heater = find_chamber_heater(objects)
-                if objects != self._objects:
-                    self._objects = objects
-                    self.live.extra = machine_subscription(objects)
-                    self.hass.async_create_task(self.live.resubscribe(), f"{DOMAIN} resubscribe")
-            except MoonrakerError:
-                pass
+        if self._boot_todo and now >= self._boot_at:
+            await self._read_boot_info()
         data.cpu_count = self._cpu_count
         data.stats = self._stats
         data.print_hours = self._print_hours

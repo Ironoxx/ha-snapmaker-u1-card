@@ -64,6 +64,8 @@ def absolute_signed(hass: HomeAssistant, path: str | None) -> str | None:
     except NoURLAvailableError:
         _LOGGER.debug("No URL of Home Assistant known: browser notification without picture")
         return None
+    if "authSig=" in path:  # 2.7: result photo, signed already
+        return base.rstrip("/") + path
     return base.rstrip("/") + async_sign_path(hass, path, IMAGE_VALID, use_content_user=True)
 
 

@@ -355,7 +355,7 @@ class FilesSensor(U1Entity, SensorEntity):
             for f in coord.data.files
         ]
         return {
-            "files": files,
+            "files": coord.images.add(files),  # 2.7: image addresses with the access token
             "cost_basis": {"kwh_price": kwh, "avg_kw": kw},
             # 2.7: start sequence and speed factor for planning by end time (print dialog)
             "start_model": coord.start_model(),
@@ -508,7 +508,7 @@ class HistorySensor(U1Entity, SensorEntity):
             for key in ("started", "ended"):
                 entry[key] = _iso(entry.get(key))
             prints.append(entry)
-        return {"prints": prints, "entry_id": self.coordinator.config_entry.entry_id}
+        return {"prints": self.coordinator.images.add(prints), "entry_id": self.coordinator.config_entry.entry_id}
 
 
 class TimelapsesSensor(U1Entity, SensorEntity):
@@ -534,14 +534,14 @@ class TimelapsesSensor(U1Entity, SensorEntity):
         entry_id = self.coordinator.config_entry.entry_id
         return {
             # 2.7: "dl" = id for the download link (video.DownloadView)
-            "videos": [{**v, "dl": dl_token(f"{v.get('root')}/{v.get('path')}")}
-                       for v in self.coordinator.data.timelapses],
+            "videos": self.coordinator.images.add(
+                [{**v, "dl": dl_token(f"{v.get('root')}/{v.get('path')}")} for v in self.coordinator.data.timelapses]),
             "url": f"{VIDEO_URL}/{entry_id}",
             # Playback only while the printer is reachable (the proxy fetches from it)
             "playable": bool(self.coordinator.data.online and not self.coordinator.power_is_off()),
             "entry_id": entry_id,
             # backup in the media folder (None = off)
-            "archive": self.coordinator.data.archive,
+            "archive": self.coordinator.images.add(self.coordinator.data.archive),
         }
 
 
@@ -572,7 +572,7 @@ class QueueSensor(OfflineEntity, SensorEntity):
         jobs = [{**j, "added": _iso(j.get("added"))} for j in self.coordinator.data.queue]
         # 2.5: which start conditions are set up (price limit / PV sensor and its need);
         # the card reads the live values from those entities itself
-        return {"jobs": jobs, "entry_id": self.coordinator.config_entry.entry_id,
+        return {"jobs": self.coordinator.images.add(jobs), "entry_id": self.coordinator.config_entry.entry_id,
                 "start_when": self.coordinator.start_conditions()}
 
 
