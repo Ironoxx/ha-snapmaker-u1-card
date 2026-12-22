@@ -43,6 +43,7 @@ from ..const import (
     UPDATE_INTERVAL,
 )
 from ..errors import collect_errors
+from ..images import ImageTokens
 from ..jobs import (
     JobQueue,
 )
@@ -126,6 +127,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         )
         self.client = client
         self.thumb_dir = thumb_dir
+        self.images = ImageTokens()  # 2.6.2: access to the stored images
         self.files_limit = files_limit
         # (path, modified) -> prepared file entry; metadata and thumbnail
         # are fetched only once per file version.

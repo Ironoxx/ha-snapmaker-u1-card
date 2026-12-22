@@ -2,3 +2,5 @@ pytest-homeassistant-custom-component==0.13.375
 hassil==3.5.0
 ruff==0.17.0
 PyTurboJPEG==2.5.0
+# habluetooth >= 10 removed util.recover_adapter, which the test plugin of HA 2026.10 patches
+habluetooth==5.8.0

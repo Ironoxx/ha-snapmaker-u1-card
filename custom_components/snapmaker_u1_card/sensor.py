@@ -352,7 +352,7 @@ class FilesSensor(U1Entity, SensorEntity):
             for f in coord.data.files
         ]
         return {
-            "files": files,
+            "files": coord.images.add(files),  # 2.6.2: image addresses with the access token
             "cost_basis": {"kwh_price": kwh, "avg_kw": kw},
             # all printable files (name, date, size only): search and folders
             "all": coord.data.all_files,
@@ -503,7 +503,7 @@ class HistorySensor(U1Entity, SensorEntity):
             for key in ("started", "ended"):
                 entry[key] = _iso(entry.get(key))
             prints.append(entry)
-        return {"prints": prints, "entry_id": self.coordinator.config_entry.entry_id}
+        return {"prints": self.coordinator.images.add(prints), "entry_id": self.coordinator.config_entry.entry_id}
 
 
 class TimelapsesSensor(U1Entity, SensorEntity):
@@ -528,13 +528,13 @@ class TimelapsesSensor(U1Entity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         entry_id = self.coordinator.config_entry.entry_id
         return {
-            "videos": self.coordinator.data.timelapses,
+            "videos": self.coordinator.images.add(self.coordinator.data.timelapses),
             "url": f"{VIDEO_URL}/{entry_id}",
             # Playback only while the printer is reachable (the proxy fetches from it)
             "playable": bool(self.coordinator.data.online and not self.coordinator.power_is_off()),
             "entry_id": entry_id,
             # backup in the media folder (None = off)
-            "archive": self.coordinator.data.archive,
+            "archive": self.coordinator.images.add(self.coordinator.data.archive),
         }
 
 
@@ -565,7 +565,7 @@ class QueueSensor(OfflineEntity, SensorEntity):
         jobs = [{**j, "added": _iso(j.get("added"))} for j in self.coordinator.data.queue]
         # 2.5: which start conditions are set up (price limit / PV sensor and its need);
         # the card reads the live values from those entities itself
-        return {"jobs": jobs, "entry_id": self.coordinator.config_entry.entry_id,
+        return {"jobs": self.coordinator.images.add(jobs), "entry_id": self.coordinator.config_entry.entry_id,
                 "start_when": self.coordinator.start_conditions()}
 
 

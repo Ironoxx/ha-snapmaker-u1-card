@@ -33,6 +33,7 @@ from ..const import (
     maint_guide_url,
 )
 from ..errors import error_text
+from ..images import signed
 from ..jobs import (
     is_pause_copy,
     original_file,
@@ -210,7 +211,7 @@ class NotifyMixin:
         camera = None if info.get("no_image") else self.camera_entity()
         if info.get("photo"):
             # Result photo (stored by the integration, served by HA)
-            data["image"] = info["photo"]
+            data["image"] = signed(self.hass, str(info["photo"]))  # 2.6.2: signed link
         elif camera:
             # The companion app loads the image with its own authentication.
             data["image"] = f"/api/camera_proxy/{camera}"

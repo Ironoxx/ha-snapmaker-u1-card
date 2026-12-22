@@ -4,6 +4,95 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.6.2
+
+Security fix for 2.6 – please update. Everything from 2.6.1 and 2.6.0 is below.
+
+**Fixed in 2.6.2**
+- **Stored images needed no login**: result photos (camera images), file thumbnails and timelapse previews could be opened by anyone who had the full address, also over Home Assistant Cloud. The address contains a long random ID and cannot be guessed or listed; live camera, videos and downloads were always protected. Now every image needs a login, a signed link (notifications, valid for 24 hours) or the access token in the address from the sensor attributes, which changes daily and with a restart of Home Assistant.
+- Addresses copied from an attribute into your own cards stop working within two days at the latest – read them from the attribute with a template instead.
+
+**Fixed in 2.6.1**
+- **Printer messages sensor** (#39, thanks donjo3): a feeder error such as a failed filament auto load was shown in the card but counted nowhere – the sensor stayed at 0. It now counts the same messages as the card (firmware messages, feeder errors, a machine fault or a step to confirm at the printer), with the new attributes `feeder_errors` and `machine`; the machine state sensor got `feeder_errors` too.
+- **Pause hint on the camera** (#40, thanks donjo3): on a narrow camera it slid below the state pill into the picture. Now it sits in one row with the state pill at the top (measured on the camera, not the card); on a narrow camera the layer is left out.
+
+
+A quiet mode for night prints, the next planned pause on the camera, smoke detectors that cut the power, new sensors (active nozzle, print start and time, next pause, remaining layers), a more reliable auto-off and clearer names for the AI detection. Every new option is off by default and nothing polls the printer more often. Includes the fixes of 2.5.1 and 2.5.2 (switch-off after idle in minutes with a warning, notifications delivered at once). Tested with Home Assistant 2026.10 and 2026.12. Thanks donjo3 (#30, #32, #34), lp55 (#27, #28, #33), dr-apple (#35, #36) and cyrilphoenix71 (#37).
+
+**Note when updating**
+- The layer sensor is now named *Current layer* and the AI detection kinds *Foreign objects on the bed* / *Residue during print* – only the names change, entity IDs of existing installs stay.
+- The auto-off limit is at least **35 °C** now; a stored 30 °C counts as 35 °C.
+
+**Quiet mode** (#32)
+- Select *Quiet mode*: **Normal**, **Reduced** (240 mm/s), **Quiet** (170 mm/s). It limits the top speed (`SET_VELOCITY_LIMIT VELOCITY=…`): the loud fast travel moves get slower, slow moves and the print speed stay. It stays chosen until set back to *Normal* – also after a printer restart or when a G-code raises the limit again (then it is set again, at most every 30 s). *Normal* restores the printer's configured `max_velocity` (read once at power-on). Tool change speeds are fixed firmware configuration and cannot be changed at runtime.
+
+**Next planned pause** (#34)
+- The card shows an upcoming pause on the camera, top centre: *Pause in approx. 1 h 24 min · Layer 57* (or *Filament change in …*). New sensor *Next pause* (timestamp, attributes `layer`, `kind`, `count`).
+- Taken from the print file the integration reads anyway: the slicer's tags `; PAUSE_PRINT` / `; COLOR_CHANGE` (whatever pause G-code the profile writes), otherwise `PAUSE`, `M601`, `M600`, `M0`/`M1` and the own *pause at layer*. The time gets the same correction as the remaining time.
+
+**Smoke detectors** (#36)
+- Option under *Power*: one or more smoke or heat detectors (empty = off). On an alarm the power switch goes off **at once** – no clean shutdown, a running print is lost on purpose. While the alarm lasts it cannot be switched on (switched on by hand it goes off again), group 1 gets *Smoke alarm* and the event `snapmaker_u1_card_smoke_off` fires. Only state changes are followed. Also in the card's settings (checkboxes).
+
+**New sensors**
+- *Active nozzle temperature* (#28, attributes `head`, `target`), *Print started* (timestamp) and *Print time* (whole minutes, without pauses) (#33), *Next pause* (#34), *Remaining layers* (#27). At most one new state per minute for the time sensors.
+
+**Power**
+- **Auto-off after a print**: in a closed U1 the nozzles can stay around 30 °C for hours, so a low limit never switched off. Now the limit is at least 35 °C, and if the hottest heater has not dropped by 1 °C for 30 minutes the cooling counts as done anyway. What auto-off waits for is logged once.
+- From 2.5.2: *Switch off after idle* in minutes (also right after switching on), with a notification and *Keep on* 5 minutes before; every event notification goes out with high priority (Android Doze).
+
+**AI detection names** (#30)
+- *Dirty bed* is now **Foreign objects on the bed** (Snapmaker's "foreign object detection", before the print), *Residue* is **Residue during print**; card, entities and the pause message, all languages.
+
+**Card**
+- Narrow containers (#35): the single column uses `minmax(0, 1fr)` and panels may shrink, so the card no longer grows past a pop-up or swipe card that reports a wrong width.
+- A display building block without paxx12's mirror (#37) shows a hint instead of an empty card.
+- Fixed before the release: the smoke detector field in the card's settings took only one entity as text (now checkboxes, smoke and heat); the display building block hint did not show (b4); a stored auto-off limit of 30 °C made later saves of the settings fail.
+
+### Deutsch
+
+Sicherheits-Korrektur für 2.6 – bitte aktualisieren. Alles aus 2.6.1 und 2.6.0 steht unten.
+
+**Behoben in 2.6.2**
+- **Gespeicherte Bilder brauchten keine Anmeldung**: Ergebnisfotos (Kamerabilder), Vorschaubilder der Dateien und Zeitraffer-Vorschauen konnte jeder öffnen, der die vollständige Adresse hatte, auch über Home Assistant Cloud. Die Adresse enthält eine lange zufällige Kennung und lässt sich weder erraten noch auflisten; Live-Kamera, Videos und Downloads waren immer geschützt. Jetzt braucht jedes Bild eine Anmeldung, einen signierten Link (Benachrichtigungen, 24 Stunden gültig) oder den Zugriffsschlüssel in der Adresse aus den Sensor-Attributen, der täglich und mit jedem Neustart von Home Assistant wechselt.
+- Aus einem Attribut kopierte Adressen in eigenen Karten funktionieren nicht mehr dauerhaft – stattdessen per Template aus dem Attribut lesen.
+
+**Behoben in 2.6.1**
+- **Sensor Druckermeldungen** (#39, danke donjo3): Ein Fehler am Einzug wie ein fehlgeschlagenes automatisches Laden stand in der Karte, wurde aber nirgends gezählt – der Sensor blieb bei 0. Jetzt zählt er dieselben Meldungen wie die Karte (Firmware-Meldungen, Einzugsfehler, eine Störung oder ein Schritt, der am Drucker bestätigt werden muss), mit den neuen Attributen `feeder_errors` und `machine`; der Maschinenstatus-Sensor hat ebenfalls `feeder_errors`.
+- **Pausen-Hinweis im Kamerabild** (#40, danke donjo3): Bei einem schmalen Kamerabild rutschte er unter die Statusanzeige ins Bild. Jetzt steht er in einer Zeile mit der Statusanzeige oben (gemessen am Kamerabild, nicht an der Karte); bei schmalem Bild entfällt die Schicht.
+
+Ein Leisemodus für Drucke über Nacht, die nächste geplante Pause im Kamerabild, Rauchmelder, die den Strom abschalten, neue Sensoren (aktive Düse, Druckstart und -zeit, nächste Pause, verbleibende Schichten), ein zuverlässigeres Auto-Aus und klarere Namen für die KI-Erkennung. Jede neue Option ist standardmäßig aus, und nichts fragt den Drucker öfter ab. Enthält die Korrekturen aus 2.5.1 und 2.5.2 (Ausschalten nach Leerlauf in Minuten mit Warnung, Benachrichtigungen kommen sofort an). Getestet mit Home Assistant 2026.10 und 2026.12. Danke donjo3 (#30, #32, #34), lp55 (#27, #28, #33), dr-apple (#35, #36) und cyrilphoenix71 (#37).
+
+**Hinweis zum Update**
+- Der Schicht-Sensor heißt jetzt *Aktuelle Schicht*, die Arten der KI-Erkennung *Fremdkörper auf dem Bett* / *Rückstände im Druck* – nur die Namen ändern sich, Entitäts-IDs bestehender Installationen bleiben.
+- Die Grenze für Auto-Aus ist jetzt mindestens **35 °C**; gespeicherte 30 °C zählen als 35 °C.
+
+**Leisemodus** (#32)
+- Auswahl *Leisemodus*: **Normal**, **Reduziert** (240 mm/s), **Leise** (170 mm/s). Begrenzt die Höchstgeschwindigkeit (`SET_VELOCITY_LIMIT VELOCITY=…`): Die lauten schnellen Leerfahrten werden langsamer, langsame Fahrten und die Druckgeschwindigkeit bleiben. Bleibt gewählt, bis wieder *Normal* gewählt wird – auch nach einem Neustart des Druckers oder wenn ein G-Code das Limit wieder hochsetzt (dann wird es neu gesetzt, höchstens alle 30 s). *Normal* stellt das eingestellte `max_velocity` des Druckers wieder her (einmal beim Einschalten gelesen). Die Geschwindigkeiten beim Kopfwechsel sind feste Firmware-Konfiguration und zur Laufzeit nicht änderbar.
+
+**Nächste geplante Pause** (#34)
+- Die Karte zeigt eine anstehende Pause im Kamerabild oben mittig: *Pause in ca. 1 h 24 min · Schicht 57* (oder *Filamentwechsel in …*). Neuer Sensor *Nächste Pause* (Zeitstempel, Attribute `layer`, `kind`, `count`).
+- Aus der Druckdatei, die die Integration ohnehin liest: die Markierungen des Slicers `; PAUSE_PRINT` / `; COLOR_CHANGE` (egal, welchen Pause-G-Code das Profil schreibt), sonst `PAUSE`, `M601`, `M600`, `M0`/`M1` und die eigene *Pause bei Schicht*. Die Zeit bekommt dieselbe Korrektur wie die Restzeit.
+
+**Rauchmelder** (#36)
+- Option unter *Strom*: ein oder mehrere Rauch- oder Hitzemelder (leer = aus). Bei Alarm geht der Netzschalter **sofort** aus – ohne sauberes Herunterfahren, ein laufender Druck ist bewusst verloren. Solange der Alarm anhält, lässt er sich nicht einschalten (von Hand eingeschaltet geht er wieder aus), Gruppe 1 bekommt *Rauchmelder-Alarm*, und das Ereignis `snapmaker_u1_card_smoke_off` wird ausgelöst. Nur Zustandsänderungen werden verfolgt. Auch in den Einstellungen der Karte (Ankreuzfelder).
+
+**Neue Sensoren**
+- *Aktive Düse Temperatur* (#28, Attribute `head`, `target`), *Druckstart* (Zeitstempel) und *Druckzeit* (ganze Minuten, ohne Pausen) (#33), *Nächste Pause* (#34), *Verbleibende Schichten* (#27). Die Zeit-Sensoren ändern sich höchstens einmal pro Minute.
+
+**Strom**
+- **Auto-Aus nach dem Druck**: Im geschlossenen U1 bleiben die Düsen oft stundenlang bei etwa 30 °C, eine niedrige Grenze schaltete deshalb nie aus. Jetzt ist die Grenze mindestens 35 °C, und fällt die heißeste Heizung 30 Minuten lang nicht mehr um 1 °C, gilt die Abkühlung trotzdem als fertig. Worauf Auto-Aus wartet, steht einmal im Log.
+- Aus 2.5.2: *Ausschalten nach Leerlauf* in Minuten (auch direkt nach dem Einschalten), mit Benachrichtigung und *Anlassen* 5 Minuten vorher; alle Ereignis-Benachrichtigungen gehen mit hoher Priorität raus (Android Doze).
+
+**Namen der KI-Erkennung** (#30)
+- *Verschmutztes Bett* heißt jetzt **Fremdkörper auf dem Bett** (Snapmakers „Fremdkörpererkennung“ vor dem Druck), *Rückstände* heißt **Rückstände im Druck**; Karte, Entitäten und Pausen-Meldung, alle Sprachen.
+
+**Karte**
+- Schmale Container (#35): Die einzelne Spalte nutzt `minmax(0, 1fr)`, Panels dürfen schrumpfen – die Karte wird nicht mehr breiter als ein Pop-up oder eine Swipe-Card mit falsch gemessener Breite.
+- Ein Display-Baustein ohne paxx12-Spiegel (#37) zeigt einen Hinweis statt einer leeren Karte.
+- Vor dem Release behoben: Das Rauchmelder-Feld in den Einstellungen der Karte nahm nur eine Entität als Text (jetzt Ankreuzfelder, Rauch und Hitze); der Hinweis im Display-Baustein erschien nicht (b4); eine gespeicherte Auto-Aus-Grenze von 30 °C ließ spätere Speichervorgänge der Einstellungen scheitern.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.6.1
 
 Bugfix release for 2.6 – everything from 2.6.0 below.

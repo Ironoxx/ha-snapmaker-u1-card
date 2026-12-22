@@ -36,6 +36,7 @@ from ..const import (
     DOMAIN,
     LIVE_IMAGES,
 )
+from ..images import signed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ class ProgressNotifyMixin:
         if mode == "thumbnail":
             thumb = (self._print_state.get("active") or {}).get("thumb")
             if thumb:
-                return str(thumb)  # static path of the integration, loads without login
+                return signed(self.hass, str(thumb))  # 2.6.2: signed, no longer open to everyone
             mode = "camera"  # no preview in the file: camera instead
         if mode == "camera":
             camera = self.camera_entity()

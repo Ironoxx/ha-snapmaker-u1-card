@@ -547,7 +547,7 @@ async def test_early_result_photo(hass: HomeAssistant, mock_client, notification
     # the "finished" notification shows that photo, not a live image of the lowered bed
     done = [c for c in notifications if (c.data.get("data") or {}).get("tag", "").endswith(entry.entry_id)
             and not c.data["data"]["tag"].startswith("snapmaker_u1_card_live")]
-    assert done and done[-1].data["data"]["image"] == early
+    assert done and done[-1].data["data"]["image"].startswith(f"{early}?authSig=")  # 2.6.2: signed
     assert fake.async_get_image.await_count == 1
     assert (coord._own_dir / "results" / Path(early).name).read_bytes() == b"\xff\xd8EARLY"
 
