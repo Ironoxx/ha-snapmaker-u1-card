@@ -1,6 +1,6 @@
-"""2.7: access protection for the stored images (previews, result photos, timelapse posters).
+"""2.6.2: access protection for the stored images (previews, result photos, timelapse posters).
 
-Up to 2.7.0b2 they were a static path that Home Assistant serves without a login –
+Up to 2.6.1 they were a static path that Home Assistant serves without a login –
 whoever had the full address of a result photo could open it from outside, for good.
 Now every request needs one of these, like Home Assistant's own camera images:
 
