@@ -112,13 +112,33 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.ok(!frame().querySelector("video[data-rtc]"), "no retry right away");
   assert.strictEqual(pcs.length, 1);
 
+  // 2.7: it had played, so it is only a drop: next attempt after 10 s, HA's stream stays out of it
+  assert.ok(card._rtcFailUntil - Date.now() <= 10000 && card._rtcSoon());
+  assert.match(card._camWayText(), /1× abgerissen/);
+  card._rtcFailUntil = Date.now() - 1;
+  card._tickCamera();
+  assert.ok(card._rtc, "new attempt");
+  // that attempt gets no picture: 30 s, 2 min, then MJPEG for 10 min and from the start again
+  for (const wait of [30000, 120000, 600000]) {
+    card._rtc.started = Date.now() - 9000;
+    card._tickCamera();
+    assert.strictEqual(card._rtc, null);
+    const left = card._rtcFailUntil - Date.now();
+    assert.ok(left <= wait && left > wait - 2000, `${left} for ${wait}`);
+    card._rtcFailUntil = Date.now() - 1;
+    card._tickCamera();
+  }
+  assert.strictEqual(card._rtcTries, 0);
+
   // timeout without a frame
   card = make();
   card._tickCamera();
   card._rtc.started = Date.now() - 9000;
   card._tickCamera();
   assert.strictEqual(card._rtc, null, "timeout -> off");
+  assert.ok(card._rtcFailUntil - Date.now() > 590000, "never played (no direct path): 10 min as before");
 
+  await tick(); await tick(); // attempts above still signalling
   // option off, no WebRTC from the printer, second camera: no WebRTC
   const before = pcs.length;
   card = make({ camera_webrtc: "off" }); card._tickCamera();

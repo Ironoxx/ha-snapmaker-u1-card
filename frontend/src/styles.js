@@ -229,6 +229,11 @@ export const STYLES = `
     background: var(--md-sys-color-surface-container-lowest, #0d0e13);
     overflow: hidden;
   }
+  /* 2.7: fixed camera height (camera_height) on a phone: at most as high as the picture, no black bars */
+  @media (max-width: 600px) {
+    .frame.cam-fixed:not(:fullscreen) { height: auto !important; min-height: 0 !important;
+      aspect-ratio: var(--cam-ratio, 16 / 9); max-height: var(--cam-max); }
+  }
   .frame img {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; background: inherit;
@@ -678,6 +683,14 @@ export const STYLES = `
     width: 100%; padding: 6px 8px; border-radius: 10px; background: var(--u1-panel-highest);
     font-size: 11px; color: var(--u1-on-variant);
   }
+  /* 2.7 (#43): scan button below the spool line (beside it, the name had no room on a phone) */
+  .spool-row { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .spool-scan { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 40px; padding: 4px 8px; display: flex;
+    align-items: center; gap: 6px; border-radius: 10px; background: var(--u1-panel-highest); color: var(--u1-on-variant); font-size: 11px; }
+  .spool-scan ha-icon { --mdc-icon-size: 18px; flex: none; }
+  .spool-scan:hover { outline: 1px solid var(--u1-outline); }
+  .spool-scan:focus-visible { outline: 2px solid var(--u1-primary); }
+  .spool-later { font-size: 11px; opacity: .85; }
   .spool-line:hover { outline: 1px solid var(--u1-outline); }
   .spool-line:focus-visible { outline: 2px solid var(--u1-primary); }
   .spool-line[data-none] { flex-direction: row; align-items: center; gap: 6px; }

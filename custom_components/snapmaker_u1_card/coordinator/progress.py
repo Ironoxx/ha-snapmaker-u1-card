@@ -44,6 +44,7 @@ from ..const import (
     DOMAIN,
     LIVE_IMAGES,
 )
+from ..i18n import tr
 from ..images import signed
 from .helpers import pause_reason
 
@@ -59,6 +60,8 @@ CHANNEL = "Snapmaker U1 Fortschritt"
 # "timeout") – in case the clear message never reaches the phone
 LIVE_TIMEOUT_EXTRA_S = 2 * 3600
 LIVE_TIMEOUT_PAUSED_S = 12 * 3600
+# 2.7: at the end the notification is replaced by a plain one that expires after this
+LIVE_END_TIMEOUT_S = 5
 # 2.7: local push (phone at home): every percent, at most once a minute
 LOCAL_GAP_S = 60
 LOCAL_STEP_PCT = 1
@@ -101,7 +104,7 @@ class ProgressNotifyMixin:
 
     def _live_stored(self) -> dict[str, Any]:
         local = self._ln.get("local") or {}
-        current = {k: self._ln[k] for k in ("key", "sent", "step", "eta", "state", "local") if k in self._ln} \
+        current = {k: self._ln[k] for k in ("key", "name", "sent", "step", "eta", "state", "local") if k in self._ln} \
             if self._ln.get("sent") or local.get("sent") else None
         return {"enabled": self.live_notify_on, "day": self._ln_day, "count": self._ln_count, "current": current}
 
@@ -193,6 +196,7 @@ class ProgressNotifyMixin:
         ln = self._ln
         if not ln:
             ln.update(key=key, sent=0, step=-1, eta=None, state=None, at=0.0)
+        ln["name"] = str((active or {}).get("name") or (active or {}).get("file") or "Snapmaker U1")
         ln.setdefault("at", 0.0)
         # Wait for the start sequence to finish: before that the end time is vague
         if print_state == "printing" and ln["sent"] == 0 and remaining is None:
@@ -315,14 +319,35 @@ class ProgressNotifyMixin:
         self._save(5)
 
     def _live_clear(self) -> None:
-        # 2.7: delivered at once like the event pushes (2.5.2). Without priority high /
-        # ttl 0, FCM held the clear back in Doze and the notification stayed.
-        data = {"tag": self._live_tag(), "priority": "high", "ttl": 0}
+        """Remove the ongoing notification: replace it by a plain, expiring one, then clear it.
+
+        2.7: ``clear_notification`` alone is not reliable for a live update. In a group
+        the companion app only cancels the group summary and leaves the rest to Android;
+        without a group Android 16 has its own automatic group with the same effect. On
+        Thomas' Pixel 9 (Android 17) the notification stayed and the chronometer counted
+        up. Replacing by tag works (every update does it): no live update, chronometer or
+        progress any more, no group, and Android removes it by its ``timeout``.
+        """
+        name = str(self._ln.get("name") or "Snapmaker U1")
+        word = tr(self.hass, "Fortschritt beendet", "Progress ended")
+        # delivered at once like the event pushes (2.5.2): without priority high /
+        # ttl 0, FCM holds messages back in Doze
+        now = {"tag": self._live_tag(), "priority": "high", "ttl": 0}
+        end = {**now, "channel": CHANNEL, "importance": "low", "alert_once": True,
+               "notification_icon": "mdi:printer-3d-nozzle", "timeout": LIVE_END_TIMEOUT_S, **self._click_data()}
+        messages = [{"title": name, "message": word, "data": end}, {"message": "clear_notification", "data": now}]
+        if not (self._ln.get("sent") or (self._ln.get("local") or {}).get("sent")):
+            messages.pop(0)  # none known (e.g. cancelled before the first layer): do not show a new one
         for service in self._live_targets():
             self.hass.async_create_task(
-                self.hass.services.async_call(
-                    "notify", service, {"message": "clear_notification", "data": data},
-                    blocking=False,
-                ),
+                self._live_remove(service, *messages),
                 f"{DOMAIN} progress clear {service}",
             )
+
+    async def _live_remove(self, service: str, *messages: dict[str, Any]) -> None:
+        """Send the messages one after the other (the order matters); a failed one does not stop the next."""
+        for message in messages:
+            try:
+                await self.hass.services.async_call("notify", service, message, blocking=True)
+            except Exception as err:  # noqa: BLE001 - phone or relay unreachable: nothing more to do
+                _LOGGER.debug("Progress notification for %s not removed: %s", service, err)

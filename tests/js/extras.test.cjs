@@ -135,6 +135,14 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.match(ff.getAttribute("style"), /height:300px/);
   fixedCard._fitAspect(Object.assign(ff.querySelector("img[data-live]"), {}));
   assert.ok(!fixedCard._camAspect);
+  // 2.7: on a phone the picture's format limits it (styles.js, .cam-fixed), so it is remembered
+  assert.ok(ff.classList.contains("cam-fixed"));
+  const fi = ff.querySelector("img[data-live]");
+  Object.defineProperty(fi, "naturalWidth", { value: 1280 });
+  Object.defineProperty(fi, "naturalHeight", { value: 960 });
+  fixedCard._fitAspect(fi);
+  assert.strictEqual(ff.style.getPropertyValue("--cam-ratio"), "1280 / 960");
+  assert.match(ff.getAttribute("style"), /height:\s*300px/);
 
   // 4. Live connection in the system tab, updated without a rebuild
   tab("system");

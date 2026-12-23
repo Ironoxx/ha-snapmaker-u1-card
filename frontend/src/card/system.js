@@ -24,6 +24,7 @@ export const SystemMixin = (Base) => class extends Base {
           <div class="body rows">
             ${this._ents.firmware ? this._row(tr("Firmware"), `<span data-su1="fw">${this._fwText()}</span>`, this._ents.firmware) : ""}
             ${this._ents.live ? this._row(tr("Live-Verbindung"), `<span data-su1="live">${this._liveText()}</span>`, this._ents.live) : ""}
+            ${this._ents.camera ? this._row(tr("Kamerabild"), `<span data-su1="camway">${esc(this._camWayText())}</span>`, null, tr("Wie das Kamerabild auf diesem Gerät zuletzt ankam. Reißt WebRTC öfter ab, liegt es meist am WLAN oder am Kameradienst des Druckers.")) : ""}
             ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, this._ents.machine)}
             ${this._row(tr("Meldung"), `<span data-su1="msg" style="font-family:var(--u1-font)">${esc(d.message || "—")}</span>`)}
             ${this._row(tr("Idle-Status"), `<span data-su1="idle">${esc(d.idleTimeout)}</span>`)}

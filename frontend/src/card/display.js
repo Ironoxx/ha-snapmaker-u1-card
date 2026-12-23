@@ -1,5 +1,5 @@
 /**
- * Printer display (paxx12 mirror, see screen.py), only when the integration found it.
+ * Printer display (mirror of paxx12 or Bespok3d, see screen.py), only when the integration found it.
  * display_place: overview (default, at its real size) | tab (own tab) | off; the older
  * display_tab: false means off, true a tab. display_camera: one more step of the camera switch.
  * Touch: admins only, switched on with the hand button, off again after the control
@@ -14,6 +14,9 @@ const POLL_OVERVIEW_MS = 2000; // on the overview with touch off: a calmer rate
 const POLL_TOUCH_MS = 200;  // picture rate right after a touch
 const TOUCH_FAST_MS = 2500; // how long the fast rate lasts
 const MOVE_EVERY_MS = 60;   // throttle for move events
+// 2.7 (#44): a resting finger repeats its position. Bespok3d's mirror lets go after 1 s
+// without an event, so a long press would end by itself (no effect on paxx12)
+const HOLD_EVERY_MS = 500;
 const LOAD_TIMEOUT_MS = 5000;
 const TOUCH_IDLE_OFF_S = 60; // controls_lock "off": the display still switches touch off
 
@@ -65,7 +68,7 @@ export const DisplayMixin = (Base) => class extends Base {
           <ha-icon icon="mdi:monitor-off"></ha-icon>
           <span class="panel-title">${tr("Druckerdisplay")}</span>
         </div>
-        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).")}</div>
+        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte mit paxx12s Extended Firmware oder mit Bespok3d und dessen Plugin „Remote Screen“.")}</div>
       </section>` : "";
     }
     return `
@@ -231,6 +234,18 @@ export const DisplayMixin = (Base) => class extends Base {
     });
   }
 
+  /** While this finger is down: repeat the last position if nothing else was sent. */
+  _displayHold(hold) {
+    setTimeout(() => {
+      if (this._dispDown !== hold || !this.isConnected || !this._displayTouchOn()) return;
+      if (Date.now() - hold.sent >= HOLD_EVERY_MS - 50) {
+        hold.sent = Date.now();
+        this._displaySend("move", hold.p);
+      }
+      this._displayHold(hold);
+    }, HOLD_EVERY_MS);
+  }
+
   /** Panel pixel under the pointer, or null outside the picture. */
   _displayPoint(e, img) {
     const s = this._screenInfo();
@@ -266,8 +281,9 @@ export const DisplayMixin = (Base) => class extends Base {
       if (!p) return;
       e.preventDefault();
       try { frame.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      this._dispDown = { id: e.pointerId, p, at: 0 };
+      const hold = this._dispDown = { id: e.pointerId, p, at: 0, sent: Date.now() };
       this._displaySend("down", p);
+      this._displayHold(hold);
       return;
     }
     if (!d || d.id !== e.pointerId) return;
@@ -276,7 +292,7 @@ export const DisplayMixin = (Base) => class extends Base {
     if (kind === "move") {
       const now = Date.now();
       if (now - d.at < MOVE_EVERY_MS || (p.x === d.p.x && p.y === d.p.y)) return;
-      d.at = now;
+      d.at = d.sent = now;
       d.p = p;
       this._displaySend("move", p);
       return;

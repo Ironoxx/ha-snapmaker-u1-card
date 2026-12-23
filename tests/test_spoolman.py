@@ -317,7 +317,7 @@ async def test_choosing_spool_writes_filament(hass: HomeAssistant, mock_client, 
         await hass.services.async_call(DOMAIN, "set_spool", {"slot": 2, "spool_id": 1}, blocking=True)
         assert gcode.await_count == calls
 
-        # During a print: assignment yes, filament no (the firmware refuses)
+        # During a print: assignment yes, filament only afterwards (2.7, #43: see test_filament_follows_after_print)
         _status(mock_client, "printing", "a.gcode")
         await _refresh(hass, entry)
         await hass.services.async_call(DOMAIN, "set_spool", {"slot": 3, "spool_id": 2}, blocking=True)
@@ -325,6 +325,60 @@ async def test_choosing_spool_writes_filament(hass: HomeAssistant, mock_client, 
         sm = hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["spoolman"]
         assert sm["slots"]["2"]["id"] == 2
 
+
+
+async def test_filament_follows_after_print(hass: HomeAssistant, mock_client, spoolman) -> None:
+    """2.7 (#43): a spool chosen during a print – the printer gets its filament when the print is over."""
+    from custom_components.snapmaker_u1_card.api import MoonrakerError
+    _real_slots(mock_client)
+    ptc = mock_client["query"].return_value["print_task_config"]
+    ptc["filament_official"] = [False] * 4
+    entry = await _setup(hass, spoolman_url="http://spoolman.local:7912")
+    await _refresh(hass, entry)
+    mgr = entry.runtime_data.spools
+    sm = lambda: hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["spoolman"]  # noqa: E731
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        for state in ("printing", "paused"):  # a pause is still the print (runout: new spool on the same head)
+            _status(mock_client, state, "a.gcode")
+            await _refresh(hass, entry)
+            await hass.services.async_call(DOMAIN, "set_spool", {"slot": 1, "spool_id": 6}, blocking=True)
+            await _refresh(hass, entry)
+            assert gcode.await_count == 0 and sm()["later"] == [0] and sm()["slots"]["0"]["id"] == 6
+        assert mgr.as_stored()["spool_later"] == {"0": 6}, "survives a restart of Home Assistant"
+        _status(mock_client, "complete", "a.gcode")
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)  # without the live connection the state counts from the next poll on
+        assert gcode.await_count == 1 and 'CONFIG_EXTRUDER=0 VENDOR="Snapmaker" FILAMENT_TYPE="PETG"' in gcode.await_args.args[0]
+        assert sm()["later"] == []
+        # the new filament belongs to this choice: the assignment stays
+        ptc["filament_vendor"][0], ptc["filament_type"][0], ptc["filament_color_rgba"][0] = "Snapmaker", "PETG", "D32F2FFF"
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)
+        assert sm()["slots"]["0"]["id"] == 6 and gcode.await_count == 1
+
+        # changed again before the end: only the last choice counts; released: nothing is written
+        _status(mock_client, "printing", "b.gcode")
+        await _refresh(hass, entry)
+        await hass.services.async_call(DOMAIN, "set_spool", {"slot": 1, "spool_id": 1}, blocking=True)
+        assert mgr.later == {"0": 1}
+        await hass.services.async_call(DOMAIN, "set_spool", {"slot": 1, "spool_id": 0}, blocking=True)
+        assert mgr.later == {}
+        # other filament was loaded meanwhile (assignment gone): dropped
+        mgr.later = {"1": 6}
+        _status(mock_client, "complete", "b.gcode")
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)  # without the live connection the state counts from the next poll on
+        assert gcode.await_count == 1 and mgr.later == {}
+
+        # the printer refuses: a warning, no retry and no broken update
+        _status(mock_client, "printing", "c.gcode")
+        await _refresh(hass, entry)
+        await hass.services.async_call(DOMAIN, "set_spool", {"slot": 1, "spool_id": 1}, blocking=True)
+        gcode.side_effect = MoonrakerError("no")
+        _status(mock_client, "complete", "c.gcode")
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)  # without the live connection the state counts from the next poll on
+        assert entry.runtime_data.last_update_success and mgr.later == {}
 
 
 async def test_choosing_multi_colour_spool(hass: HomeAssistant, mock_client, spoolman) -> None:

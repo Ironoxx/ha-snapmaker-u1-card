@@ -1,4 +1,4 @@
-"""HTTP endpoints for the card's display view (paxx12 display mirror, see screen.py).
+"""HTTP endpoints for the card's display view (display mirror of paxx12 or Bespok3d, see screen.py).
 
 GET  /api/snapmaker_u1_card/screen/<entry_id>/snapshot  -> current picture, never cached
 POST /api/snapmaker_u1_card/screen/<entry_id>/touch     -> {"a": "down", "x": 120, "y": 80}

@@ -4,6 +4,50 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.0b4
+
+Beta. Scan spool labels with the Home Assistant app, the touchscreen with Bespok3d, and another fix for the progress notification that stayed after the print. Nothing polls the printer more often.
+
+**Spoolman**
+- **Scan a spool label** (#43, idea and concept by bggsolar): *Scan spool* on each head and in the *Spoolman* tab opens the scanner of the Home Assistant app and puts the spool in the head. The card asks first if the head already has a spool, the spool is in another head, a print is running, the head is empty or its RFID tag reports another material. Cards have no official access to the scanner; choosing from the list always works.
+- **Spool chosen during a print** (#43): the printer gets its material and colour after the print, if the spool is still assigned to that head. Before, the display kept the old filament. With SpoolLink nothing changes.
+
+**Touchscreen**
+- **Works with Bespok3d too** (#44): the plugin *Remote Screen* on the stock firmware is found now. Before, only paxx12's Extended Firmware was.
+
+**Notifications**
+- **Progress notification stayed after the print and counted up**: its own group (b3) was not enough. At the end it is now replaced by a plain one without countdown that disappears after a few seconds.
+
+**Camera**
+- **Back on WebRTC sooner**: if the connection drops for a moment, the card tries again after 10 s, 30 s and 2 min. Before, it stayed on the less smooth MJPEG for 10 minutes.
+- *System → Camera picture* shows how the picture arrives on this device and how often WebRTC dropped.
+- **No black bars on the phone** with a fixed camera height (`camera_height`): there it is at most as high as the picture.
+
+Please check: the progress notification disappears after the print; scanning a label on Android and iPhone; the touchscreen with Bespok3d.
+
+### Deutsch
+
+Beta. Spulenetiketten mit der Home-Assistant-App scannen, der Touchscreen mit Bespok3d und eine weitere Korrektur für die Fortschritts-Benachrichtigung, die nach dem Druck stehen blieb. Nichts fragt den Drucker öfter ab.
+
+**Spoolman**
+- **Spulenetikett scannen** (#43, Idee und Konzept von bggsolar): *Spule scannen* an jedem Kopf und im Reiter *Spoolman* öffnet den Scanner der Home-Assistant-App und ordnet die Spule dem Kopf zu. Die Karte fragt vorher nach, wenn der Kopf schon eine Spule hat, die Spule in einem anderen Kopf steckt, ein Druck läuft, der Kopf leer ist oder sein RFID-Tag ein anderes Material meldet. Karten haben keinen offiziellen Zugriff auf den Scanner; die Auswahl aus der Liste geht immer.
+- **Spule während des Drucks gewählt** (#43): Der Drucker bekommt Material und Farbe nach dem Druck, wenn die Spule dann noch diesem Kopf zugeordnet ist. Vorher zeigte das Display weiter das alte Filament. Mit SpoolLink ändert sich nichts.
+
+**Touchscreen**
+- **Auch mit Bespok3d** (#44): Das Plugin *Remote Screen* auf der Original-Firmware wird jetzt gefunden. Vorher ging es nur mit paxx12s Extended Firmware.
+
+**Benachrichtigungen**
+- **Fortschritts-Benachrichtigung blieb nach dem Druck stehen und zählte hoch**: Die eigene Gruppe (b3) reichte nicht. Am Ende wird sie jetzt durch eine einfache ohne Countdown ersetzt, die nach wenigen Sekunden verschwindet.
+
+**Kamera**
+- **Schneller zurück auf WebRTC**: Reißt die Verbindung kurz ab, versucht es die Karte nach 10 s, 30 s und 2 min erneut. Vorher blieb sie 10 Minuten beim weniger flüssigen MJPEG.
+- *System → Kamerabild* zeigt, wie das Bild auf diesem Gerät ankommt und wie oft WebRTC abgerissen ist.
+- **Keine schwarzen Balken am Handy** bei fester Kamerahöhe (`camera_height`): Dort ist sie höchstens so hoch wie das Bild.
+
+Bitte prüfen: Die Fortschritts-Benachrichtigung verschwindet nach dem Druck; Etikett scannen unter Android und auf dem iPhone; der Touchscreen mit Bespok3d.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.7.0b3
 
 Beta. Stored images need a login now (also in 2.6.2), the progress notification really goes away after the print, and fixes from a full review of the integration. Nothing polls the printer more often.

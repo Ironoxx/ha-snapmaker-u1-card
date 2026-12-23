@@ -61,6 +61,11 @@ class SpoolMixin:
                 self._save()
             if mgr.to_push and data.print_state not in ACTIVE_PRINT_STATES:
                 await self._push_spoollink()
+            # 2.7 (#43): current_print_state() too, a new print may have started since this poll
+            if (mgr.later and mgr.online and data.online and data.print_state
+                    and data.print_state not in ACTIVE_PRINT_STATES
+                    and self.current_print_state() not in ACTIVE_PRINT_STATES):
+                await self._load_later(data.slots)
             if mgr.online and self._restore_mode() == "auto" and data.print_state not in ACTIVE_PRINT_STATES:
                 await self._restore_spools(data.slots)
         # What the running print needs to book usage per head later:
@@ -271,6 +276,8 @@ class SpoolMixin:
             "spoollink": mgr.spoollink,
             "pending": [dict(q) for q in mgr.queue],
             "slots": {str(s["index"]): mgr.slot_info(s["index"]) for s in slots},
+            # 2.7 (#43): heads whose filament is written after the print
+            "later": sorted(int(k) for k in mgr.later),
             # head loaded again without a spool: offer the one it had before (option spool_restore)
             "restore": {} if self._restore_mode() == "off" else {
                 str(k): {"id": v["id"], "name": v.get("name"), "vendor": v.get("vendor"), "material": v.get("material"),
@@ -622,13 +629,12 @@ class SpoolMixin:
 
         Without this the head keeps showing what the firmware has (stock: PLA for
         every slot without RFID tag). Skipped for official RFID spools (the tag is
-        the truth), during a print (the firmware refuses) and when nothing changes.
+        the truth) and when nothing changes. During a print it waits until the print
+        is over (2.7, #43): the firmware would take it, but resets the head's pressure
+        advance with it (FLOW_RESET_K), which could show in the running print.
         """
         fil = spool_filament(spool)
         if fil is None or slot.get("official"):
-            return
-        if self.current_print_state() in ACTIVE_PRINT_STATES:
-            _LOGGER.info("Spool chosen during a print: filament of head %s left as is", slot["index"] + 1)
             return
         same = ((slot.get("type") or "").upper() == fil["type"]
                 and (slot.get("sub_type") or "").upper() == fil["sub_type"].upper()
@@ -637,10 +643,35 @@ class SpoolMixin:
                 and (not fil["colors"] or [c.upper() for c in slot.get("colors") or []] == [c.upper() for c in fil["colors"]]))
         if same:
             return
+        if self.current_print_state() in ACTIVE_PRINT_STATES:
+            self.spools.later[str(slot["index"])] = int(spool["id"])
+            self._save()
+            _LOGGER.info("Spool %s chosen during a print: filament of head %s follows after the print",
+                         spool["id"], slot["index"] + 1)
+            return
         self.spools.expect_filament_change(slot["index"])
         self._save()
         await self.async_set_filament(slot["index"], fil["type"], fil["sub_type"], fil["vendor"], fil["color"],
                                       colors=fil["colors"] or None)
+
+    async def _load_later(self, slots: list[dict[str, Any]]) -> None:
+        """2.7 (#43): print over – write the filament of spools that were chosen during it.
+
+        Only if the same spool is still assigned to the head and filament is loaded;
+        otherwise the choice is outdated and dropped. One try: if the printer refuses,
+        the head keeps its filament and it can be set by hand.
+        """
+        waiting, self.spools.later = self.spools.later, {}
+        self._save()
+        assigned = self.spools.assigned()
+        for slot in slots:
+            sid = waiting.get(str(slot["index"]))
+            if not sid or assigned.get(slot["index"]) != sid or not slot.get("loaded"):
+                continue
+            try:
+                await self._load_spool_filament(slot, self.spools.spool(sid))
+            except HomeAssistantError as err:
+                _LOGGER.warning("Filament of spool %s not written to head %s: %s", sid, slot["index"] + 1, err)
 
     async def _enrich_active(self, active: dict[str, Any]) -> None:
         """Remember the slicer data of the running file (filaments, weight, image)."""

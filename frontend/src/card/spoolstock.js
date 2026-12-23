@@ -195,6 +195,7 @@ export const SpoolStockMixin = (Base) => class extends Base {
           <ha-icon icon="mdi:package-variant-closed"></ha-icon>
           <span class="panel-title">${tr("Spoolman-Bestand")}</span>
           <span class="panel-acts">
+          ${this._scanBtn(null)}
           <button type="button" class="chip sm" data-stocklabels title="${tr("Etiketten für die angezeigten Spulen drucken")}">
             <ha-icon icon="mdi:qrcode"></ha-icon><span>${tr("Etiketten")}</span></button>
           <button type="button" class="chip sm" data-stocknew ${sm.online ? "" : "disabled"}>

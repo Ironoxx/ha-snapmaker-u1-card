@@ -14,6 +14,10 @@ import { remoteCloud } from "./hastream.js";
 
 const RTC_CONNECT_MS = 8000;          // first frame must arrive by then
 const RTC_RETRY_MS = 10 * 60 * 1000;  // after a failure: MJPEG for this long
+// 2.7: WebRTC had already played, so there is a direct path and only the connection
+// dropped (Wi-Fi, camera service on the printer): try again soon, then less often
+const RTC_AGAIN_MS = [10 * 1000, 30 * 1000, 2 * 60 * 1000];
+const RTC_STABLE_MS = 5 * 60 * 1000;  // played this long: the next drop counts as the first again
 
 export const WebrtcMixin = (Base) => class extends Base {
   _rtcWanted() {
@@ -27,6 +31,12 @@ export const WebrtcMixin = (Base) => class extends Base {
     if (remoteCloud()) return false;
     const st = this._ents && this._ents.files && this._st(this._ents.files);
     return !!(st && st.attributes && st.attributes.webrtc && st.attributes.entry_id);
+  }
+
+  /** 2.7: a new WebRTC attempt is due within half a minute after a drop. */
+  _rtcSoon() {
+    const left = (this._rtcFailUntil || 0) - Date.now();
+    return !!this._rtcTries && left > 0 && left <= RTC_AGAIN_MS[1];
   }
 
   /** Called from the camera tick. true = WebRTC is showing the picture. */
@@ -72,12 +82,13 @@ export const WebrtcMixin = (Base) => class extends Base {
     frame.insertBefore(video, img.nextSibling);
     video.addEventListener("playing", () => {
       if (this._rtc !== rtc) return;
+      if (!rtc.playing) rtc.since = Date.now();
       rtc.playing = true;
       this._lastChange = Date.now();
       frame.classList.add("rtc-on");
-      if (video.videoWidth && video.videoHeight && !parseInt(this._cfg.camera_height, 10)) {
+      if (video.videoWidth && video.videoHeight) {
         const ratio = `${video.videoWidth} / ${video.videoHeight}`;
-        if (ratio !== this._camAspect) { this._camAspect = ratio; frame.style.aspectRatio = ratio; }
+        if (!this._fixedAspect(frame, ratio) && ratio !== this._camAspect) { this._camAspect = ratio; frame.style.aspectRatio = ratio; }
       }
       // MJPEG is no longer needed while WebRTC runs (saves the printer's CPU and the network)
       if (this._streamImg) this._stopStream();
@@ -116,7 +127,18 @@ export const WebrtcMixin = (Base) => class extends Base {
 
   _rtcFailed(why) {
     if (this._cfg.debug_camera) console.info("snapmaker-u1-card: WebRTC off,", why);
-    this._rtcFailUntil = Date.now() + RTC_RETRY_MS;
+    const rtc = this._rtc;
+    if (rtc && rtc.playing) {
+      this._rtcDrops = (this._rtcDrops || 0) + 1;
+      this._rtcTries = Date.now() - rtc.since > RTC_STABLE_MS ? 1 : (this._rtcTries || 0) + 1;
+      this._patchCamWay();
+    } else if (this._rtcTries) {
+      this._rtcTries += 1; // an attempt after a drop did not get through either
+    }
+    // never played (no direct path) or dropped too often: MJPEG for 10 minutes
+    const wait = (this._rtcTries && RTC_AGAIN_MS[this._rtcTries - 1]) || RTC_RETRY_MS;
+    if (wait === RTC_RETRY_MS) this._rtcTries = 0;
+    this._rtcFailUntil = Date.now() + wait;
     this._stopRtc();
   }
 

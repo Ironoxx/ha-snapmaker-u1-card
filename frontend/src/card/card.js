@@ -93,6 +93,7 @@ import { SettingsMixin } from "./settings.js";
 import { HaStreamMixin } from "./hastream.js";
 import { SpoolStockMixin } from "./spoolstock.js";
 import { DisplayMixin } from "./display.js";
+import { ScanMixin } from "./scan.js";
 
 // Each mixin adds the methods of one topic. Method names are unique across
 // mixins (checked in tests), so the order only affects the prototype chain.
@@ -100,6 +101,7 @@ const MIXINS = [
   StateMixin, ControlsMixin, OverviewMixin, FilesMixin, ControlTabMixin, SystemMixin, HistoryMixin,
   TimelapseMixin, LayerViewMixin, LayoutMixin, RenderMixin, ZoomMixin, PrintDialogMixin, CameraMixin,
   HeadDialogMixin, SafetyMixin, MachineMixin, WebrtcMixin, SettingsMixin, HaStreamMixin, SpoolStockMixin, DisplayMixin,
+  ScanMixin,
 ];
 const U1Base = MIXINS.reduce((Base, mixin) => mixin(Base), HTMLElement);
 

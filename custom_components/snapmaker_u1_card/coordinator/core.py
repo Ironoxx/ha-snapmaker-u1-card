@@ -237,7 +237,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._live_init(None)
         self.webcam = Webcam(client)
         self.webcam2 = Webcam(client, second=True)  # paxx12 USB camera (/webcam2/)
-        self.screen = ScreenMirror(client)  # paxx12 display mirror (/screen/)
+        self.screen = ScreenMirror(client)  # display mirror of paxx12 or Bespok3d (/screen/)
         self._webcam_task: Any = None
         self._energy_manager: Any = None  # energy dashboard prefs (price fallback)
         self._maint_notified: list[str] = []  # maintenance items already announced as due

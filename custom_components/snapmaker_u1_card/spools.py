@@ -65,6 +65,10 @@ class SpoolManager:
         # head -> time until which a just sent SET_SPOOL_ID is shown although the printer
         # still reports the old spool (SpoolLink resolves it asynchronously)
         self._held: dict[int, float] = {}
+        # 2.7 (#43): head -> spool chosen during a print; its filament is written afterwards
+        self.later: dict[str, int] = {
+            str(k): int(v) for k, v in (stored.get("spool_later") or {}).items() if isinstance(v, int) and v > 0
+        }
 
     @property
     def enabled(self) -> bool:
@@ -79,7 +83,8 @@ class SpoolManager:
         return self._queue
 
     def as_stored(self) -> dict[str, Any]:
-        return {"spool_map": self._map, "spool_queue": self._queue, "spool_last": self._last}
+        return {"spool_map": self._map, "spool_queue": self._queue, "spool_last": self._last,
+                "spool_later": self.later}
 
     def due(self, interval: float) -> bool:
         return self.enabled and time.monotonic() - self._fetched >= interval
@@ -249,6 +254,7 @@ class SpoolManager:
         """Pin a spool to a head (or release the head with None)."""
         key = str(slot["index"])
         self.forget_last(slot["index"])
+        self.later.pop(key, None)  # a new choice replaces the one that was waiting
         if automatic:
             self.mapping.pop(key, None)
             return

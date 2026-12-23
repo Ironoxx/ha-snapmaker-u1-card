@@ -106,6 +106,16 @@ const ev = (x, y) => ({ clientX: x, clientY: y, pointerId: 1, pointerType: "touc
     ["POST", "snapmaker_u1_card/screen/E1/touch", "up", 120, 60],
   ]);
 
+  // 2.7 (#44): a resting finger repeats its position (Bespok3d lets go after 1 s without an event)
+  posted = [];
+  card._displayPointer("down", ev(340, 50), frame);
+  await new Promise((r) => setTimeout(r, 1150));
+  card._displayPointer("up", ev(340, 50), frame);
+  await new Promise((r) => setTimeout(r, 600));
+  await card._dispQueue;
+  assert.deepStrictEqual(posted.map(([, , b]) => [b.a, b.x, b.y]),
+    [["down", 100, 50], ["move", 100, 50], ["move", 100, 50], ["up", 100, 50]], "nothing after the finger is gone");
+
   // idle: off again after the lock time, the button follows
   card._dispUntil = Date.now() - 1;
   card._tickDisplay();

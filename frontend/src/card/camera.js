@@ -1,5 +1,6 @@
 /** Camera: MJPEG stream with liveness check, still image fallback, wake-up and auto height. */
 
+import { tr } from "../i18n.js";
 import { BLANK, DOMAIN } from "../const.js";
 
 // Image unchanged this long while visible: ask the printer to restart the camera.
@@ -46,12 +47,43 @@ export const CameraMixin = (Base) => class extends Base {
 
   /** Automatic image height: aspect ratio from the real image size. */
   _fitAspect(img) {
-    if (parseInt(this._cfg.camera_height, 10) || !img || !img.naturalWidth || !img.naturalHeight) return;
+    if (!img || !(img.naturalWidth > 1) || !img.naturalHeight) return; // 1 px = the empty image
     const ratio = `${img.naturalWidth} / ${img.naturalHeight}`;
+    if (this._fixedAspect(img.closest(".frame"), ratio)) return;
     if (ratio === this._camAspect) return;
     this._camAspect = ratio;
     const frame = img.closest(".frame");
     if (frame) frame.style.aspectRatio = ratio;
+  }
+
+  /** 2.7: fixed height (camera_height): only remember the format, for narrow screens (styles.js). */
+  _fixedAspect(frame, ratio) {
+    if (!parseInt(this._cfg.camera_height, 10)) return false;
+    if (ratio !== this._camRatio) {
+      this._camRatio = ratio;
+      if (frame) frame.style.setProperty("--cam-ratio", ratio);
+    }
+    return true;
+  }
+
+  /** 2.7: remember how the picture arrives, for the System tab (streams stop while it is open). */
+  _camVia(way) {
+    if (this._camWay === way) return;
+    this._camWay = way;
+    this._patchCamWay();
+  }
+
+  _camWayText() {
+    const way = { rtc: tr("WebRTC, direkt vom Drucker"), ha: tr("Stream über Home Assistant"),
+      direct: tr("MJPEG, direkt vom Drucker"), proxy: tr("MJPEG über Home Assistant"), still: tr("Einzelbilder") }[this._camWay] || "—";
+    const n = this._rtcDrops || 0;
+    return n ? `${way} · ${tr("WebRTC {n}× abgerissen", { n })}` : way;
+  }
+
+  _patchCamWay() {
+    const r = this.shadowRoot && this.shadowRoot.getElementById("u1card");
+    const el = r && r.querySelector('[data-su1="camway"]');
+    if (el) el.textContent = this._camWayText();
   }
 
   _tickCamera() {
@@ -71,10 +103,11 @@ export const CameraMixin = (Base) => class extends Base {
     }
     // paxx12: WebRTC first; while it connects, MJPEG keeps showing the picture
     const frame = img.closest(".frame");
-    if (frame && this._tickRtc(frame, img)) { this._stopHaStream(); return; }
+    if (frame && this._tickRtc(frame, img)) { this._camVia("rtc"); this._stopHaStream(); return; }
     // Away from home (no direct path to the printer): RTSP through Home Assistant,
     // once direct WebRTC is not possible; MJPEG meanwhile and as the fallback
-    if (frame && !this._rtc && this._tickHaStream(frame, img, cam)) return;
+    // 2.7: not during the short pause after a dropped WebRTC connection, it is back in a moment
+    if (frame && !this._rtc && !this._rtcSoon() && this._tickHaStream(frame, img, cam)) { this._camVia("ha"); return; }
 
     const wantStream = this._cfg.camera_mode !== "still" && !this._preview
       && Date.now() >= this._streamFailUntil;
@@ -83,6 +116,7 @@ export const CameraMixin = (Base) => class extends Base {
       return;
     }
     if (this._streamImg) this._stopStream();
+    this._camVia("still");
     this._tickStill(img, cam);
     if (Date.now() - this._lastChange > WAKE_AFTER_MS) this._wakeCamera();
   }
@@ -206,6 +240,7 @@ export const CameraMixin = (Base) => class extends Base {
 
   _proveStream() {
     this._streamProven = true;
+    this._camVia(this._streamDirect ? "direct" : "proxy");
     this._failCount = 0;
     this._lastChange = Date.now();
     this._lastHash = null;

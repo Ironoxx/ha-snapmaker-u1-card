@@ -1,4 +1,4 @@
-"""paxx12 display mirror: the printer's touchscreen as picture and touch target.
+"""Display mirror (paxx12, Bespok3d): the printer's touchscreen as picture and touch target.
 
 paxx12's Extended Firmware mirrors the touchscreen at ``/screen/``: the current
 picture is ``/screen/snapshot`` (PNG in panel pixels) and ``POST
@@ -6,8 +6,12 @@ picture is ``/screen/snapshot`` (PNG in panel pixels) and ``POST
 lists the mirror as a webcam, but it is no camera: ``webcam.py`` skips it and
 the card shows it in its own view.
 
+2.7 (#44): the Bespok3d plugin "Remote Screen" (stock firmware) serves the same
+addresses, but the picture as JPEG. It lets go after 1 s without a touch event, so
+the card repeats the position while a finger rests (display.js).
+
 Detection looks at the Moonraker webcams and the default path; the panel size
-comes from the PNG header and bounds every touch. Both URLs are built from the
+comes from the PNG or JPEG header and bounds every touch. Both URLs are built from the
 configured printer host, never from a URL Moonraker reports, so touches can
 only go to that printer.
 """
@@ -48,6 +52,35 @@ def png_size(blob: bytes | None) -> tuple[int, int] | None:
     return (width, height) if width and height else None
 
 
+def jpeg_size(blob: bytes | None) -> tuple[int, int] | None:
+    """(width, height) from the frame header of a JPEG, else None."""
+    if not blob or blob[:2] != b"\xff\xd8":
+        return None
+    pos = 2
+    while pos + 9 <= len(blob):
+        if blob[pos] != 0xFF:
+            return None
+        marker = blob[pos + 1]
+        if marker == 0xFF:  # fill byte before a marker
+            pos += 1
+            continue
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):  # SOFn
+            height, width = struct.unpack(">HH", blob[pos + 5:pos + 9])
+            return (width, height) if width and height else None
+        if marker in (0xD9, 0xDA):  # end of image / picture data: no frame header before it
+            return None
+        length = struct.unpack(">H", blob[pos + 2:pos + 4])[0]
+        if length < 2:
+            return None
+        pos += 2 + length
+    return None
+
+
+def picture_size(blob: bytes | None) -> tuple[int, int] | None:
+    """Panel size from the display picture: PNG (paxx12) or JPEG (Bespok3d)."""
+    return png_size(blob) or jpeg_size(blob)
+
+
 class ScreenMirror:
     """The display mirror of one printer: detection, picture, touch."""
 
@@ -82,10 +115,10 @@ class ScreenMirror:
         try:
             cams = await self.client.webcams()
             listed = any(is_screen(c) for c in cams)
-            # Listed or not: paxx12 serves it at the default path either way
-            size = png_size(await self.client.fetch_image(self.snapshot_url, timeout=SNAPSHOT_TIMEOUT_S))
+            # Listed or not: paxx12 and Bespok3d serve it at the default path either way
+            size = picture_size(await self.client.fetch_image(self.snapshot_url, timeout=SNAPSHOT_TIMEOUT_S))
             if size is None and listed:
-                _LOGGER.debug("Display mirror listed, but %s gave no PNG", self.snapshot_url)
+                _LOGGER.debug("Display mirror listed, but %s gave no picture", self.snapshot_url)
         except MoonrakerError as err:
             _LOGGER.debug("Display mirror detection failed: %s", err)
             size = self.size
@@ -100,7 +133,7 @@ class ScreenMirror:
     async def snapshot(self) -> bytes | None:
         """The current picture, never cached; keeps ``size`` up to date."""
         blob = await self.client.fetch_image(self.snapshot_url, timeout=SNAPSHOT_TIMEOUT_S)
-        if (size := png_size(blob)) is not None:
+        if (size := picture_size(blob)) is not None:
             self.size = size
         return blob
 

@@ -34,6 +34,40 @@ def test_helpers() -> None:
     assert sc.png_size(None) is None
 
 
+def _jpeg(width: int = 480, height: int = 320, **kw) -> bytes:
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (width, height), (10, 20, 30)).save(buf, "JPEG", **kw)
+    return buf.getvalue()
+
+
+def test_jpeg_size() -> None:
+    """2.7 (#44): Bespok3d's mirror sends JPEG."""
+    assert sc.jpeg_size(_jpeg()) == sc.picture_size(_jpeg()) == (480, 320)
+    assert sc.jpeg_size(_jpeg(800, 480, progressive=True, optimize=True)) == (800, 480)
+    assert sc.jpeg_size(_jpeg(64, 48, exif=b"Exif\x00\x00" + b"x" * 3000, comment=b"hi")) == (64, 48)
+    assert sc.picture_size(_png(800, 480)) == (800, 480)
+    whole = _jpeg()
+    for n in range(0, 200):  # cut off anywhere, garbage: never an exception
+        assert sc.jpeg_size(whole[:n]) in (None, (480, 320))
+    for bad in (None, b"", b"\xff\xd8", b"\xff\xd8jpeg", b"\xff\xd8\xff\xe0\x00\x00" + b"\x00" * 20, b"<html>"):
+        assert sc.picture_size(bad) is None
+
+
+@pytest.mark.screen
+async def test_detect_bespok3d() -> None:
+    """2.7 (#44): same addresses, JPEG: found, and a picture keeps the size up to date."""
+    c = MoonrakerClient(None, "192.168.0.25")
+    mirror = sc.ScreenMirror(c)
+    with patch.object(c, "webcams", AsyncMock(return_value=[CASE])), \
+         patch.object(c, "fetch_image", AsyncMock(return_value=_jpeg())):
+        assert await mirror.detect() == (480, 320)
+        assert await mirror.snapshot() and mirror.size == (480, 320)
+    assert mirror.clean_touch({"a": "move", "x": 479, "y": 0}) == ("move", 479, 0)
+
+
 @pytest.mark.screen
 async def test_detect_and_touch_rules() -> None:
     c = MoonrakerClient(None, "192.168.0.25")

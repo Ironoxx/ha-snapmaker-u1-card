@@ -184,6 +184,26 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         assert len(clears) == 1
         # 2.7: delivered at once (Doze held the normal-priority clear back)
         assert clears[0].data["data"]["priority"] == "high" and clears[0].data["data"]["ttl"] == 0
+        # 2.7.0b4: before that, a plain one with the same tag takes its place and expires by itself
+        end = _live(notifications)[-2].data
+        assert _live(notifications)[-1] is clears[0]
+        assert end["data"]["tag"] == clears[0].data["data"]["tag"] and end["data"]["timeout"] == prog.LIVE_END_TIMEOUT_S
+        assert end["title"] == "Teil" and end["data"]["priority"] == "high"
+        assert not {"live_update", "chronometer", "when", "progress", "group", "image", "sticky"} & set(end["data"])
+
+
+async def test_progress_notification_clear_after_failed_push(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7.0b4: a failed replacement does not keep the clear from being sent, and nothing is raised."""
+    entry = await _setup(hass)
+    seen = []
+
+    async def broken(call):
+        seen.append(call.data["message"])
+        if len(seen) == 1:
+            raise RuntimeError("relay away")
+    hass.services.async_register("notify", "kaputt", broken)
+    await entry.runtime_data._live_remove("kaputt", {"message": "a"}, {"message": "b"})
+    assert seen == ["a", "b"]
 
 
 async def test_progress_notification_local_push(hass: HomeAssistant, mock_client, notifications) -> None:
@@ -384,6 +404,8 @@ async def test_progress_notification_removed_at_print_end_after_restart(hass: Ho
     clear = msgs.index("clear_notification")
     done = next(i for i, c in enumerate(notifications) if "fertig" in c.data.get("title", "") or "finished" in c.data.get("title", ""))
     assert clear < done, "removed before the result push"
+    # 2.7.0b4: no notification known: only cleared, not replaced by a new one
+    assert len([c for c in _live(notifications)]) == 2
 
 
 # ── 2.7: figures in the camera image of notifications ───────────────────────

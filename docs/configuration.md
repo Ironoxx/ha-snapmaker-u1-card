@@ -49,7 +49,7 @@ All options are optional; except head names and presets they can also be set in 
 | `camera_wake` | `true` | while the card is visible and the image stops (no stream, frozen frame), it asks the integration to send `camera.start_monitor` once (at most every 10 s) |
 | `camera_overlay` | `true` | progress on the camera image; the printer state is always shown in the top-left corner (`hide_overlay: true` also turns it off) |
 | `state_accent` | `true` | frame in the theme colour of the state (printing, paused, error, done) |
-| `camera_height` | automatic | height of the camera image in px. Empty = image aspect ratio, at most `camera_max_height` |
+| `camera_height` | automatic | height of the camera image in px. Empty = image aspect ratio, at most `camera_max_height`. 2.7: on a phone (up to 600 px wide, `camera_fit: contain`) at most the height of the picture |
 | `camera_max_height` | `520` | upper limit for the automatic height in px |
 | `camera` | own camera | camera entity. Empty = the integration's own camera (see [Camera](features.md#camera)); 2.5.0b3: never the Moonraker integration's |
 | `camera_mode` | `auto` | `auto` = the camera entity decides (live stream or still images), `stream` = force the stream, `still` = still images (saves WiFi) |

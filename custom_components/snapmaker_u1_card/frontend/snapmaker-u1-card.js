@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.4c1668ff.json",
-    "fr": "fr.df8f75fc.json",
-    "it": "it.044e30fa.json",
-    "nl": "nl.736d2819.json",
-    "pt": "pt.6ce674d8.json",
-    "tr": "tr.0873edea.json",
-    "zh": "zh.b415e7af.json"
+    "es": "es.e7662a30.json",
+    "fr": "fr.5ae58ae1.json",
+    "it": "it.4cf69245.json",
+    "nl": "nl.d0b69d86.json",
+    "pt": "pt.be633a8a.json",
+    "tr": "tr.7e7e1470.json",
+    "zh": "zh.eb5c9c1b.json"
   };
 
   // frontend/src/i18n.js
@@ -739,7 +739,6 @@
     "Pause in ca. {t}": "Pause in approx. {t}",
     "Filamentwechsel in ca. {t}": "Filament change in approx. {t}",
     "Schicht {n}": "Layer {n}",
-    "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).": "No display mirror found. The card shows the touchscreen only with paxx12's Extended Firmware (mirror at /screen/).",
     "Suche leeren": "Clear search",
     "{n} Treffer": "{n} matches",
     "Keine Datei gefunden": "No file found",
@@ -765,6 +764,30 @@
     "Filament leer": "Filament ran out",
     "Filament verheddert": "Filament tangled",
     "Druckplatte prüfen": "Check the build plate",
+    // 2.7.0b4: scan spool labels (#43), Bespok3d display (#44), camera path
+    "Spule scannen": "Scan spool",
+    "QR-Etikett einer Spule scannen": "Scan the QR label of a spool",
+    "QR-Code auf dem Etikett der Spule scannen.": "Scan the QR code on the spool's label.",
+    "Das ist kein Spulen-Etikett von Spoolman.": "This is not a Spoolman spool label.",
+    "Aus der Liste wählen": "Choose from the list",
+    "Diese Spule ist {head} schon zugeordnet.": "This spool is already assigned to {head}.",
+    "{head} hat schon Spule #{id} {name}. Sie wird ersetzt.": "{head} already has spool #{id} {name}. It will be replaced.",
+    "Die Spule ist noch {head} zugeordnet und wird dort gelöst.": "The spool is still assigned to {head} and will be released there.",
+    "{head} meldet kein Filament. Am besten erst laden, dann scannen.": "{head} reports no filament. Best load it first, then scan.",
+    "Der RFID-Tag in {head} meldet {type}. Material und Farbe des Tags bleiben am Drucker.": "The RFID tag in {head} reports {type}. The printer keeps the tag's material and colour.",
+    "Es läuft gerade ein Druck.": "A print is running.",
+    "Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.": "A print is running: the printer gets material and colour afterwards.",
+    "Material und Farbe folgen nach dem Druck": "Material and colour follow after the print",
+    "Spule #{id} gibt es in Spoolman nicht, oder sie ist archiviert.": "Spool #{id} does not exist in Spoolman, or it is archived.",
+    "In {head}": "Into {head}",
+    "Kamerabild": "Camera picture",
+    "WebRTC, direkt vom Drucker": "WebRTC, straight from the printer",
+    "Stream über Home Assistant": "Stream through Home Assistant",
+    "MJPEG, direkt vom Drucker": "MJPEG, straight from the printer",
+    "MJPEG über Home Assistant": "MJPEG through Home Assistant",
+    "WebRTC {n}× abgerissen": "WebRTC dropped {n}×",
+    "Wie das Kamerabild auf diesem Gerät zuletzt ankam. Reißt WebRTC öfter ab, liegt es meist am WLAN oder am Kameradienst des Druckers.": "How the camera picture last reached this device. If WebRTC drops often, the cause is usually the Wi-Fi or the printer's camera service.",
+    "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte mit paxx12s Extended Firmware oder mit Bespok3d und dessen Plugin „Remote Screen“.": `No display mirror found. The card shows the touchscreen with paxx12's Extended Firmware or with Bespok3d and its plugin "Remote Screen".`,
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -2461,7 +2484,7 @@
       const fit = ["cover", "contain", "fill"].includes(this._cfg.camera_fit) ? this._cfg.camera_fit : "contain";
       const h = parseInt(this._cfg.camera_height, 10) || 0;
       const still = this._cfg.printer_image;
-      const frameStyle = h ? `min-height:${h}px;height:${h}px` : `aspect-ratio:${this._camAspect || "16 / 9"};max-height:${parseInt(this._cfg.camera_max_height, 10) || 520}px`;
+      const frameStyle = h ? `min-height:${h}px;height:${h}px;--cam-max:${h}px;--cam-ratio:${this._camRatio || "16 / 9"}` : `aspect-ratio:${this._camAspect || "16 / 9"};max-height:${parseInt(this._cfg.camera_max_height, 10) || 520}px`;
       const own = !still && this._ents.ownCamera && this._st(this._ents.ownCamera);
       if (own && own.attributes.mode === "none") return this._noCamera();
       const img = still ? `<img src="${esc(still)}" style="object-fit:${fit}" alt="Snapmaker U1" />` : `<img data-live style="object-fit:${fit}" alt="${tr("Druckraum")}" />`;
@@ -2498,7 +2521,7 @@
         <ha-icon icon="mdi:pause-circle-outline"></ha-icon><span class="cp-text"><span data-su1="opause">${esc(pauseWhat)}</span><span class="cp-layer" data-su1="opauselayer">${esc(pauseLayer)}</span></span></div>` : "";
       return `
       <section class="panel stage span2">
-        <div class="frame" data-dim="${dim}" style="${frameStyle}">
+        <div class="frame${h && fit === "contain" ? " cam-fixed" : ""}" data-dim="${dim}" style="${frameStyle}">
           ${img}
           <div class="veil"></div>
           <span class="badge-stale"><ha-icon icon="mdi:camera-off" style="--mdc-icon-size:14px"></ha-icon>${tr("Bild veraltet")}</span>
@@ -2759,8 +2782,14 @@
       }
       return ` <span class="rfid" title="${tr("Snapmaker-Spule, per RFID erkannt")}">RFID</span>`;
     }
-    /** The head's spool from Spoolman (only with Spoolman configured). */
+    /** The head's spool from Spoolman; 2.7 (#43): in the app with a button below it to scan its label. */
     _spoolLine(h) {
+      const line = this._spoolLineText(h);
+      const scan = line ? this._scanBtn(h.idx) : "";
+      return scan ? `<div class="spool-row">${line}${scan}</div>` : line;
+    }
+    /** The spool line itself (only with Spoolman configured). */
+    _spoolLineText(h) {
       const sm = this._spoolman();
       if (!sm) return "";
       const sp = this._slotSpool(h.idx);
@@ -2793,6 +2822,7 @@
           <ha-icon class="row-go" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></span>
         ${pct != null ? `<span class="spool-track"><i style="width:${pct}%"></i></span>` : ""}
         ${this._runoutText(h.idx)}
+        ${(sm.later || []).includes(h.idx) ? `<span class="spool-later">${tr("Material und Farbe folgen nach dem Druck")}</span>` : ""}
       </button>`;
     }
     /** Spool runs out during the print (integration: time profile x Spoolman remainder). */
@@ -2838,7 +2868,7 @@
           <div class="t-label">${esc([slot.type, slot.sub_type, slot.vendor].filter(Boolean).join(" ") || tr("kein Filament erkannt"))}</div></div>
           <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
         </header>
-        ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>` : slot.official ? "" : `<div class="t-label">${tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
+        ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>` : slot.official ? "" : `<div class="t-label">${this._d && (this._d.printing || this._d.paused) ? tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.") : tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
         ${sm.online ? "" : `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:database-off"></ha-icon>${tr("Spoolman nicht erreichbar")}${sm.error ? `: ${esc(sm.error)}` : ""}</div>`}
         <div class="spool-list">
           ${sm.spoollink ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
@@ -3465,6 +3495,7 @@
           <div class="body rows">
             ${this._ents.firmware ? this._row(tr("Firmware"), `<span data-su1="fw">${this._fwText()}</span>`, this._ents.firmware) : ""}
             ${this._ents.live ? this._row(tr("Live-Verbindung"), `<span data-su1="live">${this._liveText()}</span>`, this._ents.live) : ""}
+            ${this._ents.camera ? this._row(tr("Kamerabild"), `<span data-su1="camway">${esc(this._camWayText())}</span>`, null, tr("Wie das Kamerabild auf diesem Gerät zuletzt ankam. Reißt WebRTC öfter ab, liegt es meist am WLAN oder am Kameradienst des Druckers.")) : ""}
             ${this._row("Klipper", `<span data-su1="klipper">${esc(d.klipper || "—")}</span>`, this._ents.machine)}
             ${this._row(tr("Meldung"), `<span data-su1="msg" style="font-family:var(--u1-font)">${esc(d.message || "—")}</span>`)}
             ${this._row(tr("Idle-Status"), `<span data-su1="idle">${esc(d.idleTimeout)}</span>`)}
@@ -5336,6 +5367,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     background: var(--md-sys-color-surface-container-lowest, #0d0e13);
     overflow: hidden;
   }
+  /* 2.7: fixed camera height (camera_height) on a phone: at most as high as the picture, no black bars */
+  @media (max-width: 600px) {
+    .frame.cam-fixed:not(:fullscreen) { height: auto !important; min-height: 0 !important;
+      aspect-ratio: var(--cam-ratio, 16 / 9); max-height: var(--cam-max); }
+  }
   .frame img {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; background: inherit;
@@ -5785,6 +5821,14 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     width: 100%; padding: 6px 8px; border-radius: 10px; background: var(--u1-panel-highest);
     font-size: 11px; color: var(--u1-on-variant);
   }
+  /* 2.7 (#43): scan button below the spool line (beside it, the name had no room on a phone) */
+  .spool-row { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .spool-scan { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 40px; padding: 4px 8px; display: flex;
+    align-items: center; gap: 6px; border-radius: 10px; background: var(--u1-panel-highest); color: var(--u1-on-variant); font-size: 11px; }
+  .spool-scan ha-icon { --mdc-icon-size: 18px; flex: none; }
+  .spool-scan:hover { outline: 1px solid var(--u1-outline); }
+  .spool-scan:focus-visible { outline: 2px solid var(--u1-primary); }
+  .spool-later { font-size: 11px; opacity: .85; }
   .spool-line:hover { outline: 1px solid var(--u1-outline); }
   .spool-line:focus-visible { outline: 2px solid var(--u1-primary); }
   .spool-line[data-none] { flex-direction: row; align-items: center; gap: 6px; }
@@ -6535,6 +6579,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         d.tc ? `tc${d.tc.inProgress}${d.tc.heads.length}` : "notc",
         d.power ? `p${d.power.on}${d.power.available}${d.power.autoOn}${d.online ? "" : d.power.shuttingDown + "" + d.power.poweringOn}` : "nop",
         d.usage ? `u${d.usage.inProgress}${d.usage.hasEnergy}${d.usage.hasCost}` : "nou",
+        // 2.7 (#43): scanner of the app known (its answer may come after the first draw); heads waiting for their filament
+        `sc${this._scanBus() ? 1 : 0}${((this._spoolman() || {}).later || []).join("")}`,
         // 2.7: first image address = access token, it changes daily and with a restart of HA
         d.history ? d.history.map((h) => `${h.ended}${h.total_cost}`).join(",") + ((d.history.find((h) => h.thumb) || {}).thumb || "") : "noh",
         // 2.4.0b4: printer-only timelapses are greyed while the printer is off
@@ -6779,6 +6825,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       this._wireEstop(r);
       this._wireMachine(r);
       this._wireDisplay(r);
+      this._wireScan(r);
       r.querySelectorAll("[data-camswitch]").forEach((b) => b.addEventListener("click", (e) => {
         e.stopPropagation();
         this._switchCamera();
@@ -8326,12 +8373,44 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     /** Automatic image height: aspect ratio from the real image size. */
     _fitAspect(img) {
-      if (parseInt(this._cfg.camera_height, 10) || !img || !img.naturalWidth || !img.naturalHeight) return;
+      if (!img || !(img.naturalWidth > 1) || !img.naturalHeight) return;
       const ratio = `${img.naturalWidth} / ${img.naturalHeight}`;
+      if (this._fixedAspect(img.closest(".frame"), ratio)) return;
       if (ratio === this._camAspect) return;
       this._camAspect = ratio;
       const frame = img.closest(".frame");
       if (frame) frame.style.aspectRatio = ratio;
+    }
+    /** 2.7: fixed height (camera_height): only remember the format, for narrow screens (styles.js). */
+    _fixedAspect(frame, ratio) {
+      if (!parseInt(this._cfg.camera_height, 10)) return false;
+      if (ratio !== this._camRatio) {
+        this._camRatio = ratio;
+        if (frame) frame.style.setProperty("--cam-ratio", ratio);
+      }
+      return true;
+    }
+    /** 2.7: remember how the picture arrives, for the System tab (streams stop while it is open). */
+    _camVia(way) {
+      if (this._camWay === way) return;
+      this._camWay = way;
+      this._patchCamWay();
+    }
+    _camWayText() {
+      const way = {
+        rtc: tr("WebRTC, direkt vom Drucker"),
+        ha: tr("Stream über Home Assistant"),
+        direct: tr("MJPEG, direkt vom Drucker"),
+        proxy: tr("MJPEG über Home Assistant"),
+        still: tr("Einzelbilder")
+      }[this._camWay] || "—";
+      const n = this._rtcDrops || 0;
+      return n ? `${way} · ${tr("WebRTC {n}× abgerissen", { n })}` : way;
+    }
+    _patchCamWay() {
+      const r = this.shadowRoot && this.shadowRoot.getElementById("u1card");
+      const el = r && r.querySelector('[data-su1="camway"]');
+      if (el) el.textContent = this._camWayText();
     }
     _tickCamera() {
       const root = this.shadowRoot?.getElementById("u1card");
@@ -8349,16 +8428,21 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       }
       const frame = img.closest(".frame");
       if (frame && this._tickRtc(frame, img)) {
+        this._camVia("rtc");
         this._stopHaStream();
         return;
       }
-      if (frame && !this._rtc && this._tickHaStream(frame, img, cam)) return;
+      if (frame && !this._rtc && !this._rtcSoon() && this._tickHaStream(frame, img, cam)) {
+        this._camVia("ha");
+        return;
+      }
       const wantStream = this._cfg.camera_mode !== "still" && !this._preview && Date.now() >= this._streamFailUntil;
       if (wantStream) {
         this._tickStream(img, cam);
         return;
       }
       if (this._streamImg) this._stopStream();
+      this._camVia("still");
       this._tickStill(img, cam);
       if (Date.now() - this._lastChange > WAKE_AFTER_MS) this._wakeCamera();
     }
@@ -8471,6 +8555,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     _proveStream() {
       this._streamProven = true;
+      this._camVia(this._streamDirect ? "direct" : "proxy");
       this._failCount = 0;
       this._lastChange = Date.now();
       this._lastHash = null;
@@ -9370,6 +9455,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   // frontend/src/card/webrtc.js
   var RTC_CONNECT_MS = 8e3;
   var RTC_RETRY_MS = 10 * 60 * 1e3;
+  var RTC_AGAIN_MS = [10 * 1e3, 30 * 1e3, 2 * 60 * 1e3];
+  var RTC_STABLE_MS = 5 * 60 * 1e3;
   var WebrtcMixin = (Base) => class extends Base {
     _rtcWanted() {
       const v = this._cfg.camera_webrtc;
@@ -9381,6 +9468,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       if (remoteCloud()) return false;
       const st = this._ents && this._ents.files && this._st(this._ents.files);
       return !!(st && st.attributes && st.attributes.webrtc && st.attributes.entry_id);
+    }
+    /** 2.7: a new WebRTC attempt is due within half a minute after a drop. */
+    _rtcSoon() {
+      const left = (this._rtcFailUntil || 0) - Date.now();
+      return !!this._rtcTries && left > 0 && left <= RTC_AGAIN_MS[1];
     }
     /** Called from the camera tick. true = WebRTC is showing the picture. */
     _tickRtc(frame, img) {
@@ -9434,12 +9526,13 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       frame.insertBefore(video, img.nextSibling);
       video.addEventListener("playing", () => {
         if (this._rtc !== rtc) return;
+        if (!rtc.playing) rtc.since = Date.now();
         rtc.playing = true;
         this._lastChange = Date.now();
         frame.classList.add("rtc-on");
-        if (video.videoWidth && video.videoHeight && !parseInt(this._cfg.camera_height, 10)) {
+        if (video.videoWidth && video.videoHeight) {
           const ratio = `${video.videoWidth} / ${video.videoHeight}`;
-          if (ratio !== this._camAspect) {
+          if (!this._fixedAspect(frame, ratio) && ratio !== this._camAspect) {
             this._camAspect = ratio;
             frame.style.aspectRatio = ratio;
           }
@@ -9487,7 +9580,17 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
     _rtcFailed(why) {
       if (this._cfg.debug_camera) console.info("snapmaker-u1-card: WebRTC off,", why);
-      this._rtcFailUntil = Date.now() + RTC_RETRY_MS;
+      const rtc = this._rtc;
+      if (rtc && rtc.playing) {
+        this._rtcDrops = (this._rtcDrops || 0) + 1;
+        this._rtcTries = Date.now() - rtc.since > RTC_STABLE_MS ? 1 : (this._rtcTries || 0) + 1;
+        this._patchCamWay();
+      } else if (this._rtcTries) {
+        this._rtcTries += 1;
+      }
+      const wait = this._rtcTries && RTC_AGAIN_MS[this._rtcTries - 1] || RTC_RETRY_MS;
+      if (wait === RTC_RETRY_MS) this._rtcTries = 0;
+      this._rtcFailUntil = Date.now() + wait;
       this._stopRtc();
     }
     _stopRtc() {
@@ -10251,6 +10354,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           <ha-icon icon="mdi:package-variant-closed"></ha-icon>
           <span class="panel-title">${tr("Spoolman-Bestand")}</span>
           <span class="panel-acts">
+          ${this._scanBtn(null)}
           <button type="button" class="chip sm" data-stocklabels title="${tr("Etiketten für die angezeigten Spulen drucken")}">
             <ha-icon icon="mdi:qrcode"></ha-icon><span>${tr("Etiketten")}</span></button>
           <button type="button" class="chip sm" data-stocknew ${sm.online ? "" : "disabled"}>
@@ -10956,6 +11060,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   var POLL_TOUCH_MS = 200;
   var TOUCH_FAST_MS = 2500;
   var MOVE_EVERY_MS = 60;
+  var HOLD_EVERY_MS = 500;
   var LOAD_TIMEOUT_MS = 5e3;
   var TOUCH_IDLE_OFF_S = 60;
   var DisplayMixin = (Base) => class extends Base {
@@ -10999,7 +11104,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           <ha-icon icon="mdi:monitor-off"></ha-icon>
           <span class="panel-title">${tr("Druckerdisplay")}</span>
         </div>
-        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte nur mit paxx12s Extended Firmware (Spiegel unter /screen/).")}</div>
+        <div class="t-label">${tr("Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte mit paxx12s Extended Firmware oder mit Bespok3d und dessen Plugin „Remote Screen“.")}</div>
       </section>` : "";
       }
       return `
@@ -11158,6 +11263,17 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         frame.addEventListener("pointercancel", (e) => this._displayPointer("up", e, frame));
       });
     }
+    /** While this finger is down: repeat the last position if nothing else was sent. */
+    _displayHold(hold) {
+      setTimeout(() => {
+        if (this._dispDown !== hold || !this.isConnected || !this._displayTouchOn()) return;
+        if (Date.now() - hold.sent >= HOLD_EVERY_MS - 50) {
+          hold.sent = Date.now();
+          this._displaySend("move", hold.p);
+        }
+        this._displayHold(hold);
+      }, HOLD_EVERY_MS);
+    }
     /** Panel pixel under the pointer, or null outside the picture. */
     _displayPoint(e, img) {
       const s = this._screenInfo();
@@ -11198,8 +11314,9 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           frame.setPointerCapture(e.pointerId);
         } catch (err) {
         }
-        this._dispDown = { id: e.pointerId, p: p2, at: 0 };
+        const hold = this._dispDown = { id: e.pointerId, p: p2, at: 0, sent: Date.now() };
         this._displaySend("down", p2);
+        this._displayHold(hold);
         return;
       }
       if (!d || d.id !== e.pointerId) return;
@@ -11207,13 +11324,210 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       if (kind === "move") {
         const now = Date.now();
         if (now - d.at < MOVE_EVERY_MS || p.x === d.p.x && p.y === d.p.y) return;
-        d.at = now;
+        d.at = d.sent = now;
         d.p = p;
         this._displaySend("move", p);
         return;
       }
       this._dispDown = null;
       this._displaySend("up", p);
+    }
+  };
+
+  // frontend/src/card/scan.js
+  var spoolFromLabel = (text) => {
+    const s = String(text || "").trim();
+    const m = s.match(/^web\+spoolman:s-(\d{1,9})$/i) || s.match(/^https?:\/\/\S+\/spool\/show\/(\d{1,9})\/?(?:[?#]\S*)?$/i);
+    return m && Number(m[1]) > 0 ? Number(m[1]) : null;
+  };
+  var ScanMixin = (Base) => class extends Base {
+    /** The app's message bus if it can scan, else null (browser, older app, changed frontend). */
+    _scanBus() {
+      const bus = this._hass && this._hass.auth && this._hass.auth.external;
+      return bus && bus.config && bus.config.hasBarCodeScanner && typeof bus.fireMessage === "function" && typeof bus.receiveMessage === "function" ? bus : null;
+    }
+    /** Scan button: idx = head, null = choose the head afterwards. */
+    _scanBtn(idx) {
+      const sm = this._spoolman();
+      if (!sm || !sm.online || !this._scanBus()) return "";
+      const label = tr("Spule scannen");
+      return idx === null ? `<button type="button" class="chip sm" data-spoolscan="" title="${tr("QR-Etikett einer Spule scannen")}">
+            <ha-icon icon="mdi:qrcode-scan"></ha-icon><span>${label}</span></button>` : `<button type="button" class="spool-scan" data-spoolscan="${idx}" title="${tr("QR-Etikett einer Spule scannen")}">
+            <ha-icon icon="mdi:qrcode-scan"></ha-icon><span>${label}</span></button>`;
+    }
+    _wireScan(root) {
+      root.querySelectorAll("[data-spoolscan]").forEach((b) => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._scanSpool(b.dataset.spoolscan === "" ? null : Number(b.dataset.spoolscan));
+      }));
+    }
+    /** Open the app's scanner; the result continues in _scanned(). */
+    _scanSpool(idx) {
+      const bus = this._scanBus();
+      if (!bus) return;
+      if (this._scanStop) this._scanStop();
+      const head = idx === null ? null : (this._d && this._d.heads[idx] || {}).name || `E${idx}`;
+      const own = Object.prototype.hasOwnProperty.call(bus, "receiveMessage");
+      const before = bus.receiveMessage;
+      let open = true;
+      const listen = (msg) => {
+        if (!open || !msg || msg.type !== "command") return;
+        if (msg.command === "bar_code/aborted") {
+          stop();
+          if (msg.payload && msg.payload.reason === "alternative_options" && idx !== null) this._openSpoolPicker(idx);
+        } else if (msg.command === "bar_code/scan_result") {
+          const id = spoolFromLabel(msg.payload && msg.payload.rawValue);
+          if (id === null) {
+            bus.fireMessage({ type: "bar_code/notify", payload: { message: tr("Das ist kein Spulen-Etikett von Spoolman.") } });
+            return;
+          }
+          stop();
+          bus.fireMessage({ type: "bar_code/close" });
+          this._scanned(id, idx);
+        }
+      };
+      const relay = function(msg) {
+        try {
+          listen(msg);
+        } catch (err) {
+          console.warn("snapmaker-u1-card: scan", err);
+        }
+        return before.call(this, msg);
+      };
+      const stop = () => {
+        open = false;
+        this._scanStop = null;
+        if (bus.receiveMessage !== relay) return;
+        if (own) bus.receiveMessage = before;
+        else delete bus.receiveMessage;
+      };
+      bus.receiveMessage = relay;
+      this._scanStop = stop;
+      bus.fireMessage({ type: "bar_code/scan", payload: {
+        title: head ? tr("Spule für {head}", { head }) : tr("Spule scannen"),
+        description: tr("QR-Code auf dem Etikett der Spule scannen."),
+        ...head ? { alternative_option_label: tr("Aus der Liste wählen") } : {}
+      } });
+    }
+    /** A spool label was read: assign at once if nothing speaks against it, else ask. */
+    _scanned(id, idx) {
+      const sm = this._spoolman();
+      const spool = sm && (sm.spools || []).find((s) => s.id === id);
+      if (!spool) {
+        this._scanDialog(id, null, idx, []);
+        return;
+      }
+      const notes = idx === null ? [] : this._scanNotes(spool, idx);
+      if (idx !== null && !notes.length) this._scanAssign(spool, idx, null);
+      else this._scanDialog(id, spool, idx, notes);
+    }
+    /** What to know before the spool goes into this head: [{text, block}]; block = not possible. */
+    _scanNotes(spool, idx) {
+      const d = this._d, sm = this._spoolman() || {};
+      const slot = (this._slots() || [])[idx] || {};
+      const name = (i) => (d && d.heads[i] || {}).name || `E${i}`;
+      const cur = this._slotSpool(idx);
+      const notes = [];
+      if (cur && cur.id === spool.id) return [{ text: tr("Diese Spule ist {head} schon zugeordnet.", { head: name(idx) }), block: true }];
+      const running = !!(d && (d.printing || d.paused));
+      if (running && sm.spoollink) return [{ text: tr("Während eines Drucks nicht möglich."), block: true }];
+      if (cur) notes.push({ text: tr("{head} hat schon Spule #{id} {name}. Sie wird ersetzt.", { head: name(idx), id: cur.id, name: cur.name || "" }) });
+      const other = Object.entries(sm.slots || {}).find(([k, v]) => v && v.id === spool.id && Number(k) !== idx);
+      if (other) notes.push({ text: tr("Die Spule ist noch {head} zugeordnet und wird dort gelöst.", { head: name(Number(other[0])) }) });
+      if (!slot.loaded) {
+        notes.push({ text: tr("{head} meldet kein Filament. Am besten erst laden, dann scannen.", { head: name(idx) }) });
+      } else if (slot.official && !sm.spoollink) {
+        if ((slot.type || "").toUpperCase() !== String(spool.material || "").toUpperCase().split(/[\s-]/)[0]) {
+          notes.push({ text: tr("Der RFID-Tag in {head} meldet {type}. Material und Farbe des Tags bleiben am Drucker.", { head: name(idx), type: slot.type || "?" }) });
+        }
+      }
+      if (running) {
+        notes.push({ text: slot.official ? tr("Es läuft gerade ein Druck.") : tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.") });
+      }
+      return notes;
+    }
+    async _scanAssign(spool, idx, dlg) {
+      const d = this._d;
+      const head = (d && d.heads[idx] || {}).name || `E${idx}`;
+      try {
+        await this._hass.callService(DOMAIN, "set_spool", { slot: idx + 1, spool_id: spool.id, ...this._entryData() }, void 0, false);
+        if (dlg) dlg.close();
+        this._toast(tr("Spule #{id} in {head}", { id: spool.id, head }));
+      } catch (err) {
+        const text = err && (err.message || err.error) || String(err);
+        if (dlg) this._scanError(dlg, text);
+        else this._scanDialog(spool.id, spool, idx, [{ text, block: true }]);
+      }
+    }
+    _scanError(dlg, text) {
+      const box = dlg.querySelector(".dlg-error");
+      box.hidden = false;
+      box.textContent = text;
+      dlg.querySelectorAll("button").forEach((b) => {
+        b.disabled = false;
+      });
+    }
+    /** Dialog after a scan: the spool, the head (or the choice of one) and what to know. */
+    _scanDialog(id, spool, idx, notes) {
+      const host = this.shadowRoot.getElementById("u1dlg");
+      if (!host) return;
+      let dlg = host.querySelector("dialog.u1scan");
+      if (!dlg) {
+        host.insertAdjacentHTML("beforeend", `<dialog class="u1dlg u1scan" aria-label="${tr("Spule scannen")}"></dialog>`);
+        dlg = host.querySelector("dialog.u1scan");
+        dlg.addEventListener("click", (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      }
+      const heads = this._d && this._d.heads || [];
+      const blocked = !spool || notes.some((n) => n.block);
+      const rest = spool && spool.remaining_weight != null ? `${Math.round(spool.remaining_weight)} g` : "";
+      const pick2 = spool && idx === null ? `
+        <div class="t-label">${tr("In welchen Kopf kommt Spule #{id}?", { id })}</div>
+        <div class="chips">${heads.map((h, i) => {
+        const cur = this._slotSpool(i);
+        const what = [h.loaded ? h.material : tr("Leer"), cur ? `#${cur.id}` : ""].filter(Boolean).join(" · ");
+        return `<button type="button" class="chip" data-scanhead="${i}" title="${esc(what)}">
+            <span class="spool-dot" style="--fil:${esc(h.color)}"></span><span>${esc(h.name)}</span><span class="t-label">${esc(what)}</span></button>`;
+      }).join("")}</div>` : "";
+      dlg.innerHTML = `<div class="dlg">
+        <header class="dlg-head">
+          ${spool ? `<span class="spool-dot big" style="--fil:${esc(spool.color || "var(--u1-outline)")}"></span>` : ""}
+          <div style="min-width:0">
+            <div class="dlg-title">#${id} ${esc(spool ? spool.name || "" : "")}</div>
+            <div class="t-label">${esc(spool ? [spool.vendor, spool.material, rest].filter(Boolean).join(" · ") : "")}</div></div>
+          <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
+        </header>
+        ${spool ? "" : `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:database-off"></ha-icon>${tr("Spule #{id} gibt es in Spoolman nicht, oder sie ist archiviert.", { id })}</div>`}
+        ${notes.map((n) => `<div class="dlg-note"><ha-icon icon="mdi:information-outline"></ha-icon>${esc(n.text)}</div>`).join("")}
+        ${pick2}
+        <div class="dlg-error" hidden></div>
+        <div class="dlg-actions">
+          <button type="button" class="outline" data-close>${blocked ? tr("Schließen") : tr("Abbrechen")}</button>
+          ${!blocked && idx !== null ? `<button type="button" class="filled" data-scanok><ha-icon icon="mdi:check"></ha-icon>${esc(tr("In {head}", { head: (heads[idx] || {}).name || `E${idx}` }))}</button>` : ""}
+        </div>
+      </div>`;
+      dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+      dlg.querySelectorAll("[data-scanhead]").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.scanhead);
+        const found = this._scanNotes(spool, i);
+        if (found.length) {
+          this._scanDialog(id, spool, i, found);
+          return;
+        }
+        dlg.querySelectorAll("button").forEach((x) => {
+          x.disabled = true;
+        });
+        this._scanAssign(spool, i, dlg);
+      }));
+      const ok = dlg.querySelector("[data-scanok]");
+      if (ok) ok.addEventListener("click", () => {
+        dlg.querySelectorAll("button").forEach((x) => {
+          x.disabled = true;
+        });
+        this._scanAssign(spool, idx, dlg);
+      });
+      this._showDialog(dlg);
     }
   };
 
@@ -11240,7 +11554,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     SettingsMixin,
     HaStreamMixin,
     SpoolStockMixin,
-    DisplayMixin
+    DisplayMixin,
+    ScanMixin
   ];
   var U1Base = MIXINS.reduce((Base, mixin) => mixin(Base), HTMLElement);
   var SnapmakerU1Card = class extends U1Base {

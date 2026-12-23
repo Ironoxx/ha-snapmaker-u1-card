@@ -33,6 +33,8 @@ export const RenderMixin = (Base) => class extends Base {
       d.tc ? `tc${d.tc.inProgress}${d.tc.heads.length}` : "notc",
       d.power ? `p${d.power.on}${d.power.available}${d.power.autoOn}${d.online ? "" : d.power.shuttingDown + "" + d.power.poweringOn}` : "nop",
       d.usage ? `u${d.usage.inProgress}${d.usage.hasEnergy}${d.usage.hasCost}` : "nou",
+      // 2.7 (#43): scanner of the app known (its answer may come after the first draw); heads waiting for their filament
+      `sc${this._scanBus() ? 1 : 0}${((this._spoolman() || {}).later || []).join("")}`,
       // 2.7: first image address = access token, it changes daily and with a restart of HA
       d.history ? d.history.map((h) => `${h.ended}${h.total_cost}`).join(",") + ((d.history.find((h) => h.thumb) || {}).thumb || "") : "noh",
       // 2.4.0b4: printer-only timelapses are greyed while the printer is off
@@ -242,6 +244,7 @@ export const RenderMixin = (Base) => class extends Base {
     this._wireEstop(r);
     this._wireMachine(r);
     this._wireDisplay(r);
+    this._wireScan(r);
     r.querySelectorAll("[data-camswitch]").forEach((b) =>
       b.addEventListener("click", (e) => { e.stopPropagation(); this._switchCamera(); }));
     this._wireObjects(r.querySelector(".lv-panel"));

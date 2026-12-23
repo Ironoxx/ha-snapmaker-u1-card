@@ -14,7 +14,9 @@ export const OverviewMixin = (Base) => class extends Base {
     const h = parseInt(this._cfg.camera_height, 10) || 0;
     const still = this._cfg.printer_image;
     // Without a fixed height: aspect ratio of the camera image (16:9 until it has loaded)
-    const frameStyle = h ? `min-height:${h}px;height:${h}px`
+    // 2.7: a fixed height leaves black bars on a phone (e.g. 577 px for a wall tablet); there
+    // styles.js (.frame.cam-fixed) uses it as the limit and follows the picture's format
+    const frameStyle = h ? `min-height:${h}px;height:${h}px;--cam-max:${h}px;--cam-ratio:${this._camRatio || "16 / 9"}`
       : `aspect-ratio:${this._camAspect || "16 / 9"};max-height:${parseInt(this._cfg.camera_max_height, 10) || 520}px`;
 
     // Own camera found nothing: no black area, a short hint instead
@@ -70,7 +72,7 @@ export const OverviewMixin = (Base) => class extends Base {
 
     return `
       <section class="panel stage span2">
-        <div class="frame" data-dim="${dim}" style="${frameStyle}">
+        <div class="frame${h && fit === "contain" ? " cam-fixed" : ""}" data-dim="${dim}" style="${frameStyle}">
           ${img}
           <div class="veil"></div>
           <span class="badge-stale"><ha-icon icon="mdi:camera-off" style="--mdc-icon-size:14px"></ha-icon>${tr("Bild veraltet")}</span>
@@ -339,8 +341,15 @@ export const OverviewMixin = (Base) => class extends Base {
     return ` <span class="rfid" title="${tr("Snapmaker-Spule, per RFID erkannt")}">RFID</span>`;
   }
 
-  /** The head's spool from Spoolman (only with Spoolman configured). */
+  /** The head's spool from Spoolman; 2.7 (#43): in the app with a button below it to scan its label. */
   _spoolLine(h) {
+    const line = this._spoolLineText(h);
+    const scan = line ? this._scanBtn(h.idx) : "";
+    return scan ? `<div class="spool-row">${line}${scan}</div>` : line;
+  }
+
+  /** The spool line itself (only with Spoolman configured). */
+  _spoolLineText(h) {
     const sm = this._spoolman();
     if (!sm) return "";
     const sp = this._slotSpool(h.idx);
@@ -374,6 +383,7 @@ export const OverviewMixin = (Base) => class extends Base {
           <ha-icon class="row-go" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></span>
         ${pct != null ? `<span class="spool-track"><i style="width:${pct}%"></i></span>` : ""}
         ${this._runoutText(h.idx)}
+        ${(sm.later || []).includes(h.idx) ? `<span class="spool-later">${tr("Material und Farbe folgen nach dem Druck")}</span>` : ""}
       </button>`;
   }
 
@@ -424,7 +434,9 @@ export const OverviewMixin = (Base) => class extends Base {
           <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
         </header>
         ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>`
-          : slot.official ? "" : `<div class="t-label">${tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
+          : slot.official ? "" : `<div class="t-label">${this._d && (this._d.printing || this._d.paused)
+            ? tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.")
+            : tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
         ${sm.online ? "" : `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:database-off"></ha-icon>${tr("Spoolman nicht erreichbar")}${sm.error ? `: ${esc(sm.error)}` : ""}</div>`}
         <div class="spool-list">
           ${sm.spoollink ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
