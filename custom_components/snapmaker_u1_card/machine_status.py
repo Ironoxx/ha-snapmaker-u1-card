@@ -148,10 +148,15 @@ def feeder_errors(machine: dict[str, Any]) -> list[dict[str, Any]]:
             if str(k).isdigit() and isinstance(f, dict) and f.get("error", "ok") not in ("ok", None, "")]
 
 
-def filament_check(feed: dict[str, Any] | None, action: str) -> str | None:
-    """Why load/unload of a head is not possible right now; None = possible (or unknown)."""
+def filament_check(feed: dict[str, Any] | None, action: str, soft: bool = False) -> str | None:
+    """Why load/unload of a head is not possible right now; None = possible (or unknown).
+
+    ``soft`` (2.7): the head holds soft filament (print_task_config.filament_soft: TPU, PVA, PEBA).
+    The display does not offer to unload it and the firmware skips it at the end of a print,
+    but AUTO_FEEDING itself would not refuse – so it is refused here.
+    """
     if not feed:
-        return None  # no data (older firmware): do not block
+        return "soft" if soft and action == "unload" else None  # no data (older firmware): do not block
     if action == "load":
         if feed.get("module") is False:
             return "no_feeder"
@@ -167,13 +172,34 @@ def filament_check(feed: dict[str, Any] | None, action: str) -> str | None:
     if action == "unload":
         if feed.get("in_head") is False and feed.get("state") != "load_finish":
             return "empty"
-        return None
+        return "soft" if soft else None
     return None
 
 
 def _split(obj: str) -> tuple[str, str]:
     kind, _, name = obj.partition(" ")
     return kind, name.strip()
+
+
+# 2.7: Bespok3d's Spoolman plugin (spoolman-klipper-helper) keeps the spool per head in the
+# variable ``spool_id`` of the macros T0-T3; its own macros tell that it is installed.
+HELPER_MACROS = ("gcode_macro SET_ACTIVE_SPOOL", "gcode_macro DETECT_SPOOLS")
+
+
+def helper_spool_ids(status: dict[str, Any]) -> list[int] | None:
+    """Spool per head from the macros T0-T3 (0 = none); None if they have no ``spool_id``."""
+    out: list[int] = []
+    seen = False
+    for i in range(4):
+        macro = status.get(f"gcode_macro T{i}")
+        value = macro.get("spool_id") if isinstance(macro, dict) else None
+        seen = seen or (isinstance(macro, dict) and "spool_id" in macro)
+        try:
+            # "" without a spool, a number or its text otherwise
+            out.append(max(0, int(value)) if value is not None and not isinstance(value, bool) else 0)
+        except (TypeError, ValueError):
+            out.append(0)
+    return out if seen else None
 
 
 def subscription(objects: list[str] | None) -> dict[str, list[str] | None]:
@@ -198,6 +224,8 @@ def subscription(objects: list[str] | None) -> dict[str, list[str] | None]:
             out[obj] = ["filament_detected", "enabled"]
         elif kind == "mcu":
             out[obj] = ["last_stats"]
+        elif kind == "gcode_macro" and name in ("T0", "T1", "T2", "T3") and have.issuperset(HELPER_MACROS):
+            out[obj] = ["spool_id"]
     return out
 
 

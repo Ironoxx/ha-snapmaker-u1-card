@@ -223,23 +223,43 @@ def purifier_mode_gcode(mode: str, target: float | None = None) -> str:
     return f"{script} DESIRE_TEMP={round(value)}"
 
 
-# ── Chamber heater (paxx12: BIQU Panda Breath / DragonBreath firmware) ─────
+# ── Chamber heater (paxx12 or Bespok3d: BIQU Panda Breath / DragonBreath firmware) ─────
 # Both are a Klipper ``heater_generic`` (standard status: temperature, target,
 # power); DragonBreath adds ``output_pin dragonbreath_filter``. Limits from
-# paxx12's heater configs (min_temp/max_temp).
+# paxx12's heater configs (min_temp/max_temp), used until the printer's own are read.
 CHAMBER_HEATERS: dict[str, dict[str, Any]] = {
     "dragonbreath": {"label": "DragonBreath", "min": 0, "max": 75, "filter": "dragonbreath_filter"},
     "panda_breath": {"label": "Panda Breath", "min": 15, "max": 80, "filter": None},
 }
 
 
-def find_chamber_heater(objects: list[str] | None) -> dict[str, Any] | None:
-    """Chamber heater from Klipper's object list; None without one."""
+def heater_limits(settings: dict[str, Any] | None) -> dict[str, tuple[float, float]]:
+    """2.7: min_temp/max_temp of the known chamber heaters from Klipper's configuration.
+
+    They differ per firmware: paxx12's Panda Breath allows 80 °C, Bespok3d's plugin 60 °C.
+    """
+    out: dict[str, tuple[float, float]] = {}
+    for name in CHAMBER_HEATERS:
+        conf = (settings or {}).get(f"heater_generic {name}")
+        low, high = (_number(conf.get(k)) for k in ("min_temp", "max_temp")) if isinstance(conf, dict) else (None, None)
+        if low is not None and high is not None and high > max(low, 0):
+            # whole degrees, as Klipper's configs have them (nicer in messages than 60.0)
+            out[name] = (math.ceil(max(low, 0)), math.floor(high))
+    return out
+
+
+def find_chamber_heater(objects: list[str] | None,
+                        limits: dict[str, tuple[float, float]] | None = None) -> dict[str, Any] | None:
+    """Chamber heater from Klipper's object list; None without one.
+
+    ``limits``: from ``heater_limits``, else the table above.
+    """
     names = set(objects or [])
     for name, spec in CHAMBER_HEATERS.items():
         if f"heater_generic {name}" in names:
             filt = spec["filter"] if spec["filter"] and f"output_pin {spec['filter']}" in names else None
-            return {"name": name, **spec, "filter": filt}
+            low, high = (limits or {}).get(name) or (spec["min"], spec["max"])
+            return {"name": name, **spec, "min": low, "max": high, "filter": filt}
     return None
 
 
@@ -329,6 +349,25 @@ def filament_gcode(head: int, action: str) -> list[str]:
     if action == "load":
         return [f"AUTO_FEEDING EXTRUDER={head} LOAD=1"]
     raise ValueError(f"Invalid action {action!r}")
+
+
+# 2.7: the firmware's own macro for several heads (the display's multi-select uses it)
+BATCH_MACRO = "gcode_macro AUTO_FEEDING_BATCH"
+BATCH_START = "AUTO_FEEDING_BATCH ACTION=START"
+# Heaters off and the macro's "doing" back to False. While it is True the firmware refuses
+# to start a print (PRINT_PRESTART_CHECK) and to resume one, so this has to run in any case.
+BATCH_END = "AUTO_FEEDING_BATCH ACTION=END"
+
+
+def filament_batch_gcode(head: int, following: int | None, action: str) -> str:
+    """One head of a batch (0-3); ``following`` is already preheated meanwhile."""
+    for value in (head, following if following is not None else 0):
+        if not isinstance(value, int) or not 0 <= value < len(EXTRUDER_NAMES):
+            raise ValueError(f"Invalid head {value!r}")
+    if action not in ("load", "unload"):
+        raise ValueError(f"Invalid action {action!r}")
+    ahead = f" NEXT_EXTRUDER={following}" if following is not None else ""
+    return f"AUTO_FEEDING_BATCH ACTION=DOING EXTRUDER={head}{ahead} {action.upper()}=1"
 
 
 # ── Moving the head by hand (2.3) ──────────────────────────────────────────

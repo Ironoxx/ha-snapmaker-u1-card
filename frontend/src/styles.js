@@ -690,6 +690,25 @@ export const STYLES = `
   .spool-scan ha-icon { --mdc-icon-size: 18px; flex: none; }
   .spool-scan:hover { outline: 1px solid var(--u1-outline); }
   .spool-scan:focus-visible { outline: 2px solid var(--u1-primary); }
+  /* 2.7: load/unload several heads – own row under the title, same width for both */
+  .panel-head .fil-btns { width: 100%; display: flex; gap: 8px; }
+  .panel-head .fil-btns button.chip.sm { flex: 1 1 0; justify-content: center; max-width: 220px; }
+  .fil-btns button[disabled] { opacity: .45; cursor: default; }
+  .fil-list { display: flex; flex-direction: column; gap: 6px; }
+  .fil-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px;
+             background: var(--u1-surface-2, color-mix(in srgb, var(--u1-on) 6%, transparent)); }
+  label.fil-row { cursor: pointer; }
+  .fil-row[data-state="blocked"] { cursor: default; }
+  .fil-row[data-state="blocked"] b, .fil-row[data-state="blocked"] .spool-dot { opacity: .5; }
+  .fil-row input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--u1-primary); }
+  .fil-what { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .fil-note { white-space: normal; }
+  .fil-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; flex: none; }
+  .fil-state ha-icon { --mdc-icon-size: 18px; }
+  .fil-row[data-state="running"] { outline: 1.5px solid var(--u1-primary); }
+  .fil-row[data-state="done"] .fil-state { color: var(--u1-ok); }
+  .fil-row[data-state="error"] .fil-state { color: var(--u1-error, var(--u1-warn)); }
+  dialog.u1fil .dlg-actions { flex-wrap: wrap; }
   .spool-later { font-size: 11px; opacity: .85; }
   .spool-line:hover { outline: 1px solid var(--u1-outline); }
   .spool-line:focus-visible { outline: 2px solid var(--u1-primary); }

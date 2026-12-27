@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Cargar o descargar filamento",
-      "description": "Carga o descarga el filamento de un cabezal como lo hace el firmware: al descargar calienta a la temperatura del filamento en la posición de descarte y lo retira; al cargar introduce un filamento que espera en el alimentador. Bloqueado durante una impresión.",
+      "description": "Carga o descarga el filamento de un cabezal como lo hace el firmware: al descargar calienta a la temperatura del filamento en la posición de descarte y lo retira; al cargar introduce un filamento que espera en el alimentador. Bloqueado durante una impresión. El filamento blando (p. ej. TPU) no se puede descargar así.",
       "fields": {
         "head": {
           "name": "Cabezal",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Cabezales",
+          "description": "Varios cabezales (1-4) uno tras otro en lugar de uno solo. Se omiten los que no pueden hacerlo ahora."
+        },
         "action": {
           "name": "Acción",
-          "description": "load = cargar, unload = descargar."
+          "description": "load = cargar, unload = descargar, stop = parar después del cabezal actual."
         },
         "config_entry_id": {
           "name": "Impresora",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Cargar",
-        "unload": "Descargar"
+        "unload": "Descargar",
+        "stop": "Parar"
       }
     },
     "live_notify_image": {

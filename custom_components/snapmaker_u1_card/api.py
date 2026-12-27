@@ -115,6 +115,12 @@ class MoonrakerClient:
         usage = result.get("disk_usage") if isinstance(result, dict) else None
         return usage if isinstance(usage, dict) else {}
 
+    async def folders(self, path: str) -> list[str]:
+        """2.7: names of the folders directly below ``path`` ("config" = the printer's configuration)."""
+        result = await self._get_json("/server/files/directory", {"path": path, "extended": "false"})
+        dirs = result.get("dirs") if isinstance(result, dict) else None
+        return [str(d.get("dirname")) for d in dirs or [] if isinstance(d, dict)]
+
     async def spoolman_status(self) -> dict[str, Any]:
         """Moonraker's Spoolman state: ``spool_id`` = the spool it books right now (or None)."""
         result = await self._get_json("/server/spoolman/status")

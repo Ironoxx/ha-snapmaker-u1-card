@@ -163,8 +163,21 @@ data:
 action: snapmaker_u1_card.filament
 data:
   head: 2           # 1–4
-  action: unload    # unload or load
+  action: unload    # unload, load or stop
 ```
+
+2.7: several heads one after the other with `heads` instead of `head`:
+
+```yaml
+action: snapmaker_u1_card.filament
+data:
+  heads: [1, 2, 4]
+  action: load
+```
+
+This uses the firmware's `AUTO_FEEDING_BATCH`, which preheats the next head meanwhile (without that macro the heads run one by one). Heads that cannot do it right now are skipped; if none is left, the call is refused. An error ends the job. `action: stop` stops after the current head. Progress: attribute `filament_job` of the filaments sensor (`action`, `running`, `stopping`, `error`, `heads` with `head` 0–3, `state` waiting/running/done/skipped/error/stopped and `reason`).
+
+Soft filament (TPU, PVA, PEBA; `print_task_config.filament_soft`) is refused for `unload`.
 
 `unload` runs the same steps as the firmware's "unload at the end of the print": `AUTO_FEEDING EXTRUDER=<n> UNLOAD=1 STAGE=prepare` (move to the discard position, heat to the filament's temperature) and then `STAGE=doing` (pull back, cut, heater off). `load` sends `AUTO_FEEDING EXTRUDER=<n> LOAD=1`: the feeder pulls in a filament waiting at its inlet; without filament, or with the feeder's auto mode off, the firmware does nothing. The call returns when the printer is done (a few minutes).
 

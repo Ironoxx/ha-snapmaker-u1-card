@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Charger ou décharger le filament",
-      "description": "Charge ou décharge le filament d’une tête comme le fait le firmware : le déchargement chauffe à la température du filament à la position de purge puis le retire ; le chargement fait entrer un filament en attente dans l’alimentateur. Bloqué pendant une impression.",
+      "description": "Charge ou décharge le filament d’une tête comme le fait le firmware : le déchargement chauffe à la température du filament à la position de purge puis le retire ; le chargement fait entrer un filament en attente dans l’alimentateur. Bloqué pendant une impression. Un filament souple (p. ex. TPU) ne peut pas être déchargé ainsi.",
       "fields": {
         "head": {
           "name": "Tête",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Têtes",
+          "description": "Plusieurs têtes (1-4) l’une après l’autre au lieu d’une seule. Celles qui ne le peuvent pas pour l’instant sont ignorées."
+        },
         "action": {
           "name": "Action",
-          "description": "load = charger, unload = décharger."
+          "description": "load = charger, unload = décharger, stop = arrêter après la tête en cours."
         },
         "config_entry_id": {
           "name": "Imprimante",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Charger",
-        "unload": "Décharger"
+        "unload": "Décharger",
+        "stop": "Arrêter"
       }
     },
     "live_notify_image": {

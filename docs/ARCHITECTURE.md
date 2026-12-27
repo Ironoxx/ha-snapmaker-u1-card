@@ -111,7 +111,7 @@ bundled by esbuild into the single file the integration ships:
 | `index.js` | Entry point: registers both cards and the card picker entries |
 | `const.js`, `i18n.js`, `format.js`, `color.js`, `styles.js`, `editor.js` | Shared constants, translations, formatting, colour helpers, CSS, visual editor |
 | `card/card.js` | `SnapmakerU1Card`: lifecycle (config, hass, timers), composed from mixins |
-| `card/*.js` | One mixin per topic: state, controls, tabs (overview, files, control, system, history, timelapse), layer view, layout, rendering, zoom, print dialog, camera, machine controls (bed mesh, top cover, console, head change), settings dialog, WebRTC, scanning spool labels with the HA app (`scan.js`, listens in on the frontend's app messages), the RTSP stream through HA and the printer display (`display.js`) |
+| `card/*.js` | One mixin per topic: state, controls, tabs (overview, files, control, system, history, timelapse), layer view, layout, rendering, zoom, print dialog, camera, machine controls (bed mesh, top cover, console, head change), settings dialog, WebRTC, scanning spool labels with the HA app (`scan.js`, listens in on the frontend's app messages), loading/unloading several heads (`filament.js`), the RTSP stream through HA and the printer display (`display.js`) |
 | `card/state.js` `_st()` | 2.0: answers `<domain>.<MACHINE_NS>_<key>` (`u1m`) from the integration's printer values; 2.5.0b3 (#23): only from there – no fallback to real HA states (Moonraker integration), a missing value is unknown |
 | `card/mini.js` | `SnapmakerU1MiniCard`, a subclass without camera |
 
@@ -153,7 +153,13 @@ Facts taken from Snapmaker's published firmware sources (u1-klipper, u1-moonrake
 - paxx12 SpoolLink keeps the spool per head in `print_task_config.filament_spool_id` and sets it with
   the macro `SET_SPOOL_ID CHANNEL=<n> SPOOL_ID=<id>`; Moonraker's `spoolman` component then books
   usage itself (`/server/info` components), so the integration does not.
-- Chamber heaters (paxx12) are `heater_generic panda_breath` / `heater_generic dragonbreath`
+- Bespok3d's Spoolman plugin (Moonraker component `spoolman_proxy`) keeps the spool per head in the
+  variable `spool_id` of the macros `T0`–`T3`, set with `SET_GCODE_VARIABLE`; Moonraker books as with SpoolLink.
+  Bespok3d itself: folder `bespok3d` in the config root.
+- `AUTO_FEEDING_BATCH ACTION=START|DOING|END` loads/unloads several heads. While its variable `doing` is
+  true the firmware refuses to start or resume a print, so END must always run (`_close_batch`, repeated
+  after a restart of HA). `filament_soft` marks filament the printer does not unload by itself.
+- Chamber heaters (paxx12, Bespok3d) are `heater_generic panda_breath` / `heater_generic dragonbreath`
   (+ `output_pin dragonbreath_filter`), found via `/printer/objects/list`.
 - Nozzle per head: `extruder*.nozzle_diameter` / `nozzle_volume_type`; per file Snapmaker's
   Moonraker reports `nozzle_diameter_list`.

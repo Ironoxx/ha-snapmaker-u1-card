@@ -324,6 +324,7 @@ export const OverviewMixin = (Base) => class extends Base {
           <ha-icon icon="mdi:printer-3d-nozzle"></ha-icon>
           <span class="panel-title">${tr("Druckköpfe")}</span>
           ${this._lockBtn()}
+          ${(() => { const b = this._filBatchBtns(); return b ? `<div class="fil-btns">${b}</div>` : ""; })()}
         </div>
         <div class="heads">${cards}</div>
       </section>`;
@@ -434,12 +435,13 @@ export const OverviewMixin = (Base) => class extends Base {
           <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
         </header>
         ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>`
+          : sm.helper ? `<div class="t-label">${tr("Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.")}</div>`
           : slot.official ? "" : `<div class="t-label">${this._d && (this._d.printing || this._d.paused)
             ? tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.")
             : tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
         ${sm.online ? "" : `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:database-off"></ha-icon>${tr("Spoolman nicht erreichbar")}${sm.error ? `: ${esc(sm.error)}` : ""}</div>`}
         <div class="spool-list">
-          ${sm.spoollink ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
+          ${sm.spoollink || sm.helper ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
             <ha-icon icon="mdi:auto-fix"></ha-icon><span class="spool-opt-text"><span>${tr("Automatisch")}</span>
             <span class="t-label">${tr("nach Material, Farbe und Hersteller")}</span></span></button>`}
           <button type="button" class="spool-opt" data-pick="0" aria-pressed="${!cur}">

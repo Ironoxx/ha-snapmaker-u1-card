@@ -137,7 +137,9 @@ export const SystemMixin = (Base) => class extends Base {
     const a = st.attributes || {};
     // 2.2: paxx12 Extended Firmware: its own version, the Snapmaker base in small print
     const paxx = a.variant === "paxx12";
-    const name = paxx ? `<span class="fw-variant">paxx12</span> ` : "";
+    // 2.7: Bespok3d sits on top of the firmware (also of paxx12), so both can show
+    const name = (paxx ? `<span class="fw-variant">paxx12</span> ` : "")
+      + (a.bespok3d ? `<span class="fw-variant">Bespok3d</span> ` : "");
     // short form in the row: "2.0.0-paxx12-24" (build hash in the entity)
     const short = (v) => esc(String(v || "?").replace(/-[0-9a-f]{6,}$/i, ""));
     const base = paxx && a.paxx_version && a.base ? ` <span class="t-label">(${tr("Basis")} ${esc(String(a.base).split("_")[0])})</span>` : "";

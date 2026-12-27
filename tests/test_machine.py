@@ -1,5 +1,6 @@
 """Machine controls: flow, bed mesh, top cover, picking/parking heads and the G-code console."""
 
+import contextlib
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -10,6 +11,7 @@ from custom_components.snapmaker_u1_card.machine import (
     command_word,
     console_lines,
     console_responses,
+    filament_batch_gcode,
     filament_gcode,
     flow_gcode,
     mesh_csv,
@@ -324,6 +326,167 @@ async def test_filament_checks_before_and_after(hass: HomeAssistant, mock_client
             await hass.services.async_call(DOMAIN, "filament", {"head": 1, "action": "unload"}, blocking=True)
 
 
+LOADED = {"module": True, "at_feeder": True, "auto": True, "state": "load_finish", "error": "ok", "in_head": True}
+EMPTY = {"module": True, "at_feeder": True, "auto": True, "state": "preload_finish", "error": "ok", "in_head": False}
+
+
+def _feeds(coord, mock_client, feeds, soft=()):
+    """Feeder state per head and the heads with soft filament."""
+    coord.data.machine = {**coord.data.machine, "filament_feed": {str(i): f for i, f in enumerate(feeds)}}
+    coord.data.slots = [{**s, "soft": s["index"] in soft} for s in coord.data.slots]
+
+
+def test_filament_batch_gcode() -> None:
+    assert filament_batch_gcode(0, 2, "unload") == "AUTO_FEEDING_BATCH ACTION=DOING EXTRUDER=0 NEXT_EXTRUDER=2 UNLOAD=1"
+    assert filament_batch_gcode(3, None, "load") == "AUTO_FEEDING_BATCH ACTION=DOING EXTRUDER=3 LOAD=1"
+    for bad in ((4, None, "load"), (0, 7, "load"), (0, None, "eject")):
+        with pytest.raises(ValueError):
+            filament_batch_gcode(*bad)
+
+
+async def test_filament_several_heads(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7: several heads with the firmware's own macro; TPU and empty heads are skipped."""
+    _machine(mock_client)
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    coord._objects = ["gcode_macro AUTO_FEEDING_BATCH"]
+    _feeds(coord, mock_client, [LOADED, LOADED, EMPTY, LOADED], soft=(1,))
+    states = []
+
+    async def send(script, timeout=30):
+        states.append((script, [h["state"] for h in coord.filament_job["heads"]]))
+
+    with patch(f"{API}.gcode", AsyncMock(side_effect=send)), \
+         patch.object(type(coord), "async_request_refresh", AsyncMock()), \
+         patch.object(type(coord), "_feed_now", AsyncMock(return_value=EMPTY)):
+        await hass.services.async_call(DOMAIN, "filament", {"heads": [4, 1, 2, 3, 1], "action": "unload"}, blocking=True)
+    assert [s for s, _ in states] == [
+        "AUTO_FEEDING_BATCH ACTION=START",
+        "AUTO_FEEDING_BATCH ACTION=DOING EXTRUDER=0 NEXT_EXTRUDER=3 UNLOAD=1",
+        "AUTO_FEEDING_BATCH ACTION=DOING EXTRUDER=3 UNLOAD=1",
+        "AUTO_FEEDING_BATCH ACTION=END"]
+    assert states[1][1] == ["running", "skipped", "skipped", "waiting"]
+    assert states[2][1] == ["done", "skipped", "skipped", "running"]
+    job = hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["filament_job"]
+    assert [h["state"] for h in job["heads"]] == ["done", "skipped", "skipped", "done"]
+    assert [h["reason"] for h in job["heads"]] == [None, "soft", "empty", None]
+    assert job["running"] is False and job["error"] is None
+    assert not coord._print_state.get("filament_batch") and not coord.filament_running
+
+
+async def test_filament_batch_ends_after_an_error(hass: HomeAssistant, mock_client, notifications) -> None:
+    """An error stops the batch, but the firmware's batch is always closed (it blocks prints otherwise)."""
+    from custom_components.snapmaker_u1_card.api import MoonrakerError
+    _machine(mock_client)
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    coord._objects = ["gcode_macro AUTO_FEEDING_BATCH"]
+    _feeds(coord, mock_client, [EMPTY] * 4)
+    sent, fail = [], {"DOING", "END"}
+
+    async def send(script, timeout=30):
+        sent.append(script)
+        if any(f"ACTION={f}" in script for f in fail):
+            raise MoonrakerError("no")
+
+    with patch(f"{API}.gcode", AsyncMock(side_effect=send)):
+        with pytest.raises(HomeAssistantError):
+            await hass.services.async_call(DOMAIN, "filament", {"heads": [1, 2], "action": "load"}, blocking=True)
+        assert sent[-1] == "AUTO_FEEDING_BATCH ACTION=END" and sum("DOING" in s for s in sent) == 1
+        assert [h["state"] for h in coord.filament_job["heads"]] == ["error", "stopped"]
+        # the end got lost: again with the next poll, then never more
+        assert coord._print_state["filament_batch"] is True
+        fail.clear()
+        sent.clear()
+        coord.data.machine = {**coord.data.machine, "machine_state": "auto_unload"}
+        await coord._check_open_batch()
+        assert sent == [], "not while the printer is still working on a head"
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)
+        assert sent == ["AUTO_FEEDING_BATCH ACTION=END"]
+
+
+async def test_filament_batch_stop_and_locks(hass: HomeAssistant, mock_client, notifications) -> None:
+    """Stop after the current head; nothing else in between; goes on when the caller is gone."""
+    import asyncio
+    _machine(mock_client)
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    coord._objects = []  # older firmware without the macro: one by one
+    _feeds(coord, mock_client, [LOADED] * 4)
+    go, sent = asyncio.Event(), []
+
+    async def send(script, timeout=30):
+        sent.append(script)
+        await go.wait()
+
+    with patch(f"{API}.gcode", AsyncMock(side_effect=send)), \
+         patch.object(type(coord), "async_request_refresh", AsyncMock()), \
+         patch.object(type(coord), "_feed_now", AsyncMock(return_value=EMPTY)):
+        with pytest.raises(HomeAssistantError, match="right now|gerade kein"):
+            await hass.services.async_call(DOMAIN, "filament", {"action": "stop"}, blocking=True)
+        call = hass.async_create_task(coord.async_filament_batch([0, 1, 2], "unload"))
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert coord.filament_running
+        for data in ({"head": 4, "action": "unload"}, {"heads": [4], "action": "unload"}):
+            with pytest.raises(HomeAssistantError, match="already being|schon Filament"):
+                await hass.services.async_call(DOMAIN, "filament", data, blocking=True)
+        call.cancel()  # card closed
+        await asyncio.sleep(0)
+        assert coord.filament_running, "goes on"
+        await hass.services.async_call(DOMAIN, "filament", {"action": "stop"}, blocking=True)
+        go.set()
+        await asyncio.wait([coord._filament_task])
+    assert sent == ["AUTO_FEEDING EXTRUDER=0 UNLOAD=1 STAGE=prepare", "AUTO_FEEDING EXTRUDER=0 UNLOAD=1 STAGE=doing"]
+    assert [h["state"] for h in coord.filament_job["heads"]] == ["done", "stopped", "stopped"]
+
+
+async def test_filament_batch_unloaded(hass: HomeAssistant, mock_client, notifications) -> None:
+    """Integration reloaded in the middle: the end is still sent."""
+    import asyncio
+    _machine(mock_client)
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    coord._objects = ["gcode_macro AUTO_FEEDING_BATCH"]
+    _feeds(coord, mock_client, [LOADED] * 4)
+    sent = []
+
+    async def send(script, timeout=30):
+        sent.append(script)
+        if "DOING" in script:
+            await asyncio.sleep(3600)
+
+    with patch(f"{API}.gcode", AsyncMock(side_effect=send)), \
+         patch.object(type(coord), "async_request_refresh", AsyncMock()):
+        call = hass.async_create_task(coord.async_filament_batch([0, 1], "unload"))
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert "DOING" in sent[-1]
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        assert sent[-1] == "AUTO_FEEDING_BATCH ACTION=END"
+        assert [h["state"] for h in coord.filament_job["heads"]] == ["error", "stopped"]
+        with contextlib.suppress(asyncio.CancelledError):
+            await call
+
+
+async def test_soft_filament_is_not_unloaded(hass: HomeAssistant, mock_client, notifications) -> None:
+    """TPU: the display does not offer it, the firmware would not refuse – the integration does."""
+    _machine(mock_client)["print_task_config"] = {**mock_client["query"].return_value["print_task_config"],
+                                                  "filament_soft": [True, False, False, False]}
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    assert [s["soft"] for s in coord.data.slots] == [True, False, False, False]
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        for data in ({"head": 1}, {"heads": [1]}):
+            with pytest.raises(ServiceValidationError, match="TPU"):
+                await hass.services.async_call(DOMAIN, "filament", {**data, "action": "unload"}, blocking=True)
+        gcode.assert_not_awaited()
+        await hass.services.async_call(DOMAIN, "filament", {"head": 1, "action": "load"}, blocking=True)
+        with pytest.raises(ServiceValidationError):
+            await hass.services.async_call(DOMAIN, "filament", {"action": "load"}, blocking=True)
+
+
 async def test_send_gcode(hass: HomeAssistant, mock_client, notifications) -> None:
     _machine(mock_client)
     entry = await _setup(hass)
@@ -452,6 +615,26 @@ async def test_chamber_entities(hass: HomeAssistant, mock_client, notifications)
         await hass.services.async_call("switch", "turn_on",
                                        {"entity_id": "switch.snapmaker_u1_card_chamber_heater_filter"}, blocking=True)
         gcode.assert_awaited_with("SET_PIN PIN=dragonbreath_filter VALUE=1")
+
+
+async def test_chamber_limits_from_the_printer(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7: Bespok3d's Panda Breath allows 60 °C, paxx12's 80 °C – the printer's configuration decides."""
+    from custom_components.snapmaker_u1_card.machine import heater_limits
+    assert heater_limits(None) == {} and heater_limits({"heater_generic panda_breath": {"min_temp": 15}}) == {}
+    assert heater_limits({"heater_generic panda_breath": {"min_temp": 15.0, "max_temp": 60.0}}) == {"panda_breath": (15, 60)}
+    mock_client["objects"].return_value = ["print_task_config", "heater_generic panda_breath"]
+    st = mock_client["query"].return_value
+    st["heater_generic panda_breath"] = {"temperature": 30.0, "target": 0.0, "power": 0.0}
+    st["configfile"] = {"settings": {"printer": {"max_velocity": 500},
+                                     "heater_generic panda_breath": {"min_temp": 15.0, "max_temp": 60.0}}}
+    entry = await _setup(hass)
+    await _refresh(hass, entry)
+    target = hass.states.get("number.snapmaker_u1_card_chamber_heater_target")
+    assert target.attributes["max"] == 60 and entry.runtime_data.data.chamber["max"] == 60
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        with pytest.raises(HomeAssistantError, match="15-60"):
+            await entry.runtime_data.async_set_chamber(70)
+        gcode.assert_not_awaited()
 
 
 async def test_no_chamber_no_entities(hass: HomeAssistant, mock_client, notifications) -> None:

@@ -195,6 +195,13 @@ class UpkeepMixin:
         elif self.firmware.get("variant") == "stock":
             add("paxx12", None, t("Snapmaker-Firmware (Stock), keine paxx12 Extended Firmware",
                                   "Snapmaker firmware (stock), no paxx12 Extended Firmware"))
+        # 2.7: Bespok3d runs next to the stock firmware; name what the integration uses of it
+        if self.firmware.get("bespok3d"):
+            used = [name for name, there in (
+                (t("Display", "screen"), self.screen.size), ("Spoolman", self.spools.helper),
+                (t("Kammerheizung", "chamber heater"), self.chamber_heater)) if there]
+            add("bespok3d", True, t("Bespok3d erkannt", "Bespok3d detected")
+                + (t(f", genutzt: {', '.join(used)}", f", in use: {', '.join(used)}") if used else ""))
         try:
             space = await self.client.rpc("server.files.get_userdata_space", response_timeout=10)
             free = (space or {}).get("free_space")
@@ -304,17 +311,19 @@ class UpkeepMixin:
                 if okay else t(f"Spoolman nicht erreichbar ({self.spools.client.url}): {self.spools.error or '?'}",
                                f"Spoolman unreachable ({self.spools.client.url}): {self.spools.error or '?'}"))
             mgr = self.spools
-            if mgr.external_booking and not mgr.spoollink:
+            if mgr.external_booking and not mgr.printer_keeps:
                 detail = t("Moonraker hat Spoolman, aber ohne SpoolLink: Moonraker bucht nur seine aktive Spule ab, "
                            "die übrigen Spulen bucht die Integration nach dem Druck"
                            + ("" if mgr.deduct else " (Abbuchen ist in den Einstellungen aus)")
                            + (". Für Live-Abbuchung aller Köpfe SpoolLink in /firmware-config/ einschalten" if paxx
-                              else ". Live-Abbuchung aller Köpfe gibt es mit SpoolLink der paxx12 Extended Firmware"),
+                              else ". Live-Abbuchung aller Köpfe gibt es mit SpoolLink der paxx12 Extended Firmware "
+                                   "oder dem Spoolman-Plugin von Bespok3d"),
                            "Moonraker has Spoolman but no SpoolLink: it only books its active spool, the integration "
                            "books the other spools after the print"
                            + ("" if mgr.deduct else " (booking is off in the settings)")
                            + (". For live booking of all heads enable SpoolLink in /firmware-config/" if paxx
-                              else ". Live booking of all heads comes with SpoolLink of the paxx12 Extended Firmware"))
+                              else ". Live booking of all heads comes with SpoolLink of the paxx12 Extended Firmware "
+                                   "or Bespok3d's Spoolman plugin"))
             elif mgr.external_booking:
                 detail = t("Verbrauch bucht Moonraker (Spoolman im Drucker aktiv), die Integration bucht nicht doppelt",
                            "Moonraker books usage (Spoolman on the printer), the integration does not book twice")
@@ -325,6 +334,9 @@ class UpkeepMixin:
                 detail = t("Verbrauch wird nicht abgebucht", "Usage is not booked")
             if mgr.spoollink:
                 detail += t("; Spule je Kopf vom Drucker (SpoolLink)", "; spool per head from the printer (SpoolLink)")
+            elif mgr.helper:
+                detail += t("; Spule je Kopf vom Drucker (Spoolman-Plugin von Bespok3d)",
+                            "; spool per head from the printer (Bespok3d's Spoolman plugin)")
             add("spoolman_booking", True if (mgr.external_booking or mgr.deduct) else None, detail)
         # Assist
         sentences = Path(self.hass.config.path("custom_sentences", "de", f"{DOMAIN}.yaml"))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -12,11 +13,15 @@ from homeassistant.util import dt as dt_util
 from ..api import MoonrakerError
 from ..i18n import tr
 from ..machine import (
+    BATCH_END,
+    BATCH_MACRO,
+    BATCH_START,
     blocked_while_printing,
     chamber_filter_gcode,
     chamber_gcode,
     console_lines,
     console_responses,
+    filament_batch_gcode,
     filament_gcode,
     flow_gcode,
     mesh_log_add,
@@ -54,6 +59,9 @@ FILAMENT_REASONS = {
     "loaded": ("Im Kopf ist schon Filament.", "There is already filament in the head."),
     "no_filament": ("Am Einzug steckt kein Filament.", "There is no filament at the feeder."),
     "empty": ("Im Kopf ist kein Filament.", "There is no filament in the head."),
+    # 2.7: TPU, PVA, PEBA (print_task_config.filament_soft)
+    "soft": ("Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.",
+             "The printer cannot unload soft filament (e.g. TPU) automatically – please do it by hand at the printer."),
 }
 FILAMENT_GCODE_S = 420
 MOVE_REASONS = {
@@ -226,17 +234,13 @@ class MachineMixin:
 
         Locked during a print: the firmware moves the head to the discard position.
         """
-        if self.current_print_state() in ACTIVE_PRINT_STATES:
-            raise HomeAssistantError(tr(
-                self.hass, "Filament laden/entladen ist während eines Drucks gesperrt.",
-                "Loading/unloading filament is locked during a print."))
+        self._filament_free()
         try:
             steps = filament_gcode(head, action)
         except ValueError as err:
             raise ServiceValidationError(str(err)) from err
         # 2.2: only when it can work (filament waiting at the feeder / in the head)
-        machine_feed = ((self.data.machine if self.data else {}) or {}).get("filament_feed") or {}
-        reason = filament_check(machine_feed.get(str(head)), action)
+        reason = self._filament_reason(head, action)
         if reason:
             de, en = FILAMENT_REASONS[reason]
             raise ServiceValidationError(tr(self.hass, f"Kopf {head + 1}: {de}", f"Head {head + 1}: {en}"))
@@ -244,7 +248,26 @@ class MachineMixin:
         for script in steps:
             # heating to the filament temperature alone can take minutes
             await self._run_gcode(script, timeout=FILAMENT_GCODE_S)
-        # check the result: filament out of / in the head
+        await self._filament_result(head, action)
+
+    def _filament_free(self) -> None:
+        """Raise while a print or another batch occupies the heads."""
+        if self.current_print_state() in ACTIVE_PRINT_STATES:
+            raise HomeAssistantError(tr(
+                self.hass, "Filament laden/entladen ist während eines Drucks gesperrt.",
+                "Loading/unloading filament is locked during a print."))
+        if self.filament_running:
+            raise HomeAssistantError(tr(
+                self.hass, "Es wird schon Filament geladen oder entladen.", "Filament is already being loaded or unloaded."))
+
+    def _filament_reason(self, head: int, action: str) -> str | None:
+        """Key in FILAMENT_REASONS why this head cannot do it now; None = it can."""
+        feed = ((self.data.machine if self.data else {}) or {}).get("filament_feed") or {}
+        slot = next((s for s in (self.data.slots if self.data else []) if s.get("index") == head), {})
+        return filament_check(feed.get(str(head)), action, bool(slot.get("soft")))
+
+    async def _filament_result(self, head: int, action: str) -> None:
+        """Check the result: filament out of / in the head."""
         feed = await self._feed_now(head)
         inside = feed.get("in_head") if feed else None
         if action == "unload" and inside is True:
@@ -253,6 +276,123 @@ class MachineMixin:
         if action == "load" and inside is False:
             raise HomeAssistantError(tr(self.hass, f"Kopf {head + 1}: Laden hat nicht geklappt, kein Filament im Kopf.",
                                         f"Head {head + 1}: loading did not work, no filament in the head."))
+
+    # ── 2.7: several heads in one go ───────────────────────────────────────
+    @property
+    def filament_running(self) -> bool:
+        task = self._filament_task
+        return task is not None and not task.done()
+
+    async def async_filament_batch(self, heads: list[int], action: str) -> None:
+        """Load or unload several heads (0-3) one after the other, like the display's multi-select.
+
+        Heads that cannot do it now (empty, soft filament …) are skipped; none left = error.
+        The job runs as a task of its own, so it goes on when the caller (a closed card)
+        is gone. An error stops it: the remaining heads are not touched.
+        """
+        self._filament_free()
+        wanted = sorted(set(heads))
+        if any(not 0 <= h <= 3 for h in wanted) or not wanted:
+            raise ServiceValidationError("heads: 1-4")
+        steps: list[dict[str, Any]] = []
+        for head in wanted:
+            reason = self._filament_reason(head, action)
+            steps.append({"head": head, "state": "skipped" if reason else "waiting", "reason": reason})
+        if not any(s["state"] == "waiting" for s in steps):
+            lines = [f"{tr(self.hass, 'Kopf', 'Head')} {s['head'] + 1}: {tr(self.hass, *FILAMENT_REASONS[s['reason']])}"
+                     for s in steps]
+            raise ServiceValidationError(" ".join(lines))
+        self.filament_job = {"action": action, "heads": steps, "running": True, "stopping": False, "error": None,
+                             "started": time.time()}
+        self._filament_task = self.hass.async_create_background_task(
+            self._run_filament_batch(self.filament_job), "snapmaker_u1_card filament batch")
+        self.async_update_listeners()
+        await asyncio.shield(self._filament_task)
+
+    def stop_filament_batch(self) -> None:
+        """Stop after the head that is being loaded/unloaded right now (the firmware finishes it)."""
+        if not self.filament_running or not self.filament_job:
+            raise HomeAssistantError(tr(self.hass, "Es wird gerade kein Filament geladen oder entladen.",
+                                        "No filament is being loaded or unloaded right now."))
+        self.filament_job["stopping"] = True
+        self.async_update_listeners()
+
+    async def _run_filament_batch(self, job: dict[str, Any]) -> None:
+        action = job["action"]
+        todo = [s for s in job["heads"] if s["state"] == "waiting"]
+        # the firmware's macro preheats the next head; without it (older firmware) one by one
+        batch = self._objects is not None and BATCH_MACRO in self._objects
+        _LOGGER.info("Filament %s, heads %s%s", action, [s["head"] + 1 for s in todo], "" if batch else " (one by one)")
+        current: dict[str, Any] | None = None
+        end_timeout = LONG_GCODE_S
+        try:
+            if batch:
+                self._batch_open(True)
+                await self._run_gcode(BATCH_START)
+            for i, step in enumerate(todo):
+                if job["stopping"]:
+                    break
+                if self.current_print_state() in ACTIVE_PRINT_STATES:
+                    raise HomeAssistantError(tr(self.hass, "Ein Druck hat begonnen.", "A print has started."))
+                current = step
+                step["state"] = "running"
+                self.async_update_listeners()
+                if batch:
+                    following = todo[i + 1]["head"] if i + 1 < len(todo) else None
+                    scripts = [filament_batch_gcode(step["head"], following, action)]
+                else:
+                    scripts = filament_gcode(step["head"], action)
+                for script in scripts:
+                    await self._run_gcode(script, timeout=FILAMENT_GCODE_S)
+                await self._filament_result(step["head"], action)
+                step["state"] = "done"
+                current = None
+                self.async_update_listeners()
+        except HomeAssistantError as err:
+            if current is not None:
+                current["state"] = "error"
+            job["error"] = str(err)
+            raise
+        except asyncio.CancelledError:
+            # integration unloaded or Home Assistant stops: Klipper queues the end behind the
+            # head it is working on, do not wait for it
+            end_timeout = 3
+            raise
+        finally:
+            for step in todo:
+                if step["state"] == "waiting":
+                    step["state"] = "stopped"
+                elif step["state"] == "running":
+                    step["state"] = "error"  # cancelled (integration unloaded)
+            if batch:
+                await self._close_batch(end_timeout)
+            job["running"] = False
+            self.async_update_listeners()
+
+    def _batch_open(self, is_open: bool) -> None:
+        """Remember across a restart that the firmware's batch is ours and still open."""
+        self._print_state = {**self._print_state, "filament_batch": is_open or None}
+        self._save()
+
+    async def _close_batch(self, wait: float = 10) -> None:
+        """End the firmware's batch: heaters off, prints possible again. Kept open on failure (next poll)."""
+        try:
+            await self.client.gcode(BATCH_END, timeout=wait)
+        except MoonrakerError as err:
+            _LOGGER.warning("Filament batch not ended, again with the next update: %s", err)
+            return
+        self._batch_open(False)
+
+    async def _check_open_batch(self) -> None:
+        """Home Assistant stopped in the middle of a batch (or its end got lost): end it now.
+
+        Otherwise the heaters stay on and the firmware refuses the next print.
+        """
+        machine = (self.data.machine if self.data else {}) or {}
+        if self._print_state.get("filament_batch") and not self.filament_running \
+                and machine.get("machine_state") in (None, "idle") \
+                and self.current_print_state() not in ACTIVE_PRINT_STATES:
+            await self._close_batch()
 
     async def async_move(self, axis: str | None = None, distance: float | None = None,
                          preset: str | None = None) -> None:

@@ -461,6 +461,69 @@ async def test_weigh_spool(hass: HomeAssistant, mock_client, spoolman) -> None:
                                        blocking=True, return_response=True)
 
 
+async def test_bespok3d_spoolman_plugin(hass: HomeAssistant, mock_client, spoolman) -> None:
+    """2.7: Bespok3d's plugin keeps the spool per head and lets Moonraker book: no guessing, no second booking."""
+    from custom_components.snapmaker_u1_card.machine_status import HELPER_MACROS
+    _real_slots(mock_client)
+    mock_client["components"].return_value = ["file_manager", "spoolman", "spoolman_proxy"]
+    mock_client["objects"].return_value = ["print_task_config", *(f"gcode_macro T{i}" for i in range(4)), *HELPER_MACROS]
+    mock_client["folders"].return_value = ["bespok3d", "extended"]
+    q = mock_client["query"].return_value
+    for i, sid in enumerate((5, 0, "", None)):
+        q[f"gcode_macro T{i}"] = {"spool_id": sid}
+    entry = await _setup(hass, spoolman_url="http://spoolman.local:7912")
+    coord = entry.runtime_data
+    await _refresh(hass, entry)
+    await _refresh(hass, entry)
+    sm = lambda: hass.states.get("sensor.snapmaker_u1_card_filaments").attributes["spoolman"]  # noqa: E731
+    assert sm()["helper"] is True and sm()["spoollink"] is False and sm()["books"] is False
+    assert sm()["slots"]["0"]["id"] == 5 and sm()["slots"]["1"] is None, "head 1 would be guessed as spool 1"
+
+    meta = {"filament_type": "PLA", "filament_colour": "#000000", "filament_weight": [20.0]}
+    with patch(f"{API}.file_metadata", AsyncMock(return_value=meta)):
+        st = _status(mock_client, "printing", "a.gcode")
+        st["print_task_config"]["extruder_map_table"] = [0] * 32
+        await _refresh(hass, entry)
+        await _refresh(hass, entry)
+        # a change during the print is the plugin's business, it is not refused
+        with patch(f"{API}.gcode", AsyncMock()) as gcode:
+            await hass.services.async_call(DOMAIN, "set_spool", {"slot": 2, "spool_id": 3}, blocking=True)
+            gcode.assert_awaited_once_with("SET_GCODE_VARIABLE MACRO=T1 VARIABLE=spool_id VALUE=3")
+        _status(mock_client, "complete", "a.gcode")
+        await _refresh(hass, entry)
+    coord.spools.force()
+    await _refresh(hass, entry)
+    assert spoolman["used"] == [], "never booked twice"
+    assert coord.data.history[0]["spools"][0]["booked"] == "moonraker"
+
+    with patch(f"{API}.gcode", AsyncMock()) as gcode:
+        # spool 5 moves from head 1 to head 3: released there first
+        await hass.services.async_call(DOMAIN, "set_spool", {"slot": 3, "spool_id": 5}, blocking=True)
+        assert [c.args[0] for c in gcode.await_args_list] == [
+            "SET_GCODE_VARIABLE MACRO=T0 VARIABLE=spool_id VALUE=None",
+            "SET_GCODE_VARIABLE MACRO=T2 VARIABLE=spool_id VALUE=5"]
+        assert sm()["slots"]["2"]["id"] == 5 and sm()["slots"]["0"] is None
+        with pytest.raises(HomeAssistantError, match="Bespok3d"):
+            await hass.services.async_call(DOMAIN, "set_spool", {"slot": 2}, blocking=True)
+    # self test and firmware entity name it
+    assert hass.states.get("update.snapmaker_u1_card_firmware").attributes["bespok3d"] is True
+    checks = {c["key"]: c for c in (await coord.async_self_test())["checks"]}
+    assert "Spoolman" in checks["bespok3d"]["detail"] and "Bespok3d" in checks["spoolman_booking"]["detail"]
+
+
+async def test_bespok3d_plugin_waits_for_the_macros(hass: HomeAssistant, mock_client, spoolman) -> None:
+    """Between knowing the plugin and reading its macros no spool is guessed."""
+    from custom_components.snapmaker_u1_card.machine_status import HELPER_MACROS
+    _real_slots(mock_client)
+    entry = await _setup(hass, spoolman_url="http://spoolman.local:7912")
+    coord = entry.runtime_data
+    coord.spools.mapping.clear()
+    coord.spools.components = {"spoolman", "spoolman_proxy"}
+    coord._objects = list(HELPER_MACROS)
+    await _refresh(hass, entry)
+    assert coord.spools.helper_wait and not coord.spools.mapping
+
+
 async def test_spool_id_field_without_spoollink(hass: HomeAssistant, mock_client, spoolman) -> None:
     """paxx12's RFID patch adds filament_spool_id even with Spoolman off: own assignment then."""
     _real_slots(mock_client)

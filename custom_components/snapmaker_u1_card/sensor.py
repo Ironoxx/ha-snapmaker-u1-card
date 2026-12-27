@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 from datetime import UTC, datetime
 from typing import Any
 
@@ -250,7 +251,7 @@ class FilamentsSensor(U1Entity, SensorEntity):
     _attr_icon = "mdi:printer-3d-nozzle"
     _unrecorded_attributes = frozenset({"slots", "map_table", "preferences", "entry_id", "live", "spoolman",
                                         "active_head", "cpu_count", "runout", "head_states",
-                                        "print_state", "pause_message"})
+                                        "print_state", "pause_message", "filament_job"})
 
     def __init__(self, coordinator: U1Coordinator) -> None:
         super().__init__(coordinator, "filaments")
@@ -288,6 +289,9 @@ class FilamentsSensor(U1Entity, SensorEntity):
             "runout": {str(k): v for k, v in d.runout.items()},
             # per head: parked | active | unknown (park detector); [] = not reported
             "head_states": d.head_states,
+            # 2.7: loading/unloading several heads (progress per head); None = nothing yet
+            # (a copy: the job changes in place, Home Assistant compares old and new)
+            "filament_job": deepcopy(self.coordinator.filament_job),
             # only with Spoolman configured: spool per head + spool list
             **({"spoolman": d.spoolman} if d.spoolman is not None else {}),
             "entry_id": self.coordinator.config_entry.entry_id,

@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Carregar ou descarregar filamento",
-      "description": "Carrega ou descarrega o filamento de uma cabeça tal como o firmware: descarregar aquece à temperatura do filamento na posição de descarte e retira-o; carregar introduz um filamento à espera no alimentador. Bloqueado durante uma impressão.",
+      "description": "Carrega ou descarrega o filamento de uma cabeça tal como o firmware: descarregar aquece à temperatura do filamento na posição de descarte e retira-o; carregar introduz um filamento à espera no alimentador. Bloqueado durante uma impressão. Filamento flexível (p. ex. TPU) não pode ser descarregado assim.",
       "fields": {
         "head": {
           "name": "Cabeça",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Cabeças",
+          "description": "Várias cabeças (1-4) uma após a outra em vez de uma só. As que não o podem fazer agora são ignoradas."
+        },
         "action": {
           "name": "Ação",
-          "description": "load = carregar, unload = descarregar."
+          "description": "load = carregar, unload = descarregar, stop = parar depois da cabeça atual."
         },
         "config_entry_id": {
           "name": "Impressora",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Carregar",
-        "unload": "Descarregar"
+        "unload": "Descarregar",
+        "stop": "Parar"
       }
     },
     "live_notify_image": {

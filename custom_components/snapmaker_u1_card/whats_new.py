@@ -263,8 +263,9 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
 - **Infos im Kamerabild** der Benachrichtigungen (Option): Fortschritt, Schicht, Ende, Temperaturen, nächste Pause
 - **Browser-Benachrichtigungen** über die HTML5-Integration, mit Kamerabild und Knöpfen
 - **Pausengrund** in Benachrichtigung und Karte (z. B. Fremdkörper auf dem Bett)
+- **Mehrere Köpfe laden oder entladen** in einem Rutsch, wie am Display
 - **Spulenetikett scannen** mit der Home-Assistant-App und die Spule einem Kopf zuordnen (Spoolman)
-- **Touchscreen in der Karte auch mit Bespok3d** (Plugin „Remote Screen“)
+- **Bespok3d:** Touchscreen in der Karte, Spule je Kopf aus seinem Spoolman-Plugin, Kammerheizung mit den richtigen Grenzen
 - **Dateisuche wie im Explorer**, **Zeitraffer-Download am Handy** und der Druckdialog nach „Nochmal drucken“ behoben
 
 Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.7.0)
@@ -276,8 +277,9 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
 - **Figures in the camera image** of notifications (option): progress, layer, end, temperatures, next pause
 - **Browser notifications** over the HTML5 integration, with camera image and buttons
 - **Pause reason** in the notification and the card (e.g. foreign object on the bed)
+- **Load or unload several heads** in one go, like on the display
 - **Scan a spool label** with the Home Assistant app and put the spool in a head (Spoolman)
-- **Touchscreen in the card with Bespok3d too** (plugin "Remote Screen")
+- **Bespok3d:** touchscreen in the card, spool per head from its Spoolman plugin, chamber heater with the right limits
 - **File search like a file explorer**, **timelapse download on the phone** and the print dialog after "Print again" fixed
 
 Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.7.0)

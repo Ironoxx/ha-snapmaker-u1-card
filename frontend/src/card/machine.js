@@ -335,7 +335,10 @@ export const MachineMixin = (Base) => class extends Base {
    */
   _filamentBlocked(idx, action) {
     const f = this._feed(idx);
-    if (!f) return "";
+    // 2.7: TPU, PVA, PEBA – the display does not offer to unload it either
+    const soft = action === "unload" && ((this._slots() || [])[idx] || {}).soft
+      ? tr("Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.") : "";
+    if (!f) return soft;
     if (action === "load") {
       if (f.module === false) return tr("Kein Einzug für diesen Kopf erkannt.");
       if (f.error && f.error !== "ok") return tr("Der Einzug meldet eine Störung.");
@@ -345,7 +348,7 @@ export const MachineMixin = (Base) => class extends Base {
       return "";
     }
     if (f.in_head === false && f.state !== "load_finish") return tr("Im Kopf ist kein Filament.");
-    return "";
+    return soft;
   }
 
   /** Load / unload buttons; the firmware's own procedure (service filament). */

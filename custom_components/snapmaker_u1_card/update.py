@@ -92,4 +92,6 @@ class FirmwareUpdate(U1Entity, UpdateEntity):
         paxx = fw.get("paxx") or {}
         return {"variant": fw.get("variant"), "base": paxx.get("base") or fw.get("installed"),
                 "paxx_version": paxx.get("version"), "profile": paxx.get("profile"),
-                "active_slot": paxx.get("slot"), "note": paxx.get("note")}
+                "active_slot": paxx.get("slot"), "note": paxx.get("note"),
+                # 2.7: Bespok3d is installed on top of the firmware
+                "bespok3d": bool(fw.get("bespok3d"))}

@@ -81,6 +81,7 @@ class PowerMixin:
             return
         busy = (data.print_state in ACTIVE_PRINT_STATES or self._print_state.get("active")
                 or any(t > 0 for t in data.targets) or self._klipper_busy(data)
+                or self.filament_running  # 2.7: between two heads of a batch the printer is idle for a moment
                 or self.shutting_down or self.powering_on)
         if busy or self._idle_since is None:
             self._reset_idle(now)
@@ -137,7 +138,7 @@ class PowerMixin:
             self._cool = None
             return
         # Calibration or a macro after the print: the delay starts again once it is done
-        if self._klipper_busy(data):
+        if self._klipper_busy(data) or self.filament_running:
             self.auto_off_armed = time.time()
             self._cool = None
             return

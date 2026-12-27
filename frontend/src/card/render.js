@@ -49,6 +49,8 @@ export const RenderMixin = (Base) => class extends Base {
       // 2.2: machine state and feeders (messages, load/unload buttons)
       (() => { const ms = this._machineState(); return ms ? `ms${ms.main}${ms.needsUser}${ms.main !== "idle" && !d.active ? ms.action : ""}` : "noms"; })(),
       [0, 1, 2, 3].map((i) => { const f = this._feed(i); return f ? `${f.error}${f.in_head}${f.at_feeder}${f.state}${f.auto}` : "-"; }).join(","),
+      // 2.7: loading/unloading several heads (buttons above the heads)
+      (() => { const j = this._filJob(); return `fj${j && j.running ? j.action : ""}${(this._slots() || []).map((s) => (s && s.soft ? 1 : 0)).join("")}`; })(),
       d.maint ? d.maint.map((m) => `${m.key}${m.due}${m.progress}${m.done_at || ""}`).join(",") : "nom",
       d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}|${JSON.stringify(d.stats.materialYears)}|${this._matYear || ""}` : "nos",
       d.timelapses && d.timelapses.archive ? `${d.timelapses.archive.count}${d.timelapses.archive.busy}${d.timelapses.archive.cleanup}${d.timelapses.archive.last_backup}` : "noa",
@@ -245,6 +247,7 @@ export const RenderMixin = (Base) => class extends Base {
     this._wireMachine(r);
     this._wireDisplay(r);
     this._wireScan(r);
+    this._wireFilament(r);
     r.querySelectorAll("[data-camswitch]").forEach((b) =>
       b.addEventListener("click", (e) => { e.stopPropagation(); this._switchCamera(); }));
     this._wireObjects(r.querySelector(".lv-panel"));
@@ -391,6 +394,7 @@ export const RenderMixin = (Base) => class extends Base {
     const r = this.shadowRoot.getElementById("u1card");
     if (!r || !this._d) return;
     const d = this._d;
+    this._filRefresh();
 
     const set = (k, v) => {
       const el = r.querySelector(`[data-su1="${k}"]`);

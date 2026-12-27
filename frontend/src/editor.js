@@ -12,7 +12,7 @@ export const SECTION_LABELS = {
 };
 // 2.2: short description per section for the building block editor (native select)
 export const SECTION_DESC = {
-  stage: "Kamerabild mit Fortschritt und Not-Halt", display: "Touchscreen des Druckers (paxx12)",
+  stage: "Kamerabild mit Fortschritt und Not-Halt", display: "Touchscreen des Druckers (paxx12, Bespok3d)",
   layer: "aktuelle Schicht, Objekte ausschließen", job: "laufender oder letzter Druck mit Vorschaubild",
   queue: "Druckaufträge in der Warteschlange", files: "Druckdateien, Druck starten",
   toolheads: "Köpfe, Filamente, Düsentemperaturen", climate: "Bett, Innenraum, Lüfter, Temperaturverlauf",
@@ -42,7 +42,7 @@ export const FORM_LABELS = {
   camera_wake: "Kamera bei stehendem Bild wecken",
   camera_direct: "Direktstream vom Drucker",
   camera_direct_url: "Adresse des Direktstreams",
-  camera_webrtc: "WebRTC (paxx12-Firmware)",
+  camera_webrtc: "WebRTC (paxx12, Bespok3d)",
   camera_ha_stream: "Unterwegs: RTSP über Home Assistant",
   camera_zoom_reset: "Zoom zurücksetzen nach (s)",
   display_place: "Druckerdisplay",
@@ -70,12 +70,12 @@ export const FORM_HELPERS = {
   camera_webrtc: "Leer = automatisch: WebRTC, wenn der Drucker es anbietet (weniger Verzögerung und Datenlast). Klappt keine direkte Verbindung (unterwegs ohne VPN), bleibt MJPEG.",
   camera_ha_stream: "Leer = automatisch: Ist keine direkte Verbindung zum Drucker möglich (z. B. Nabu Casa), spielt Home Assistant den RTSP-Stream ab – flüssiger und viel weniger Daten als MJPEG. Nur mit RTSP (paxx12).",
   camera_zoom_reset: "Leer = 60 s ohne Bedienung, 0 = nie. Beim Verlassen der Seite oder Wegscrollen geht der Zoom immer zurück.",
-  display_place: "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel der paxx12-Firmware.",
+  display_place: "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.",
   mesh_values: "Leer = an. Zeigt in jeder Kachel die gemessene Höhe (bis 12 × 12 Messpunkte).",
   exclude_objects: "Leer = an. Aus: keine Objektliste und keine Umrisse in der Schichtansicht – hilft bei Drucken mit sehr vielen Teilen.",
   show: "Welche Bereiche diese Karte zeigt, in dieser Reihenfolge. Mehrere Karten lassen sich im Abschnitte-Dashboard frei anordnen.",
   alerts: "Leer = nur mit Kamera oder Druckauftrag. Für alle Meldungen an einem Ort gibt es den Bereich „Meldungen“.",
-  display_camera: "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel der paxx12-Firmware.",
+  display_camera: "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.",
   camera_wake: "Leer = an. Bleibt das Bild stehen, schickt die Karte camera.start_monitor an den Drucker (nur solange sie sichtbar ist).",
   camera_mode: "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)",
   controls_lock: "Leer = 1 min. Gesperrt sind Temperatur- und Lüfterregler, Schnellwahl, Heizungsschalter und Referenzfahrt; das Schloss öffnet sie bis zur gewählten Zeit nach der letzten Bedienung.",

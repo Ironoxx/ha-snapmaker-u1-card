@@ -71,6 +71,12 @@ Die Integration abonniert bei Moonraker `print_stats`, `toolhead`, `virtual_sdca
 
 **Druckdetails** (2.4.0b4). Antippen eines Historieneintrags öffnet seine Details: Ergebnisfoto (oder Vorschaubild der Datei, umschaltbar), Ergebnis und Meldung, Ende, Dauer, Filament mit den Spulen und ihren Gramm, Strom, Kosten, Werkzeugwechsel, Optionen – mit *Nochmal drucken*, *Zeitraffer* (das Video gleichen Namens, aufgenommen um das Druckende, Sicherung zuerst) und *Foto* (herunterladen). Antippen des Bildes vergrößert es.
 
+## Mehrere Köpfe laden und entladen
+
+2.7: *Laden* und *Entladen* über den Köpfen öffnen eine Liste mit allen vier Köpfen, wie am Display des Druckers. Was gerade geht, ist vorausgewählt; der Rest ist grau mit dem Grund (kein Filament am Einzug, Kopf leer …). Die Köpfe kommen der Reihe nach dran, der nächste heizt schon vor. Der Dialog zeigt den Fortschritt je Kopf. In Home Assistant läuft es weiter, wenn du ihn schließt; *Nach diesem Kopf aufhören* beendet es. Klappt es an einem Kopf nicht, werden die übrigen nicht mehr angefasst. Nicht während eines Drucks.
+
+**TPU:** Weiches Filament (TPU, PVA, PEBA) kann der Drucker nicht automatisch entladen. Diese Köpfe sind beim Entladen gesperrt, auch im Dialog des einzelnen Kopfes und im Dienst; Laden geht. Der Drucker weiß es aus dem Material, das für den Kopf eingestellt ist.
+
 ## Bed Mesh, Flussrate, Top Cover und Kammerheizung
 
 **Bed Mesh.** Die Karte zeigt die Messpunkte des in Klipper geladenen Höhenprofils (`bed_mesh.probed_matrix`) als Heatmap: rot über, blau unter null, die Druckervorderseite unten. Das Profil entsteht bei einem Druckstart mit Bettnivellierung; ohne Profil sagt die Karte das.
@@ -81,7 +87,7 @@ Die Integration abonniert bei Moonraker `print_stats`, `toolhead`, `virtual_sdca
 
 **Top Cover.** Die optionale Abdeckung ist in der Firmware der `purifier`. Ob eine angeschlossen ist, meldet der Drucker (`power_detected`); erst dann erscheinen Entitäten und Bereich. Den Kammermodus setzt die Firmware beim Druckstart nach Material und regelt die Lüfter während des Drucks nach; die Regler stellen Abluft- und Umluftlüfter von Hand (`SET_PURIFIER`). Den Modus kannst du auch in der Karte oder über die Auswahl-Entität wählen: *Leerlauf*, *Kammer kühlen* (Abluft, bis die Kammer unter dem Sollwert liegt), *Kammer vorheizen* und *Heiße Kammer* (Umluft hält die Wärme), daneben das Kammer-Soll (`SET_PURIFIER_MODE MODE=… DESIRE_TEMP=…`). Die Filter-Laufzeit zählt die Betriebsstunden des Umluftlüfters; der Wartungspunkt *Luftfilter wechseln* zählt diese echten Filterstunden statt Druckstunden. *Noch nicht an einem Drucker mit Abdeckung getestet – Rückmeldung willkommen (Diagnosedatei).*
 
-**Kammerheizung.** Mit der paxx12 Extended Firmware ist eine BIQU Panda Breath (Stock-Firmware) oder eine Panda Breath mit DragonBreath-Firmware ein Klipper-`heater_generic` (`panda_breath` / `dragonbreath`). Die Integration findet sie in Klippers Objektliste; erst dann erscheinen die Entitäten (*Kammerheizung* Temperatur, *Kammerheizung Soll*, bei DragonBreath *Kammerheizung Filter*) und der Bereich im Tab Steuerung. Das Soll geht als `SET_HEATER_TEMPERATURE` an Klipper (0 = aus; Panda Breath 15–80 °C, DragonBreath bis 75 °C), der Slicer setzt es ohnehin mit `M141`/`M191`. paxx12 warnt: nie unbeaufsichtigt heizen, die Hauptplatine braucht zusätzliche Kühlung.
+**Kammerheizung.** Mit der paxx12 Extended Firmware oder dem Plugin von Bespok3d ist eine BIQU Panda Breath (Stock-Firmware) oder eine Panda Breath mit DragonBreath-Firmware ein Klipper-`heater_generic` (`panda_breath` / `dragonbreath`). Die Integration findet sie in Klippers Objektliste; erst dann erscheinen die Entitäten (*Kammerheizung* Temperatur, *Kammerheizung Soll*, bei DragonBreath *Kammerheizung Filter*) und der Bereich im Tab Steuerung. Das Soll geht als `SET_HEATER_TEMPERATURE` an Klipper (0 = aus; 2.7: Die Grenzen kommen aus der Konfiguration des Druckers, z. B. Panda Breath bis 80 °C mit paxx12 und bis 60 °C mit Bespok3d), der Slicer setzt es ohnehin mit `M141`/`M191`. paxx12 warnt: nie unbeaufsichtigt heizen, die Hauptplatine braucht zusätzliche Kühlung.
 
 **Kammer warm.** Benachrichtigung *Kammer hat Solltemperatur erreicht* (Ereignis `chamber_ready`, standardmäßig aus): einmal, wenn die Kammerheizung ihr Soll erreicht oder der Kammersensor das Soll der Top Cover im Modus Vorheizen oder Heiß. Ein neues Soll schaltet sie wieder scharf. Der Temperaturverlauf zeigt die Kammerheizung mit ihrem Soll.
 
@@ -138,6 +144,23 @@ Option *Ausschalten nach Leerlauf* (Minuten, 0 = aus; bis 2.5.1 in Stunden, alte
 - **Selbsttest** (*System*-Reiter oder Dienst `self_test`): Drucker und Klipper, Live-Verbindung, Firmware, freier Speicher am Drucker (Warnung unter 500 MiB; 2.4.0b4: auch der G-Code-Speicher und der Medienordner von Home Assistant mit der Zeitraffer-Sicherung – Warnung unter 2 GB oder 10 %), Moonraker-Integration (2.5.0b3: zählt nur ein Eintrag für denselben Drucker, als Hinweis), Kamera (holt ein Bild), Netzschalter/Energie/Preis-Entitäten, Benachrichtigungsdienste, Spoolman, Assist-Sätze, Medienordner. ✓ in Ordnung, ! Hinweis, ✗ Fehler.
 
 - **paxx12-Prüfung** (2.7): Antwortet `/firmware-config/` mit 502/503/504 oder gar nicht (der Dienst startet nach einem Neustart noch, paxx12 #981), bleibt die bekannte Version, und die Prüfung läuft nach 1, 2, 5, 10 und dann alle 15 Minuten erneut, statt bis zum nächsten Neustart *Dienst aus* zu zeigen.
+
+### Welche Firmware bietet was
+
+Die Integration richtet sich danach, was der Drucker anbietet, nicht nach dem Namen der Firmware.
+
+| | Snapmaker-Stock | paxx12 Extended Firmware | Stock mit Bespok3d |
+|---|---|---|---|
+| Druck, Dateien, Köpfe, Wartung, Benachrichtigungen | ✓ | ✓ | ✓ |
+| Kamera | Standbilder | live, WebRTC, RTSP, USB-Kamera | live, WebRTC, USB-Kamera (Kamera-Plugins) ¹ |
+| Touchscreen in der Karte | – | ✓ | Plugin *Remote Screen* |
+| Drucker merkt sich die Spule je Kopf | – | SpoolLink | Spoolman-Plugin ¹ |
+| Kammerheizung | – | Panda Breath, DragonBreath | Plugin *Panda Breath* ¹ |
+| WLAN-Signal, eMMC-Verschleiß, Version und Update der erweiterten Firmware | – | ✓ | – |
+
+¹ Nach dem Quelltext der Plugins gebaut, noch nicht an einem Drucker bestätigt. Rückmeldungen sind willkommen.
+
+2.7: Bespok3d wird an seinem Ordner in der Konfiguration des Druckers erkannt und unter *System → Firmware* und im Selbsttest angezeigt. Updates seiner Plugins werden nicht angezeigt.
 
 ## Statistik je Material
 
@@ -212,6 +235,8 @@ Jede Spule wird höchstens einem Kopf zugeordnet. In der Karte tippst du auf die
 - Die Historie zeigt trotzdem vorher → nachher, nach dem Druck aus Spoolman gelesen.
 
 Dasselbe gilt für jeden anderen `[spoolman]`-Abschnitt in Moonrakers Konfiguration.
+
+**Spoolman-Plugin von Bespok3d** (2.7). Auch damit merkt sich der Drucker die Spule je Kopf (vom RFID-Tag oder in Fluidd gewählt), und Moonraker bucht den Verbrauch. Die Integration übernimmt die Spule jedes Kopfes von dort, statt selbst zu raten, und bucht nicht zusätzlich ab. Die Spulenwahl in der Karte geht an den Drucker (Variable `spool_id` der Makros `T0`–`T3`), auch während eines Drucks; „Automatisch“ gibt es dann nicht. Nach dem Quelltext des Plugins gebaut, noch nicht an einem Drucker bestätigt.
 
 **Entladen und neu einlegen.** Ohne RFID-Tag vergisst der Drucker beim Entladen die Spule (mit SpoolLink setzt er `filament_spool_id` zurück). Wird der Kopf wieder beladen, bietet er seine vorherige Spule an: „Wieder #5 …?“ – ein Tipp übernimmt sie (mit SpoolLink per `SET_SPOOL_ID`). Bis dahin wird nichts gebucht und für diesen Kopf keine andere Spule geraten. Option *Letzte Spule nach dem Neu-Einlegen* (Abschnitt Spoolman): vorschlagen (Standard), automatisch setzen (nicht im Druck; falsche Spule, wenn du eine andere einlegst und das Umstellen vergisst) oder aus.
 

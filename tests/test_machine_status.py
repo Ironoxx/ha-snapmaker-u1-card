@@ -135,6 +135,22 @@ def test_machine_state_and_feeders() -> None:
     assert filament_check({**empty, "at_feeder": True, "error": "jam"}, "load") == "feeder_error"
     assert filament_check({**empty, "auto": False}, "load") == "auto_off"
     assert filament_check(None, "load") is None, "no data: never block"
+    # 2.7: TPU & co. cannot be unloaded by the printer, loading works
+    assert filament_check(f[0], "unload", True) == "soft" and filament_check(None, "unload", True) == "soft"
+    assert filament_check(empty, "unload", True) == "empty"
+    assert filament_check({**empty, "at_feeder": True}, "load", True) is None
+
+
+def test_helper_spool_ids() -> None:
+    """2.7: Bespok3d's Spoolman plugin keeps the spool in the macros T0-T3."""
+    from custom_components.snapmaker_u1_card.machine_status import HELPER_MACROS, helper_spool_ids, subscription
+    macros = [f"gcode_macro T{i}" for i in range(5)]
+    assert not any(k.startswith("gcode_macro") for k in subscription(macros)), "without the plugin: not asked for"
+    sub = subscription([*macros, *HELPER_MACROS])
+    assert [k for k in sub if k.startswith("gcode_macro")] == macros[:4] and sub["gcode_macro T0"] == ["spool_id"]
+    assert helper_spool_ids({}) is None and helper_spool_ids({"gcode_macro T0": {}}) is None
+    assert helper_spool_ids({"gcode_macro T0": {"spool_id": 5}, "gcode_macro T1": {"spool_id": ""},
+                             "gcode_macro T2": {"spool_id": "7"}, "gcode_macro T3": {"spool_id": None}}) == [5, 0, 7, 0]
 
 
 def test_machine_state_in_values() -> None:

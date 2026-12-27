@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Filament laden of ontladen",
-      "description": "Laadt of ontlaadt het filament van een kop zoals de firmware dat doet: ontladen verwarmt op de afvalpositie tot de filamenttemperatuur en trekt het terug; laden voert een filament in dat in de invoer wacht. Geblokkeerd tijdens een print.",
+      "description": "Laadt of ontlaadt het filament van een kop zoals de firmware dat doet: ontladen verwarmt op de afvalpositie tot de filamenttemperatuur en trekt het terug; laden voert een filament in dat in de invoer wacht. Geblokkeerd tijdens een print. Zacht filament (bijv. TPU) kan zo niet worden ontladen.",
       "fields": {
         "head": {
           "name": "Kop",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Koppen",
+          "description": "Meerdere koppen (1-4) na elkaar in plaats van één. Koppen waarbij het nu niet kan, worden overgeslagen."
+        },
         "action": {
           "name": "Actie",
-          "description": "load = laden, unload = ontladen."
+          "description": "load = laden, unload = ontladen, stop = stoppen na de huidige kop."
         },
         "config_entry_id": {
           "name": "Printer",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Laden",
-        "unload": "Ontladen"
+        "unload": "Ontladen",
+        "stop": "Stoppen"
       }
     },
     "live_notify_image": {

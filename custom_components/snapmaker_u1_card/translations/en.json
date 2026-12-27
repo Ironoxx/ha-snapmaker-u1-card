@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Load or unload filament",
-      "description": "Loads or unloads a head's filament the way the firmware does: unloading heats to the filament temperature at the discard position and pulls it back; loading feeds a filament waiting in the feeder. Locked during a print.",
+      "description": "Loads or unloads a head's filament the way the firmware does: unloading heats to the filament temperature at the discard position and pulls it back; loading feeds a filament waiting in the feeder. Locked during a print. Soft filament (e.g. TPU) cannot be unloaded this way.",
       "fields": {
         "head": {
           "name": "Head",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Heads",
+          "description": "Several heads (1-4) one after the other instead of a single one. Heads that cannot do it right now are skipped."
+        },
         "action": {
           "name": "Action",
-          "description": "load = load, unload = unload."
+          "description": "load = load, unload = unload, stop = stop after the current head."
         },
         "config_entry_id": {
           "name": "Printer",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Load",
-        "unload": "Unload"
+        "unload": "Unload",
+        "stop": "Stop"
       }
     },
     "live_notify_image": {

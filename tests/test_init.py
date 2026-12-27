@@ -76,6 +76,7 @@ def mock_client():
          patch(f"{API}.history", AsyncMock(return_value=HIST)), \
          patch(f"{API}.download_to", AsyncMock(side_effect=OSError("kein Netz im Test"))), \
          patch(f"{API}.cpu_count", AsyncMock(return_value=4)), \
+         patch(f"{API}.folders", AsyncMock(return_value=[])) as fold, \
          patch(f"{API}.components", AsyncMock(return_value=["file_manager", "history"])) as comps, \
          patch(f"{API}.object_list", AsyncMock(return_value=["print_task_config", "extruder", "heater_bed"])) as objs, \
          patch(f"{API}.firmware_version", AsyncMock(return_value="1.6.0")), \
@@ -86,7 +87,7 @@ def mock_client():
          patch(f"{API}.spoolman_status", AsyncMock(return_value={"spoolman_connected": True, "spool_id": None})) as sms, \
          patch(f"{API}.history_totals", AsyncMock(return_value={"total_print_time": 36000.0})):
         yield {"query": q, "download": dl, "start_print": sp, "ready": ready, "files": files, "components": comps,
-               "objects": objs, "firmware_config": fwc, "spoolman_status": sms, "disk_usage": disk}
+               "objects": objs, "firmware_config": fwc, "spoolman_status": sms, "disk_usage": disk, "folders": fold}
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:

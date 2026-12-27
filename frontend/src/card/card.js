@@ -94,6 +94,7 @@ import { HaStreamMixin } from "./hastream.js";
 import { SpoolStockMixin } from "./spoolstock.js";
 import { DisplayMixin } from "./display.js";
 import { ScanMixin } from "./scan.js";
+import { FilamentMixin } from "./filament.js";
 
 // Each mixin adds the methods of one topic. Method names are unique across
 // mixins (checked in tests), so the order only affects the prototype chain.
@@ -102,6 +103,7 @@ const MIXINS = [
   TimelapseMixin, LayerViewMixin, LayoutMixin, RenderMixin, ZoomMixin, PrintDialogMixin, CameraMixin,
   HeadDialogMixin, SafetyMixin, MachineMixin, WebrtcMixin, SettingsMixin, HaStreamMixin, SpoolStockMixin, DisplayMixin,
   ScanMixin,
+  FilamentMixin,
 ];
 const U1Base = MIXINS.reduce((Base, mixin) => mixin(Base), HTMLElement);
 

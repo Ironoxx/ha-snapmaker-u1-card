@@ -73,6 +73,8 @@ def parse_slots(ptc: dict[str, Any] | None, detect: dict[str, Any] | None = None
                 "color": color or (colors[0] if colors else None),
                 "colors": colors[: max(1, int(nums))],
                 "official": bool(_at(ptc.get("filament_official"), i, False)),
+                # 2.7: soft filament (TPU, PVA, PEBA) – the printer cannot unload it by itself
+                "soft": bool(_at(ptc.get("filament_soft"), i, False)),
                 "rfid": parse_rfid(_at((detect or {}).get("info"), i)),
             }
         )

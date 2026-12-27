@@ -56,6 +56,10 @@ class SpoolManager:
         self.just_booked: list[dict[str, Any]] = []  # for the history, picked up by the coordinator
         # paxx12 SpoolLink: spool per head from print_task_config.filament_spool_id (None = not present)
         self.printer_ids: list[int] | None = None
+        # 2.7: the same from Bespok3d's Spoolman plugin (macros T0-T3); None = not present
+        self.helper_ids: list[int] | None = None
+        # its macros exist but were not read yet: do not guess a spool meanwhile
+        self.helper_wait = False
         # Moonraker's own [spoolman] component books usage while printing (SpoolLink or by hand)
         self.external_booking = False
         # Moonraker components (``spoollink`` = paxx12 SpoolLink is enabled); None = not read yet
@@ -116,6 +120,22 @@ class SpoolManager:
         return self.printer_ids is not None and self.components is not None and "spoollink" in self.components
 
     @property
+    def helper(self) -> bool:
+        """2.7: the printer keeps the spool per head with Bespok3d's Spoolman plugin.
+
+        It brings the Moonraker component ``spoolman_proxy``, keeps the spool of each head
+        in the variable ``spool_id`` of the macros T0-T3 (read from the tag or chosen in
+        Fluidd) and makes the spool of the printing head Moonraker's active one.
+        """
+        return (not self.spoollink and self.helper_ids is not None
+                and self.components is not None and "spoolman_proxy" in self.components)
+
+    @property
+    def printer_keeps(self) -> bool:
+        """The printer is the source of truth for the spool per head (SpoolLink or Bespok3d)."""
+        return self.spoollink or self.helper
+
+    @property
     def books(self) -> bool:
         """Does this integration book usage? Not if Moonraker already does (no double booking)."""
         return self.deduct and not self.external_booking
@@ -124,14 +144,15 @@ class SpoolManager:
         """2.3: does Moonraker book this spool itself (live, every 5 s)?
 
         Moonraker's [spoolman] books only its one active spool. SpoolLink makes the
-        spool of the printing head active, so with it Moonraker books every head.
+        spool of the printing head active, so with it Moonraker books every head
+        (2.7: Bespok3d's Spoolman plugin does the same).
         Without SpoolLink only the spools that were active during the print
         (``seen``, from /server/spoolman/status); None = not known (older records):
         as before, Moonraker is assumed to book.
         """
         if not self.external_booking:
             return False
-        if self.spoollink or seen is None:
+        if self.printer_keeps or seen is None:
             return True
         return spool_id in seen
 
@@ -139,13 +160,16 @@ class SpoolManager:
         """Update the assignment per head. True = changed (save)."""
         if not self.enabled or not self.online:
             return False
-        if self.spoollink and self.printer_ids is not None:
-            # SpoolLink: the printer is the source of truth, no own guessing
+        if self.helper_wait:
+            return False
+        printer_ids = self.printer_ids if self.spoollink else self.helper_ids
+        if self.printer_keeps and printer_ids is not None:
+            # SpoolLink / Bespok3d: the printer is the source of truth, no own guessing
             known = {s["id"] for s in self.spools}
             changed = False
             for slot in slots:
                 idx = slot["index"]
-                sid = self.printer_ids[idx] if idx < len(self.printer_ids) else 0
+                sid = printer_ids[idx] if idx < len(printer_ids) else 0
                 old = self.mapping.get(str(idx)) or {}
                 if self._held.get(idx, 0) > time.monotonic() and sid != old.get("spool_id"):
                     continue  # printer has not taken over our SET_SPOOL_ID yet

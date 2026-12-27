@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Filament laden oder entladen",
-      "description": "Lädt das Filament eines Kopfes oder entlädt es, wie die Firmware selbst: Entladen heizt an der Abwurfposition auf die Filamenttemperatur und zieht es zurück; Laden zieht ein im Einzug wartendes Filament ein. Während eines Drucks gesperrt.",
+      "description": "Lädt das Filament eines Kopfes oder entlädt es, wie die Firmware selbst: Entladen heizt an der Abwurfposition auf die Filamenttemperatur und zieht es zurück; Laden zieht ein im Einzug wartendes Filament ein. Während eines Drucks gesperrt. Weiches Filament (z. B. TPU) lässt sich so nicht entladen.",
       "fields": {
         "head": {
           "name": "Kopf",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Köpfe",
+          "description": "Mehrere Köpfe (1-4) nacheinander statt eines einzelnen. Köpfe, bei denen es gerade nicht geht, werden übersprungen."
+        },
         "action": {
           "name": "Aktion",
-          "description": "load = laden, unload = entladen."
+          "description": "load = laden, unload = entladen, stop = nach dem aktuellen Kopf aufhören."
         },
         "config_entry_id": {
           "name": "Drucker",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Laden",
-        "unload": "Entladen"
+        "unload": "Entladen",
+        "stop": "Aufhören"
       }
     },
     "live_notify_image": {

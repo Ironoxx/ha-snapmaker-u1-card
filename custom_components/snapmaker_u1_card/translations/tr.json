@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Filament yükle veya boşalt",
-      "description": "Bir kafanın filamentini yazılımın yaptığı gibi yükler veya boşaltır: boşaltma, atık konumunda filament sıcaklığına ısıtır ve geri çeker; yükleme, besleyicide bekleyen filamenti içeri alır. Baskı sırasında kilitli.",
+      "description": "Bir kafanın filamentini yazılımın yaptığı gibi yükler veya boşaltır: boşaltma, atık konumunda filament sıcaklığına ısıtır ve geri çeker; yükleme, besleyicide bekleyen filamenti içeri alır. Baskı sırasında kilitli. Yumuşak filament (ör. TPU) bu şekilde boşaltılamaz.",
       "fields": {
         "head": {
           "name": "Kafa",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Kafalar",
+          "description": "Tek kafa yerine birden çok kafa (1-4) sırayla. Şu anda yapamayan kafalar atlanır."
+        },
         "action": {
           "name": "İşlem",
-          "description": "load = yükle, unload = boşalt."
+          "description": "load = yükle, unload = boşalt, stop = geçerli kafadan sonra dur."
         },
         "config_entry_id": {
           "name": "Yazıcı",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Yükle",
-        "unload": "Boşalt"
+        "unload": "Boşalt",
+        "stop": "Dur"
       }
     },
     "live_notify_image": {

@@ -1272,15 +1272,19 @@
     },
     "filament": {
       "name": "Carica o scarica filamento",
-      "description": "Carica o scarica il filamento di una testina come fa il firmware: lo scarico riscalda alla temperatura del filamento nella posizione di scarto e lo ritira; il carico fa entrare un filamento in attesa nell’alimentatore. Bloccato durante una stampa.",
+      "description": "Carica o scarica il filamento di una testina come fa il firmware: lo scarico riscalda alla temperatura del filamento nella posizione di scarto e lo ritira; il carico fa entrare un filamento in attesa nell’alimentatore. Bloccato durante una stampa. Il filamento morbido (ad es. TPU) non si può scaricare così.",
       "fields": {
         "head": {
           "name": "Testina",
           "description": "1-4."
         },
+        "heads": {
+          "name": "Testine",
+          "description": "Più testine (1-4) una dopo l’altra invece di una sola. Quelle che ora non possono vengono saltate."
+        },
         "action": {
           "name": "Azione",
-          "description": "load = carica, unload = scarica."
+          "description": "load = carica, unload = scarica, stop = ferma dopo la testina attuale."
         },
         "config_entry_id": {
           "name": "Stampante",
@@ -1631,7 +1635,8 @@
     "filament_action": {
       "options": {
         "load": "Carica",
-        "unload": "Scarica"
+        "unload": "Scarica",
+        "stop": "Ferma"
       }
     },
     "live_notify_image": {

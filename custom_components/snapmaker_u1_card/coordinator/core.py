@@ -52,6 +52,7 @@ from ..live import LiveListener
 from ..machine import (
     MESH_LOG_MAX,
     find_chamber_heater,
+    heater_limits,
     parse_bed_mesh,
     parse_chamber,
     parse_flow,
@@ -101,7 +102,7 @@ from .upkeep import UpkeepMixin
 _LOGGER = logging.getLogger(__name__)
 
 # 2.7: one-time queries after switching on, and the pause before a failed one is repeated
-BOOT_STEPS = ("firmware", "cpu", "velocity", "components", "objects")
+BOOT_STEPS = ("firmware", "cpu", "velocity", "components", "objects", "bespok3d")
 BOOT_RETRY_S = (30, 60, 120, 300, 600)
 BOOT_TRIES = 8
 
@@ -245,6 +246,10 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         # 2.4 shopping list: {"state": {spool_id: "done"|"hidden"}, "sent": [spool_id]} (todo.py)
         self.shopping: dict[str, Any] = {"state": {}, "sent": []}
         self.chamber_heater: dict[str, Any] | None = None  # Panda Breath / DragonBreath (machine.py)
+        self._heater_limits: dict[str, tuple[float, float]] = {}  # 2.7: from the printer's configuration
+        # 2.7: loading/unloading several heads: {"action", "heads": [{"head", "state", "reason"}], "running" …}
+        self.filament_job: dict[str, Any] | None = None
+        self._filament_task: asyncio.Task | None = None
 
     # ── Options ─────────────────────────────────────────────────────────────
     @property
@@ -476,6 +481,10 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             self._machine_timer = None
         if self._power_task and not self._power_task.done():
             self._power_task.cancel()
+        if self._filament_task and not self._filament_task.done():
+            # waits until the end of the firmware's batch is on its way (_run_filament_batch)
+            self._filament_task.cancel()
+            await asyncio.wait([self._filament_task], timeout=5)
         if self._archive_task and not self._archive_task.done():
             self._archive_task.cancel()
         if self._webcam_task and not self._webcam_task.done():
@@ -628,11 +637,15 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
                     self.spools.external_booking = "spoolman" in comps
                 elif step == "objects":
                     objects = await self.client.object_list()
-                    self.chamber_heater = find_chamber_heater(objects)
+                    self.chamber_heater = find_chamber_heater(objects, self._heater_limits)
                     if objects != self._objects:
                         self._objects = objects
                         self.live.extra = machine_subscription(objects)
                         self.hass.async_create_task(self.live.resubscribe(), f"{DOMAIN} resubscribe")
+                elif step == "bespok3d":
+                    # 2.7: its plugins live in a folder of the printer's configuration; its own
+                    # service (port 4269) would need an approved token
+                    self.firmware["bespok3d"] = "bespok3d" in await self.client.folders("config")
             except MoonrakerError as err:
                 _LOGGER.debug("Query %s after switching on failed, again later: %s", step, err)
                 continue
@@ -645,10 +658,16 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._boot_at = time.monotonic() + BOOT_RETRY_S[min(self._boot_tries, len(BOOT_RETRY_S)) - 1]
 
     async def _read_velocity_config(self) -> None:
-        """2.6 (#32): the configured top speed – what quiet mode "normal" restores."""
+        """2.6 (#32): the configured top speed – what quiet mode "normal" restores.
+
+        2.7: the same answer has the limits of the chamber heater.
+        """
         st = await self.client.query_objects("configfile", fields={"configfile": ("settings",)})
-        printer = ((st.get("configfile") or {}).get("settings") or {}).get("printer") or {}
-        vel = printer.get("max_velocity")
+        settings = (st.get("configfile") or {}).get("settings") or {}
+        self._heater_limits = heater_limits(settings)
+        if self.chamber_heater and self._objects:  # read later than the object list (a retry)
+            self.chamber_heater = find_chamber_heater(self._objects, self._heater_limits)
+        vel = (settings.get("printer") or {}).get("max_velocity")
         if isinstance(vel, (int, float)) and vel > 0:
             self.velocity_config = float(vel)
 
@@ -861,6 +880,7 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             except MoonrakerError as err:
                 _LOGGER.debug("Timelapses not updated: %s", err)
         await self._update_spools(data, ptc)
+        await self._check_open_batch()
         data.files = self._files
         data.all_files = self._all_files
         data.files_updated = time.time() if self._files_at else None

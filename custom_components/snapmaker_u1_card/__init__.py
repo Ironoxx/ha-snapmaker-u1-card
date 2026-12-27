@@ -239,8 +239,12 @@ TOOL_CHANGE_SCHEMA = vol.Schema({
     vol.Optional(ATTR_ENTRY): cv.string,
 })
 FILAMENT_SCHEMA = vol.Schema({
-    vol.Required("head"): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
-    vol.Required("action"): vol.In(["load", "unload"]),
+    vol.Exclusive("head", "which"): vol.All(vol.Coerce(int), vol.Range(min=1, max=4)),
+    # 2.7: several heads one after the other
+    vol.Exclusive("heads", "which"): vol.All(
+        cv.ensure_list, vol.Length(min=1), [vol.All(vol.Coerce(int), vol.Range(min=1, max=4))]),
+    # stop: after the head that is being worked on (needs no head)
+    vol.Required("action"): vol.In(["load", "unload", "stop"]),
     vol.Optional(ATTR_ENTRY): cv.string,
 })
 HEAD_MOVE_SCHEMA = vol.All(vol.Schema({
@@ -526,8 +530,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "tool_change", tool_change, schema=TOOL_CHANGE_SCHEMA)
 
     async def filament(call: ServiceCall) -> None:
-        await _coordinator(hass, call.data.get(ATTR_ENTRY)).async_filament(
-            call.data["head"] - 1, call.data["action"])
+        coord = _coordinator(hass, call.data.get(ATTR_ENTRY))
+        action = call.data["action"]
+        if action == "stop":
+            coord.stop_filament_batch()
+        elif "heads" in call.data:
+            await coord.async_filament_batch([h - 1 for h in call.data["heads"]], action)
+        elif "head" in call.data:
+            await coord.async_filament(call.data["head"] - 1, action)
+        else:
+            raise ServiceValidationError("head / heads: 1-4")
 
     hass.services.async_register(DOMAIN, "filament", filament, schema=FILAMENT_SCHEMA)
 

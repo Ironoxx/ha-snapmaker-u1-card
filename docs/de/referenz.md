@@ -160,8 +160,21 @@ data:
 action: snapmaker_u1_card.filament
 data:
   head: 2           # 1–4
-  action: unload    # unload oder load
+  action: unload    # unload, load oder stop
 ```
+
+2.7: mehrere Köpfe nacheinander mit `heads` statt `head`:
+
+```yaml
+action: snapmaker_u1_card.filament
+data:
+  heads: [1, 2, 4]
+  action: load
+```
+
+Das nutzt `AUTO_FEEDING_BATCH` der Firmware, das den nächsten Kopf schon vorheizt (ohne dieses Makro einzeln nacheinander). Köpfe, bei denen es gerade nicht geht, werden übersprungen; bleibt keiner übrig, wird der Aufruf abgelehnt. Ein Fehler beendet den Vorgang. `action: stop` hört nach dem aktuellen Kopf auf. Fortschritt: Attribut `filament_job` am Filament-Sensor (`action`, `running`, `stopping`, `error`, `heads` mit `head` 0–3, `state` waiting/running/done/skipped/error/stopped und `reason`).
+
+Weiches Filament (TPU, PVA, PEBA; `print_task_config.filament_soft`) wird bei `unload` abgelehnt.
 
 `unload` führt dieselben Schritte aus wie „Am Druckende entladen“ der Firmware: `AUTO_FEEDING EXTRUDER=<n> UNLOAD=1 STAGE=prepare` (zur Abwurfposition fahren, auf die Filamenttemperatur heizen) und danach `STAGE=doing` (zurückziehen, abschneiden, Heizung aus). `load` sendet `AUTO_FEEDING EXTRUDER=<n> LOAD=1`: Der Einzug zieht ein am Eingang wartendes Filament ein; ohne Filament oder mit ausgeschaltetem Automatik-Modus des Einzugs tut die Firmware nichts. Der Aufruf kehrt zurück, wenn der Drucker fertig ist (ein paar Minuten).
 

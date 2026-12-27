@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.e7662a30.json",
-    "fr": "fr.5ae58ae1.json",
-    "it": "it.4cf69245.json",
-    "nl": "nl.d0b69d86.json",
-    "pt": "pt.be633a8a.json",
-    "tr": "tr.7e7e1470.json",
-    "zh": "zh.eb5c9c1b.json"
+    "es": "es.d567a495.json",
+    "fr": "fr.cb0c9b41.json",
+    "it": "it.f07f3587.json",
+    "nl": "nl.61c21701.json",
+    "pt": "pt.d8d82de7.json",
+    "tr": "tr.1ca6e49c.json",
+    "zh": "zh.4cd300b7.json"
   };
 
   // frontend/src/i18n.js
@@ -242,7 +242,7 @@
     "Im Kopf ist kein Filament.": "There is no filament in the head.",
     "Basis": "base",
     "Kamerabild mit Fortschritt und Not-Halt": "camera with progress and emergency stop",
-    "Touchscreen des Druckers (paxx12)": "printer touchscreen (paxx12)",
+    "Touchscreen des Druckers (paxx12, Bespok3d)": "printer touchscreen (paxx12, Bespok3d)",
     "aktuelle Schicht, Objekte ausschließen": "current layer, exclude objects",
     "laufender oder letzter Druck mit Vorschaubild": "running or last print with preview",
     "Druckaufträge in der Warteschlange": "queued print jobs",
@@ -275,7 +275,7 @@
     "Leer = an. Zeigt in jeder Kachel die gemessene Höhe (bis 12 × 12 Messpunkte).": "Empty = on. Shows the measured height in every cell (up to 12 × 12 points).",
     "Objekte ausschließen in der Schichtansicht": "Exclude objects in the layer view",
     "Leer = an. Aus: keine Objektliste und keine Umrisse in der Schichtansicht – hilft bei Drucken mit sehr vielen Teilen.": "Empty = on. Off: no object list and no outlines in the layer view – helps with prints of very many parts.",
-    "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel der paxx12-Firmware.": "Empty = on the overview, at its real size. Only with the display mirror of the paxx12 firmware.",
+    "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.": "Empty = on the overview, at its real size. Only with the display mirror of paxx12 or Bespok3d.",
     "In der Übersicht": "On the overview",
     "Eigener Reiter": "Own tab",
     "Bereiche": "Sections",
@@ -705,13 +705,13 @@
     "zufällig": "random",
     "{n} Wände": "{n} walls",
     "Akzentfarbe": "Accent colour",
-    "WebRTC (paxx12-Firmware)": "WebRTC (paxx12 firmware)",
+    "WebRTC (paxx12, Bespok3d)": "WebRTC (paxx12, Bespok3d)",
     "Zoom zurücksetzen nach (s)": "Reset zoom after (s)",
     "Leer = 60 s ohne Bedienung, 0 = nie. Beim Verlassen der Seite oder Wegscrollen geht der Zoom immer zurück.": "Empty = 60 s without interaction, 0 = never. Leaving the page or scrolling away always resets the zoom.",
     "Leer = automatisch: WebRTC, wenn der Drucker es anbietet (weniger Verzögerung und Datenlast). Klappt keine direkte Verbindung (unterwegs ohne VPN), bleibt MJPEG.": "Empty = automatic: WebRTC when the printer offers it (less delay and data). If no direct connection works (away without VPN), MJPEG stays.",
     "Aus (MJPEG)": "Off (MJPEG)",
     "Druckerdisplay als zusätzliche Kamera": "Printer display as an additional camera",
-    "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel der paxx12-Firmware.": "The “Switch camera” button then shows the display too. Only with the display mirror of the paxx12 firmware.",
+    "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.": "The “Switch camera” button then shows the display too. Only with the display mirror of paxx12 or Bespok3d.",
     "Druckerdisplay": "Printer display",
     "Display": "Display",
     "Display bedienen": "Control the display",
@@ -788,6 +788,25 @@
     "WebRTC {n}× abgerissen": "WebRTC dropped {n}×",
     "Wie das Kamerabild auf diesem Gerät zuletzt ankam. Reißt WebRTC öfter ab, liegt es meist am WLAN oder am Kameradienst des Druckers.": "How the camera picture last reached this device. If WebRTC drops often, the cause is usually the Wi-Fi or the printer's camera service.",
     "Kein Display-Spiegel gefunden. Den Touchscreen zeigt die Karte mit paxx12s Extended Firmware oder mit Bespok3d und dessen Plugin „Remote Screen“.": `No display mirror found. The card shows the touchscreen with paxx12's Extended Firmware or with Bespok3d and its plugin "Remote Screen".`,
+    "Entladen läuft …": "Unloading …",
+    "Laden läuft …": "Loading …",
+    "Filament in mehrere Köpfe laden": "Load filament into several heads",
+    "Filament aus mehreren Köpfen entladen": "Unload filament from several heads",
+    "Filament entladen": "Unload filament",
+    "Filament laden": "Load filament",
+    "Der Reihe nach: Der Kopf fährt zur Abwurfposition, heizt auf die Filamenttemperatur und zieht das Filament zurück. Je Kopf dauert das ein paar Minuten.": "One after the other: the head moves to the discard position, heats to the filament's temperature and pulls the filament back. This takes a few minutes per head.",
+    "Der Reihe nach: Der Einzug zieht ein eingestecktes Filament ein, danach wird die Düse gespült. Je Kopf dauert das ein paar Minuten.": "One after the other: the feeder pulls in the inserted filament, then the nozzle is purged. This takes a few minutes per head.",
+    "Keine": "None",
+    "wartet": "waiting",
+    "nicht ausgeführt": "not done",
+    "übersprungen": "skipped",
+    "Hört nach diesem Kopf auf.": "Stops after this head.",
+    "Läuft weiter, auch wenn du das Fenster schließt.": "Goes on even if you close this window.",
+    "Nach diesem Kopf aufhören": "Stop after this head",
+    "Entladen fertig": "Unloading finished",
+    "Laden fertig": "Loading finished",
+    "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "The printer cannot unload soft filament (e.g. TPU) automatically – please do it by hand at the printer.",
+    "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Bespok3d's Spoolman plugin on the printer: your choice goes to the printer, which takes over the spool's filament.",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -1163,7 +1182,7 @@
   };
   var SECTION_DESC = {
     stage: "Kamerabild mit Fortschritt und Not-Halt",
-    display: "Touchscreen des Druckers (paxx12)",
+    display: "Touchscreen des Druckers (paxx12, Bespok3d)",
     layer: "aktuelle Schicht, Objekte ausschließen",
     job: "laufender oder letzter Druck mit Vorschaubild",
     queue: "Druckaufträge in der Warteschlange",
@@ -1212,7 +1231,7 @@
     camera_wake: "Kamera bei stehendem Bild wecken",
     camera_direct: "Direktstream vom Drucker",
     camera_direct_url: "Adresse des Direktstreams",
-    camera_webrtc: "WebRTC (paxx12-Firmware)",
+    camera_webrtc: "WebRTC (paxx12, Bespok3d)",
     camera_ha_stream: "Unterwegs: RTSP über Home Assistant",
     camera_zoom_reset: "Zoom zurücksetzen nach (s)",
     display_place: "Druckerdisplay",
@@ -1240,12 +1259,12 @@
     camera_webrtc: "Leer = automatisch: WebRTC, wenn der Drucker es anbietet (weniger Verzögerung und Datenlast). Klappt keine direkte Verbindung (unterwegs ohne VPN), bleibt MJPEG.",
     camera_ha_stream: "Leer = automatisch: Ist keine direkte Verbindung zum Drucker möglich (z. B. Nabu Casa), spielt Home Assistant den RTSP-Stream ab – flüssiger und viel weniger Daten als MJPEG. Nur mit RTSP (paxx12).",
     camera_zoom_reset: "Leer = 60 s ohne Bedienung, 0 = nie. Beim Verlassen der Seite oder Wegscrollen geht der Zoom immer zurück.",
-    display_place: "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel der paxx12-Firmware.",
+    display_place: "Leer = in der Übersicht, in seiner echten Größe. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.",
     mesh_values: "Leer = an. Zeigt in jeder Kachel die gemessene Höhe (bis 12 × 12 Messpunkte).",
     exclude_objects: "Leer = an. Aus: keine Objektliste und keine Umrisse in der Schichtansicht – hilft bei Drucken mit sehr vielen Teilen.",
     show: "Welche Bereiche diese Karte zeigt, in dieser Reihenfolge. Mehrere Karten lassen sich im Abschnitte-Dashboard frei anordnen.",
     alerts: "Leer = nur mit Kamera oder Druckauftrag. Für alle Meldungen an einem Ort gibt es den Bereich „Meldungen“.",
-    display_camera: "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel der paxx12-Firmware.",
+    display_camera: "Der Knopf „Kamera wechseln“ zeigt dann auch das Display. Nur mit dem Display-Spiegel von paxx12 oder Bespok3d.",
     camera_wake: "Leer = an. Bleibt das Bild stehen, schickt die Karte camera.start_monitor an den Drucker (nur solange sie sichtbar ist).",
     camera_mode: "Leer = automatisch (die Kamera-Entität der Integration erkennt Livestream oder Standbilder selbst)",
     controls_lock: "Leer = 1 min. Gesperrt sind Temperatur- und Lüfterregler, Schnellwahl, Heizungsschalter und Referenzfahrt; das Schloss öffnet sie bis zur gewählten Zeit nach der letzten Bedienung.",
@@ -2767,6 +2786,10 @@
           <ha-icon icon="mdi:printer-3d-nozzle"></ha-icon>
           <span class="panel-title">${tr("Druckköpfe")}</span>
           ${this._lockBtn()}
+          ${(() => {
+        const b = this._filBatchBtns();
+        return b ? `<div class="fil-btns">${b}</div>` : "";
+      })()}
         </div>
         <div class="heads">${cards}</div>
       </section>`;
@@ -2868,10 +2891,10 @@
           <div class="t-label">${esc([slot.type, slot.sub_type, slot.vendor].filter(Boolean).join(" ") || tr("kein Filament erkannt"))}</div></div>
           <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
         </header>
-        ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>` : slot.official ? "" : `<div class="t-label">${this._d && (this._d.printing || this._d.paused) ? tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.") : tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
+        ${sm.spoollink ? `<div class="t-label">${tr("SpoolLink im Drucker: die Wahl geht an den Drucker (SET_SPOOL_ID), er übernimmt das Filament der Spule.")}</div>` : sm.helper ? `<div class="t-label">${tr("Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.")}</div>` : slot.official ? "" : `<div class="t-label">${this._d && (this._d.printing || this._d.paused) ? tr("Es läuft ein Druck: Material und Farbe bekommt der Drucker erst danach.") : tr("Material, Hersteller und Farbe der gewählten Spule werden in den Kopf übernommen.")}</div>`}
         ${sm.online ? "" : `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:database-off"></ha-icon>${tr("Spoolman nicht erreichbar")}${sm.error ? `: ${esc(sm.error)}` : ""}</div>`}
         <div class="spool-list">
-          ${sm.spoollink ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
+          ${sm.spoollink || sm.helper ? "" : `<button type="button" class="spool-opt" data-pick="auto" aria-pressed="${!!(cur && !cur.manual)}">
             <ha-icon icon="mdi:auto-fix"></ha-icon><span class="spool-opt-text"><span>${tr("Automatisch")}</span>
             <span class="t-label">${tr("nach Material, Farbe und Hersteller")}</span></span></button>`}
           <button type="button" class="spool-opt" data-pick="0" aria-pressed="${!cur}">
@@ -3595,7 +3618,7 @@
       if (!st || st.state === "unavailable" || st.state === "unknown") return "—";
       const a = st.attributes || {};
       const paxx = a.variant === "paxx12";
-      const name = paxx ? `<span class="fw-variant">paxx12</span> ` : "";
+      const name = (paxx ? `<span class="fw-variant">paxx12</span> ` : "") + (a.bespok3d ? `<span class="fw-variant">Bespok3d</span> ` : "");
       const short = (v) => esc(String(v || "?").replace(/-[0-9a-f]{6,}$/i, ""));
       const base2 = paxx && a.paxx_version && a.base ? ` <span class="t-label">(${tr("Basis")} ${esc(String(a.base).split("_")[0])})</span>` : "";
       if (st.state === "on" && a.latest_version) {
@@ -5828,6 +5851,25 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
   .spool-scan ha-icon { --mdc-icon-size: 18px; flex: none; }
   .spool-scan:hover { outline: 1px solid var(--u1-outline); }
   .spool-scan:focus-visible { outline: 2px solid var(--u1-primary); }
+  /* 2.7: load/unload several heads – own row under the title, same width for both */
+  .panel-head .fil-btns { width: 100%; display: flex; gap: 8px; }
+  .panel-head .fil-btns button.chip.sm { flex: 1 1 0; justify-content: center; max-width: 220px; }
+  .fil-btns button[disabled] { opacity: .45; cursor: default; }
+  .fil-list { display: flex; flex-direction: column; gap: 6px; }
+  .fil-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px;
+             background: var(--u1-surface-2, color-mix(in srgb, var(--u1-on) 6%, transparent)); }
+  label.fil-row { cursor: pointer; }
+  .fil-row[data-state="blocked"] { cursor: default; }
+  .fil-row[data-state="blocked"] b, .fil-row[data-state="blocked"] .spool-dot { opacity: .5; }
+  .fil-row input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--u1-primary); }
+  .fil-what { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .fil-note { white-space: normal; }
+  .fil-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; flex: none; }
+  .fil-state ha-icon { --mdc-icon-size: 18px; }
+  .fil-row[data-state="running"] { outline: 1.5px solid var(--u1-primary); }
+  .fil-row[data-state="done"] .fil-state { color: var(--u1-ok); }
+  .fil-row[data-state="error"] .fil-state { color: var(--u1-error, var(--u1-warn)); }
+  dialog.u1fil .dlg-actions { flex-wrap: wrap; }
   .spool-later { font-size: 11px; opacity: .85; }
   .spool-line:hover { outline: 1px solid var(--u1-outline); }
   .spool-line:focus-visible { outline: 2px solid var(--u1-primary); }
@@ -6601,6 +6643,11 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
           const f = this._feed(i);
           return f ? `${f.error}${f.in_head}${f.at_feeder}${f.state}${f.auto}` : "-";
         }).join(","),
+        // 2.7: loading/unloading several heads (buttons above the heads)
+        (() => {
+          const j = this._filJob();
+          return `fj${j && j.running ? j.action : ""}${(this._slots() || []).map((s) => s && s.soft ? 1 : 0).join("")}`;
+        })(),
         d.maint ? d.maint.map((m) => `${m.key}${m.due}${m.progress}${m.done_at || ""}`).join(",") : "nom",
         d.stats ? `${d.stats.hours}|${JSON.stringify(d.stats.totals)}|${this._metric || ""}|${JSON.stringify(d.stats.materialYears)}|${this._matYear || ""}` : "nos",
         d.timelapses && d.timelapses.archive ? `${d.timelapses.archive.count}${d.timelapses.archive.busy}${d.timelapses.archive.cleanup}${d.timelapses.archive.last_backup}` : "noa",
@@ -6826,6 +6873,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       this._wireMachine(r);
       this._wireDisplay(r);
       this._wireScan(r);
+      this._wireFilament(r);
       r.querySelectorAll("[data-camswitch]").forEach((b) => b.addEventListener("click", (e) => {
         e.stopPropagation();
         this._switchCamera();
@@ -6993,6 +7041,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
       const r = this.shadowRoot.getElementById("u1card");
       if (!r || !this._d) return;
       const d = this._d;
+      this._filRefresh();
       const set = (k, v) => {
         const el = r.querySelector(`[data-su1="${k}"]`);
         if (el && el.innerHTML !== String(v)) el.innerHTML = String(v);
@@ -9203,7 +9252,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
      */
     _filamentBlocked(idx, action) {
       const f = this._feed(idx);
-      if (!f) return "";
+      const soft = action === "unload" && ((this._slots() || [])[idx] || {}).soft ? tr("Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.") : "";
+      if (!f) return soft;
       if (action === "load") {
         if (f.module === false) return tr("Kein Einzug für diesen Kopf erkannt.");
         if (f.error && f.error !== "ok") return tr("Der Einzug meldet eine Störung.");
@@ -9213,7 +9263,7 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         return "";
       }
       if (f.in_head === false && f.state !== "load_finish") return tr("Im Kopf ist kein Filament.");
-      return "";
+      return soft;
     }
     /** Load / unload buttons; the firmware's own procedure (service filament). */
     _filamentBlock(idx, locked) {
@@ -11531,6 +11581,203 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     }
   };
 
+  // frontend/src/card/filament.js
+  var STATE_ICON = {
+    waiting: "mdi:timer-sand",
+    running: "mdi:progress-clock",
+    done: "mdi:check-circle-outline",
+    error: "mdi:alert-circle-outline",
+    stopped: "mdi:minus-circle-outline",
+    skipped: "mdi:debug-step-over"
+  };
+  var FilamentMixin = (Base) => class extends Base {
+    /** Current or last job from the integration, or null. */
+    _filJob() {
+      const st = this._st(this._ents && this._ents.filaments);
+      return st && st.attributes && st.attributes.filament_job || null;
+    }
+    /** The buttons in the header of the heads; none without head states (same as in the head dialog). */
+    _filBatchBtns() {
+      const d = this._d;
+      if (!d || !(d.headStates || []).length) return "";
+      const job = this._filJob();
+      if (job && job.running) {
+        return `<button type="button" class="chip sm" data-filbatch="${esc(job.action)}" data-tone="active">
+          <ha-icon icon="mdi:progress-clock"></ha-icon><span>${job.action === "unload" ? tr("Entladen läuft …") : tr("Laden läuft …")}</span></button>`;
+      }
+      const off = d.printing || d.paused || !d.online;
+      const why = d.online ? tr("Während eines Drucks nicht möglich.") : tr("Der Drucker ist ausgeschaltet.");
+      const btn = (action, icon, label, title) => `<button type="button" class="chip sm" data-filbatch="${action}"
+          ${off ? "disabled" : ""} title="${esc(off ? why : title)}"><ha-icon icon="${icon}"></ha-icon><span>${label}</span></button>`;
+      return btn("load", "mdi:tray-arrow-down", tr("Laden"), tr("Filament in mehrere Köpfe laden")) + btn("unload", "mdi:tray-arrow-up", tr("Entladen"), tr("Filament aus mehreren Köpfen entladen"));
+    }
+    _wireFilament(root) {
+      root.querySelectorAll("[data-filbatch]").forEach((b) => b.addEventListener("click", () => this._openFilBatch(b.dataset.filbatch)));
+    }
+    _openFilBatch(action) {
+      const job = this._filJob();
+      const running = !!(job && job.running);
+      const heads = this._d && this._d.heads || [];
+      this._fil = {
+        action: running ? job.action : action,
+        // job shown in the dialog: the running one, else none until "start" is pressed
+        job: running ? job.started : null,
+        sel: new Set(heads.map((_, i) => i).filter((i) => !this._filamentBlocked(i, action))),
+        error: "",
+        busy: false
+      };
+      this._filDraw();
+    }
+    /** Called with every update of the card: only draws an open dialog, and only if something changed. */
+    _filRefresh() {
+      this._filAdopt();
+      const dlg = this._fil && this.shadowRoot.querySelector("dialog.u1fil");
+      if (!dlg || !dlg.open) return;
+      if (this._filKey() !== dlg._key) this._filDraw();
+    }
+    _filKey() {
+      const f = this._fil, d = this._d || {};
+      return JSON.stringify([
+        f.action,
+        f.job,
+        [...f.sel],
+        f.error,
+        f.busy,
+        this._filJob(),
+        !!(d.printing || d.paused),
+        !!d.online,
+        (d.heads || []).map((h, i) => [h.name, h.material, h.color, this._filamentBlocked(i, f.action)])
+      ]);
+    }
+    /** One head: colour, name, material and on the right its state or the reason why not. */
+    _filRow(i, { right = "", note = "", input = "", state = "" }) {
+      const h = this._d && this._d.heads[i] || { name: `E${i}`, color: "" };
+      const spool = this._spoolman() ? this._slotSpool(i) : null;
+      const what = [h.loaded ? h.material : tr("Leer"), spool ? `#${spool.id} ${spool.name || ""}` : ""].filter(Boolean).join(" · ");
+      return `<${input ? "label" : "div"} class="fil-row" data-filrow="${i}" data-state="${esc(state)}">
+        ${input}<span class="spool-dot" style="--fil:${esc(h.loaded ? h.color || "var(--u1-outline)" : "transparent")}"></span>
+        <span class="fil-what"><b>${esc(h.name)}</b><span class="t-label">${esc(what)}</span>
+          ${note ? `<span class="t-label fil-note">${esc(note)}</span>` : ""}</span>${right}
+      </${input ? "label" : "div"}>`;
+    }
+    _filDraw() {
+      const host = this.shadowRoot.getElementById("u1dlg");
+      if (!host || !this._fil) return;
+      let dlg = host.querySelector("dialog.u1fil");
+      if (!dlg) {
+        host.insertAdjacentHTML("beforeend", `<dialog class="u1dlg u1fil"></dialog>`);
+        dlg = host.querySelector("dialog.u1fil");
+        dlg.addEventListener("click", (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      }
+      const f = this._fil, d = this._d || {}, job = this._filJob();
+      const unload = f.action === "unload";
+      const show = job && f.job !== null && job.started === f.job ? job : null;
+      dlg.setAttribute("aria-label", unload ? tr("Filament entladen") : tr("Filament laden"));
+      const n = f.sel.size, all = (d.heads || []).map((_, i) => i).filter((i) => !this._filamentBlocked(i, f.action));
+      const locked = !!(d.printing || d.paused || !d.online);
+      const body = show ? this._filProgress(show) : `
+        <div class="fil-list">${(d.heads || []).map((_, i) => {
+        const why = this._filamentBlocked(i, f.action);
+        return this._filRow(i, {
+          note: why,
+          state: why ? "blocked" : "",
+          input: `<input type="checkbox" data-filhead="${i}" ${why || f.busy ? "disabled" : ""} ${!why && f.sel.has(i) ? "checked" : ""} />`
+        });
+      }).join("")}</div>
+        <div class="t-label">${unload ? tr("Der Reihe nach: Der Kopf fährt zur Abwurfposition, heizt auf die Filamenttemperatur und zieht das Filament zurück. Je Kopf dauert das ein paar Minuten.") : tr("Der Reihe nach: Der Einzug zieht ein eingestecktes Filament ein, danach wird die Düse gespült. Je Kopf dauert das ein paar Minuten.")}</div>
+        ${locked ? `<div class="dlg-note"><ha-icon icon="mdi:information-outline"></ha-icon>${d.online ? tr("Während eines Drucks nicht möglich.") : tr("Der Drucker ist ausgeschaltet.")}</div>` : ""}
+        ${f.error ? `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(f.error)}</div>` : ""}
+        <div class="dlg-actions">
+          ${all.length > 1 ? `<button type="button" class="outline" data-filall ${f.busy ? "disabled" : ""}>${n >= all.length ? tr("Keine") : tr("Alle")}</button>` : ""}
+          <button type="button" class="filled" data-filstart ${!n || locked || f.busy ? "disabled" : ""}>
+            <ha-icon icon="${unload ? "mdi:tray-arrow-up" : "mdi:tray-arrow-down"}"></ha-icon>${f.busy ? tr("Läuft …") : `${unload ? tr("Entladen") : tr("Laden")}${n ? ` (${n})` : ""}`}</button>
+        </div>`;
+      dlg.innerHTML = `<div class="dlg">
+        <header class="dlg-head">
+          <div class="dlg-title">${unload ? tr("Filament entladen") : tr("Filament laden")}</div>
+          <button type="button" class="icon outline" data-close style="margin-left:auto" aria-label="${tr("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
+        </header>${body}</div>`;
+      dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+      dlg.querySelectorAll("[data-filhead]").forEach((c) => c.addEventListener("change", () => {
+        const i = Number(c.dataset.filhead);
+        if (c.checked) f.sel.add(i);
+        else f.sel.delete(i);
+        this._filDraw();
+      }));
+      const on = (sel, fn) => {
+        const b = dlg.querySelector(sel);
+        if (b) b.addEventListener("click", fn);
+      };
+      on("[data-filall]", () => {
+        f.sel = new Set(n >= all.length ? [] : all);
+        this._filDraw();
+      });
+      on("[data-filstart]", () => this._filStart());
+      on("[data-filstop]", () => this._filStop());
+      dlg._key = this._filKey();
+      this._showDialog(dlg);
+    }
+    /** Progress per head while the job runs and its result afterwards. */
+    _filProgress(job) {
+      const text = {
+        waiting: tr("wartet"),
+        running: tr("Läuft …"),
+        done: tr("fertig"),
+        error: tr("Fehler"),
+        stopped: tr("nicht ausgeführt"),
+        skipped: tr("übersprungen")
+      };
+      return `<div class="fil-list">${job.heads.map((h) => this._filRow(h.head, {
+        state: h.state,
+        right: `<span class="fil-state"><ha-icon icon="${STATE_ICON[h.state] || STATE_ICON.waiting}"></ha-icon>${esc(text[h.state] || h.state)}</span>`
+      })).join("")}</div>
+        ${job.error ? `<div class="dlg-note" data-tone="error"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(job.error)}</div>` : ""}
+        ${job.running ? `<div class="t-label">${job.stopping ? tr("Hört nach diesem Kopf auf.") : tr("Läuft weiter, auch wenn du das Fenster schließt.")}</div>` : ""}
+        <div class="dlg-actions">
+          ${job.running ? `<button type="button" class="outline" data-filstop ${job.stopping ? "disabled" : ""}><ha-icon icon="mdi:stop-circle-outline"></ha-icon>${tr("Nach diesem Kopf aufhören")}</button>` : ""}
+          <button type="button" class="${job.running ? "outline" : "filled"}" data-close>${tr("Schließen")}</button>
+        </div>`;
+    }
+    async _filStart() {
+      const f = this._fil;
+      const before = (this._filJob() || {}).started;
+      const heads = [...f.sel].filter((i) => !this._filamentBlocked(i, f.action)).sort().map((i) => i + 1);
+      if (!heads.length) return;
+      f.busy = true;
+      f.error = "";
+      f.waitFor = before === void 0 ? null : before;
+      this._filDraw();
+      try {
+        await this._hass.callService(DOMAIN, "filament", { heads, action: f.action, ...this._entryData() }, void 0, false);
+        const open = this.shadowRoot.querySelector("dialog.u1fil");
+        if (!open || !open.open) this._toast(f.action === "unload" ? tr("Entladen fertig") : tr("Laden fertig"));
+      } catch (err) {
+        f.error = err && (err.message || err.error) || String(err);
+        const open = this.shadowRoot.querySelector("dialog.u1fil");
+        if (!open || !open.open) this._toast(f.error);
+      }
+      f.busy = false;
+      this._filRefresh();
+    }
+    async _filStop() {
+      try {
+        await this._hass.callService(DOMAIN, "filament", { action: "stop", ...this._entryData() }, void 0, false);
+      } catch (err) {
+        this._toast(err && (err.message || err.error) || String(err));
+      }
+    }
+    /** The job that belongs to our own "start" has appeared: show its progress. */
+    _filAdopt() {
+      const f = this._fil, job = this._filJob();
+      if (f && f.job === null && f.waitFor !== void 0 && job && job.started !== f.waitFor) {
+        f.job = job.started;
+        delete f.waitFor;
+      }
+    }
+  };
+
   // frontend/src/card/card.js
   var MIXINS = [
     StateMixin,
@@ -11555,7 +11802,8 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
     HaStreamMixin,
     SpoolStockMixin,
     DisplayMixin,
-    ScanMixin
+    ScanMixin,
+    FilamentMixin
   ];
   var U1Base = MIXINS.reduce((Base, mixin) => mixin(Base), HTMLElement);
   var SnapmakerU1Card = class extends U1Base {

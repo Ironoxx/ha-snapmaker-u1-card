@@ -21,7 +21,7 @@ Eine Integration für den Snapmaker U1 in Home Assistant, mit eigener Dashboard-
 - Alle Werte live vom Drucker: Temperaturen, Lüfter, Licht, Achsen, MCU- und CPU-Last
 - Volle Steuerung: Pause, Abbrechen, Not-Halt, Referenzfahrt, Temperaturen, Lüfter, Geschwindigkeit, Flussrate, Leisemodus für Drucke über Nacht
 - Temperaturverlauf für Köpfe, Bett, Innenraum, Schrittmotortreiber und CPU
-- Bed-Mesh-Heatmap, G-Code-Konsole, Köpfe aufnehmen und ablegen, Top-Cover-Modus und Kammerheizung
+- Bed-Mesh-Heatmap, G-Code-Konsole, Köpfe aufnehmen und ablegen, mehrere Köpfe auf einmal laden oder entladen, Top-Cover-Modus und Kammerheizung
 
 **Kamera**
 - Zu Hause WebRTC, unterwegs (Nabu Casa) RTSP über Home Assistant, sonst MJPEG oder Standbilder, auch mit der Kamera der Stock-Firmware

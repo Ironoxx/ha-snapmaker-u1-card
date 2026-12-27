@@ -4,6 +4,42 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.0b5
+
+Beta. Load or unload several heads in one go, and better support for Bespok3d next to paxx12. Nothing polls the printer more often.
+
+**Loading and unloading**
+- **Several heads in one go**: *Load* and *Unload* above the heads open a list of all four heads, like on the printer's display. What works now is preselected, the rest is greyed with the reason. The next head already heats up while the current one is done. Progress per head, *Stop after this head*, and it goes on if you close the dialog. If something goes wrong at a head, the remaining ones are not touched. Not during a print.
+- **TPU is no longer offered for unloading**: the printer cannot unload soft filament (TPU, PVA, PEBA) automatically, but the card's button in the head dialog let you try. Loading works as before.
+- Service `filament`: `heads: [1, 3]` for several heads and `action: stop`.
+
+**Bespok3d**
+- **Its Spoolman plugin is recognised**: the spool per head comes from the printer, as with SpoolLink. Before, the integration made its own guess, and if that differed, the usage was booked on a second spool as well.
+- **Panda Breath**: the limits come from the printer's configuration (60 °C with Bespok3d, 80 °C with paxx12). Before, the card offered up to 80 °C everywhere.
+- Shown under *System → Firmware* and in the self test. The documentation has an overview of what works with which firmware.
+- Built from the plugins' source code, not tested on a printer with Bespok3d yet. Nothing changes with paxx12.
+
+Please check: unloading and loading two or more heads, one of them with TPU; with Bespok3d the spool per head, its booking and the chamber heater.
+
+### Deutsch
+
+Beta. Mehrere Köpfe auf einmal laden oder entladen und bessere Unterstützung für Bespok3d neben paxx12. Nichts fragt den Drucker öfter ab.
+
+**Laden und Entladen**
+- **Mehrere Köpfe auf einmal**: *Laden* und *Entladen* über den Köpfen öffnen eine Liste mit allen vier Köpfen, wie am Display des Druckers. Was gerade geht, ist vorausgewählt, der Rest ist grau mit dem Grund. Der nächste Kopf heizt schon vor, während der aktuelle dran ist. Fortschritt je Kopf, *Nach diesem Kopf aufhören*, und es läuft weiter, wenn du den Dialog schließt. Klappt es an einem Kopf nicht, werden die übrigen nicht mehr angefasst. Nicht während eines Drucks.
+- **TPU wird beim Entladen nicht mehr angeboten**: Weiches Filament (TPU, PVA, PEBA) kann der Drucker nicht automatisch entladen, der Knopf im Kopf-Dialog der Karte ließ es trotzdem zu. Laden geht wie bisher.
+- Dienst `filament`: `heads: [1, 3]` für mehrere Köpfe und `action: stop`.
+
+**Bespok3d**
+- **Sein Spoolman-Plugin wird erkannt**: Die Spule je Kopf kommt vom Drucker, wie bei SpoolLink. Vorher riet die Integration selbst, und wenn das abwich, wurde der Verbrauch zusätzlich auf eine zweite Spule gebucht.
+- **Panda Breath**: Die Grenzen kommen aus der Konfiguration des Druckers (60 °C mit Bespok3d, 80 °C mit paxx12). Vorher bot die Karte überall bis 80 °C an.
+- Wird unter *System → Firmware* und im Selbsttest angezeigt. In der Dokumentation steht eine Übersicht, was mit welcher Firmware geht.
+- Nach dem Quelltext der Plugins gebaut, noch nicht an einem Drucker mit Bespok3d getestet. Mit paxx12 ändert sich nichts.
+
+Bitte prüfen: zwei oder mehr Köpfe entladen und laden, einer davon mit TPU; mit Bespok3d die Spule je Kopf, die Buchung und die Kammerheizung.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.7.0b4
 
 Beta. Scan spool labels with the Home Assistant app, the touchscreen with Bespok3d, and another fix for the progress notification that stayed after the print. Nothing polls the printer more often.

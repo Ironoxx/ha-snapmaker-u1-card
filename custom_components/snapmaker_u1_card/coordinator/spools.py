@@ -23,6 +23,7 @@ from ..i18n import tr
 from ..jobs import (
     original_file,
 )
+from ..machine_status import HELPER_MACROS, helper_spool_ids
 from ..parsing import (
     ACTIVE_PRINT_STATES,
     describe_file,
@@ -47,6 +48,10 @@ class SpoolMixin:
         mgr = self.spools
         ids = ptc.get("filament_spool_id")
         mgr.printer_ids = [int(x) if isinstance(x, (int, float)) else 0 for x in ids] if isinstance(ids, list) else None
+        # 2.7: Bespok3d's Spoolman plugin; its macros are part of the same poll
+        mgr.helper_ids = helper_spool_ids(self._poll_status)
+        mgr.helper_wait = (mgr.helper_ids is None and not mgr.spoollink and "spoolman_proxy" in (mgr.components or ())
+                           and set(self._objects or ()).issuperset(HELPER_MACROS))
         mgr.keep_last = self._restore_mode() != "off"
         if mgr.enabled:
             if mgr.due(SPOOLMAN_INTERVAL_S):
@@ -82,7 +87,7 @@ class SpoolMixin:
                     if key not in start and sid:
                         start[key] = mgr.remaining(sid)
                 # 2.3: which spools Moonraker books itself (its active spool), without SpoolLink
-                if mgr.external_booking and not mgr.spoollink:
+                if mgr.external_booking and not mgr.printer_keeps:
                     await self._note_moonraker_spool(active)
         data.spoolman = self._spoolman_data(data.slots)
 
@@ -274,6 +279,8 @@ class SpoolMixin:
             "books": mgr.books,
             "external_booking": mgr.external_booking,
             "spoollink": mgr.spoollink,
+            # 2.7: Bespok3d's Spoolman plugin keeps the spool per head
+            "helper": mgr.helper,
             "pending": [dict(q) for q in mgr.queue],
             "slots": {str(s["index"]): mgr.slot_info(s["index"]) for s in slots},
             # 2.7 (#43): heads whose filament is written after the print
@@ -290,8 +297,8 @@ class SpoolMixin:
         """Service: assign a spool to a head manually or go back to automatic."""
         if not self.spools.enabled:
             raise HomeAssistantError(tr(self.hass, "Spoolman ist nicht eingerichtet.", "Spoolman is not set up."))
-        if self.spools.spoollink:
-            await self._set_spool_spoollink(slot_index, spool_id, automatic)
+        if self.spools.printer_keeps:
+            await self._set_spool_printer(slot_index, spool_id, automatic)
             self.spools.forget_last(slot_index)
             return
         slots = (self.data or self._prev).slots
@@ -319,34 +326,54 @@ class SpoolMixin:
             await self._load_spool_filament(slot, self.spools.spool(spool_id))
 
     async def _push_spoollink(self) -> None:
-        """Hand spools chosen before SpoolLink was enabled to the printer, once each."""
+        """Hand spools chosen before SpoolLink (or Bespok3d's plugin) was enabled to the printer, once each."""
         mgr = self.spools
         for idx, sid in sorted(mgr.to_push.items()):
             try:
-                await self.client.gcode(f"SET_SPOOL_ID CHANNEL={int(idx)} SPOOL_ID={int(sid)}")
-                _LOGGER.info("SpoolLink: spool %s handed to head %s", sid, idx + 1)
+                await self.client.gcode(self._spool_gcode(idx, sid))
+                _LOGGER.info("Spool %s handed to the printer for head %s", sid, idx + 1)
                 # show it right away; the printer confirms with filament_spool_id
                 mgr.mapping[str(idx)] = {**(mgr.mapping.get(str(idx)) or {}), "spool_id": sid, "manual": True,
                                          "source": "printer"}
                 mgr.hold(idx)
             except MoonrakerError as err:
-                _LOGGER.warning("SpoolLink: spool %s for head %s refused: %s", sid, idx + 1, err)
+                _LOGGER.warning("Printer refused spool %s for head %s: %s", sid, idx + 1, err)
                 mgr.mapping[str(idx)] = {"spool_id": None, "manual": True, "source": "printer"}
         mgr.to_push.clear()
         self._save()
 
-    async def _set_spool_spoollink(self, slot_index: int, spool_id: int | None, automatic: bool) -> None:
-        """paxx12 SpoolLink: the printer keeps the spool per head and applies its filament itself."""
+    def _spool_gcode(self, slot_index: int, spool_id: int | None) -> str:
+        """Tell the printer the spool of a head (0-3); None = no spool."""
+        if self.spools.helper:
+            # Bespok3d's plugin watches this variable (Fluidd's own way to choose a spool)
+            return f"SET_GCODE_VARIABLE MACRO=T{int(slot_index)} VARIABLE=spool_id VALUE={int(spool_id) if spool_id else None}"
+        return f"SET_SPOOL_ID CHANNEL={int(slot_index)} SPOOL_ID={int(spool_id or 0)}"
+
+    async def _set_spool_printer(self, slot_index: int, spool_id: int | None, automatic: bool) -> None:
+        """SpoolLink / Bespok3d: the printer keeps the spool per head and applies its filament itself."""
+        helper = self.spools.helper
+        if automatic and helper:
+            raise HomeAssistantError(tr(
+                self.hass, "Mit dem Spoolman-Plugin von Bespok3d legt der Drucker die Spule fest – bitte eine Spule wählen oder „Keine Spule“.",
+                "With Bespok3d's Spoolman plugin the printer keeps the spool – choose a spool or \"No spool\"."))
         if automatic:
             raise HomeAssistantError(tr(
                 self.hass, "Mit SpoolLink legt der Drucker die Spule fest – bitte eine Spule wählen oder „Keine Spule“.",
                 "With SpoolLink the printer keeps the spool – choose a spool or \"No spool\"."))
-        if spool_id and self.current_print_state() in ACTIVE_PRINT_STATES:
+        # Bespok3d's plugin takes a change during a print too (it writes the filament afterwards)
+        if spool_id and not helper and self.current_print_state() in ACTIVE_PRINT_STATES:
             raise HomeAssistantError(tr(
                 self.hass, "Spule kann während eines Drucks nicht gewechselt werden.",
                 "The spool cannot be changed during a print."))
-        await self._run_gcode(f"SET_SPOOL_ID CHANNEL={int(slot_index)} SPOOL_ID={int(spool_id or 0)}")
-        # Show the choice right away; SpoolLink confirms it with filament_spool_id a moment later
+        if helper and spool_id:
+            # A spool sits in only one head: release it elsewhere first
+            for idx, sid in self.spools.assigned().items():
+                if idx != slot_index and sid == spool_id:
+                    await self._run_gcode(self._spool_gcode(idx, None))
+                    self.spools.mapping[str(idx)] = {**self.spools.mapping[str(idx)], "spool_id": None}
+                    self.spools.hold(idx)
+        await self._run_gcode(self._spool_gcode(slot_index, spool_id))
+        # Show the choice right away; the printer confirms it with the next poll
         self.spools.mapping[str(slot_index)] = {**(self.spools.mapping.get(str(slot_index)) or {}),
                                                 "spool_id": spool_id or None, "manual": True, "source": "printer"}
         self.spools.hold(slot_index)
@@ -399,7 +426,7 @@ class SpoolMixin:
         for idx, sid in mgr.assigned().items():
             if sid == spool_id:
                 return idx
-        for idx, sid in enumerate(mgr.printer_ids or []):
+        for idx, sid in enumerate((mgr.helper_ids if mgr.helper else mgr.printer_ids) or []):
             if sid == spool_id:
                 return idx
         return None

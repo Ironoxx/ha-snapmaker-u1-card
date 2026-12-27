@@ -71,6 +71,12 @@ The integration subscribes to `print_stats`, `toolhead`, `virtual_sdcard` and `e
 
 **Print details** (2.4.0b4). Tapping a history entry opens its details: result photo (or the file's preview, switchable), result and message, end, duration, filament with the spools and their grams, energy, cost, tool changes, options – with *Print again*, *Timelapse* (the video with the same name recorded around the end, backup first) and *Photo* (download). Tapping the picture enlarges it.
 
+## Loading and unloading several heads
+
+2.7: *Load* and *Unload* above the heads open a list of all four heads, like on the printer's display. What works right now is preselected; the rest is greyed with the reason (no filament at the feeder, head empty …). The heads are done one after the other, the next one already heats up meanwhile. The dialog shows the progress per head. It goes on in Home Assistant if you close it; *Stop after this head* ends it. If something goes wrong at a head, the remaining ones are not touched. Not during a print.
+
+**TPU:** the printer cannot unload soft filament (TPU, PVA, PEBA) automatically. These heads are locked for unloading, also in the head's own dialog and in the service; loading works. The printer knows it from the material set for the head.
+
 ## Bed mesh, flow, top cover and chamber heater
 
 **Bed mesh.** The card shows the probed points of the mesh Klipper has loaded (`bed_mesh.probed_matrix`) as a heatmap: red above, blue below zero, the front of the printer at the bottom. The mesh is created when a print starts with bed leveling; without one the card says so.
@@ -81,7 +87,7 @@ The integration subscribes to `print_stats`, `toolhead`, `virtual_sdcard` and `e
 
 **Top cover.** The optional cover is the firmware's `purifier`. Whether one is plugged in is reported by the printer (`power_detected`); only then do the entities and the panel appear. The firmware sets the chamber mode from the material at print start and keeps adjusting the fans during the print; the sliders set exhaust and circulation fan by hand (`SET_PURIFIER`). The mode can also be chosen in the card or with the select entity: *idle*, *cool* (exhaust until the chamber is below the target), *preheat* and *hot* (circulation keeps the heat), with the chamber target next to it (`SET_PURIFIER_MODE MODE=… DESIRE_TEMP=…`). Filter runtime counts the hours of the circulation fan; the maintenance item *Replace the air filter* counts these real filter hours, not print hours. *Not yet tested on a printer with a cover – feedback welcome (diagnostics file).*
 
-**Chamber heater.** With the paxx12 Extended Firmware a BIQU Panda Breath (stock firmware) or a Panda Breath with DragonBreath firmware is a Klipper `heater_generic` (`panda_breath` / `dragonbreath`). The integration finds it in Klipper's object list; only then do the entities (*Chamber heater* temperature, *Chamber heater target*, for DragonBreath *Chamber heater filter*) and the panel in the control tab appear. The target goes to Klipper as `SET_HEATER_TEMPERATURE` (0 = off; Panda Breath 15–80 °C, DragonBreath up to 75 °C), the slicer sets it with `M141`/`M191` anyway. paxx12 warns: never heat unattended, the mainboard needs extra cooling.
+**Chamber heater.** With the paxx12 Extended Firmware or Bespok3d's plugin a BIQU Panda Breath (stock firmware) or a Panda Breath with DragonBreath firmware is a Klipper `heater_generic` (`panda_breath` / `dragonbreath`). The integration finds it in Klipper's object list; only then do the entities (*Chamber heater* temperature, *Chamber heater target*, for DragonBreath *Chamber heater filter*) and the panel in the control tab appear. The target goes to Klipper as `SET_HEATER_TEMPERATURE` (0 = off; 2.7: the limits come from the printer's configuration, e.g. Panda Breath up to 80 °C with paxx12 and 60 °C with Bespok3d), the slicer sets it with `M141`/`M191` anyway. paxx12 warns: never heat unattended, the mainboard needs extra cooling.
 
 **Chamber warm.** Notification *Chamber reached its target* (event `chamber_ready`, off by default): once when the chamber heater reaches its target, or the chamber sensor reaches the top cover's target in preheat or hot mode. A new target arms it again. The temperature chart shows the chamber heater with its target.
 
@@ -138,6 +144,23 @@ Option *Switch off after idle* (minutes, 0 = off; hours up to 2.5.1, old values 
 - **Self test** (*System* tab or service `self_test`): printer and Klipper, live connection, firmware, free space on the printer (warning below 500 MiB; 2.4.0b4: also the G-code storage and Home Assistant's media folder with the timelapse backup – warning below 2 GB or 10 %), Moonraker integration (2.5.0b3: only an entry for the same printer counts, as a note), camera (fetches an image), power switch/energy/price entities, notification services, Spoolman, Assist sentences, media folder. ✓ fine, ! note, ✗ error.
 
 - **paxx12 check** (2.7): if `/firmware-config/` answers 502/503/504 or not at all (the service is still starting after a boot, paxx12 #981), the known version stays and the check runs again after 1, 2, 5, 10 and then every 15 minutes, instead of showing *service off* until the next restart.
+
+### Which firmware offers what
+
+The integration goes by what the printer offers, not by the firmware's name.
+
+| | Snapmaker stock | paxx12 Extended Firmware | Stock with Bespok3d |
+|---|---|---|---|
+| Print, files, heads, maintenance, notifications | ✓ | ✓ | ✓ |
+| Camera | still images | live, WebRTC, RTSP, USB camera | live, WebRTC, USB camera (its camera plugins) ¹ |
+| Touchscreen in the card | – | ✓ | plugin *Remote Screen* |
+| Spool per head kept by the printer | – | SpoolLink | its Spoolman plugin ¹ |
+| Chamber heater | – | Panda Breath, DragonBreath | plugin *Panda Breath* ¹ |
+| WLAN signal, eMMC wear, version and update of the extended firmware | – | ✓ | – |
+
+¹ Built from the plugins' source code, not yet confirmed on a printer. Feedback is welcome.
+
+2.7: Bespok3d is recognised by its folder in the printer's configuration and shown under *System → Firmware* and in the self test. Updates of its plugins are not shown.
 
 ## Statistics per material
 
@@ -212,6 +235,8 @@ Each spool is assigned to at most one head. In the card, tap the spool row of a 
 - The history still shows before → after, read back from Spoolman after the print.
 
 The same applies to any other `[spoolman]` section in Moonraker's configuration.
+
+**Bespok3d's Spoolman plugin** (2.7). It keeps the spool per head on the printer too (from the RFID tag or chosen in Fluidd) and Moonraker books the usage. The integration takes the spool of each head from there instead of guessing its own, and does not book as well. Choosing a spool in the card goes to the printer (variable `spool_id` of the macros `T0`–`T3`), also during a print; there is no *Automatic* then. Built from the plugin's source code, not yet confirmed on a printer.
 
 **Unloading and reloading.** Without an RFID tag the printer forgets the spool when the filament is unloaded (with SpoolLink it clears `filament_spool_id`). When the head is loaded again, it offers its previous spool: "Use #5 … again?" – one tap restores it (with SpoolLink via `SET_SPOOL_ID`). Until then nothing is booked and no other spool is guessed for that head. Option *Last spool after reloading a head* (Spoolman section): offer (default), set automatically (not during a print; wrong spool if you load a different one and forget to change it), or off.
 
