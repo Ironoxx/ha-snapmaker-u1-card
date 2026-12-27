@@ -263,12 +263,14 @@ Please reload the dashboard once. All details: [release notes]({GITHUB}/releases
 - **Infos im Kamerabild** der Benachrichtigungen (Option): Fortschritt, Schicht, Ende, Temperaturen, nächste Pause
 - **Browser-Benachrichtigungen** über die HTML5-Integration, mit Kamerabild und Knöpfen
 - **Pausengrund** in Benachrichtigung und Karte (z. B. Fremdkörper auf dem Bett)
-- **Mehrere Köpfe laden oder entladen** in einem Rutsch, wie am Display
+- **Mehrere Köpfe laden oder entladen** in einem Rutsch, wie am Display; TPU ist beim Entladen gesperrt, weil der Drucker das nicht automatisch kann
 - **Spulenetikett scannen** mit der Home-Assistant-App und die Spule einem Kopf zuordnen (Spoolman)
 - **Bespok3d:** Touchscreen in der Karte, Spule je Kopf aus seinem Spoolman-Plugin, Kammerheizung mit den richtigen Grenzen
 - **Dateisuche wie im Explorer**, **Zeitraffer-Download am Handy** und der Druckdialog nach „Nochmal drucken“ behoben
 
 Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/releases/tag/v2.7.0)
+
+🎉 **Danke für 2026!** An alle, die die Karte nutzen, testen, Fehler melden, Ideen schicken, übersetzen, mitbauen oder einen Kaffee ausgeben: Ohne euch gäbe es sie so nicht. Kommt gut ins neue Jahr – auf viele erfolgreiche Drucke 2027!
 
 ⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
         "en": ("Snapmaker U1 Card 2.7 – what's new", f"""- **Plan by end time:** "Done at approx." in the print dialog – the start follows from the slicer time and the start sequence (bed leveling, flow calibration per head), learned from your prints
@@ -277,12 +279,14 @@ Bitte das Dashboard einmal neu laden. Alle Details: [Versionshinweise]({GITHUB}/
 - **Figures in the camera image** of notifications (option): progress, layer, end, temperatures, next pause
 - **Browser notifications** over the HTML5 integration, with camera image and buttons
 - **Pause reason** in the notification and the card (e.g. foreign object on the bed)
-- **Load or unload several heads** in one go, like on the display
+- **Load or unload several heads** in one go, like on the display; TPU is locked for unloading, as the printer cannot do that automatically
 - **Scan a spool label** with the Home Assistant app and put the spool in a head (Spoolman)
 - **Bespok3d:** touchscreen in the card, spool per head from its Spoolman plugin, chamber heater with the right limits
 - **File search like a file explorer**, **timelapse download on the phone** and the print dialog after "Print again" fixed
 
 Please reload the dashboard once. All details: [release notes]({GITHUB}/releases/tag/v2.7.0)
+
+🎉 **Thank you for 2026!** To everyone who uses the card, tests, reports bugs, sends ideas, translates, contributes or buys a coffee: it would not be what it is without you. Have a great start into the new year – here's to many successful prints in 2027!
 
 ⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
     },
@@ -308,7 +312,23 @@ Thanks to everyone who tested, reported bugs and contributed!
 
 ⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
     },
+    "thanks_2026": {
+        "de": ("Danke für 2026! 🎉", f"""Snapmaker U1 Card 2.7 ist fertig – danke fürs Testen der Betas!
+
+Danke auch an alle, die die Karte nutzen, Fehler melden, Ideen schicken, übersetzen, mitbauen oder einen Kaffee ausgeben: Ohne euch gäbe es sie so nicht. Kommt gut ins neue Jahr – auf viele erfolgreiche Drucke 2027!
+
+⭐ [Projekt auf GitHub]({GITHUB}) · ☕ [Kaffee auf Ko-fi]({KOFI})"""),
+        "en": ("Thank you for 2026! 🎉", f"""Snapmaker U1 Card 2.7 is finished – thanks for testing the betas!
+
+Thanks as well to everyone who uses the card, reports bugs, sends ideas, translates, contributes or buys a coffee: it would not be what it is without you. Have a great start into the new year – here's to many successful prints in 2027!
+
+⭐ [Project on GitHub]({GITHUB}) · ☕ [Coffee on Ko-fi]({KOFI})"""),
+    },
 }
+
+# News that is also part of a version's "what's new": only for those who have seen that
+# one already (beta testers), so nobody gets it twice – and not with later versions.
+PART_OF: dict[str, str] = {"thanks_2026": "2.7"}
 
 
 def minor(version: str) -> str:
@@ -337,6 +357,8 @@ async def async_show(hass: HomeAssistant, entry_created: object | None, version:
         persistent_notification.async_create(hass, message, title=title, notification_id=f"{DOMAIN}_whats_new_{current}")
         shown = True
     for key in pending:
+        if key in PART_OF and (texts or current != PART_OF[key]):
+            continue
         title, message = ANNOUNCEMENTS[key][lang]
         persistent_notification.async_create(hass, message, title=title, notification_id=f"{DOMAIN}_news_{key}")
         shown = True

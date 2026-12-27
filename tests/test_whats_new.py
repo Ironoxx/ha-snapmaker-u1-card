@@ -75,7 +75,7 @@ async def test_announcement_once_and_not_on_fresh_install(hass: HomeAssistant) -
         assert await wn.async_show(hass, old, "2.1.4") is False
         assert len(shown) == 1
         # the next minor version still gets its what's new (announcement not repeated)
-        assert (await wn.Store(hass, 1, wn.STORE_KEY).async_load())["announced"] == ["hacs_default"]
+        assert (await wn.Store(hass, 1, wn.STORE_KEY).async_load())["announced"].count("hacs_default") == 1
         # fresh install: neither, but both remembered
         await wn.Store(hass, 1, wn.STORE_KEY).async_save({})
         shown.clear()
@@ -100,3 +100,33 @@ async def test_setup_checks_once(hass: HomeAssistant, mock_client) -> None:
     finally:
         wn.async_show = orig
     assert len(calls) == 1
+
+
+async def test_thanks_2026_exactly_once(hass: HomeAssistant) -> None:
+    """2.7: the thanks is part of "what's new"; beta testers, who saw that one already, get it on its own."""
+    from homeassistant.components import persistent_notification as pn
+    shown = []
+    orig = pn.async_create
+    pn.async_create = lambda h, msg, title=None, notification_id=None: shown.append((notification_id, msg))
+    store, old = wn.Store(hass, 1, wn.STORE_KEY), dt_util.utcnow() - timedelta(days=30)
+    hass.config.language = "de"
+    try:
+        # from 2.6: one notification with both
+        await store.async_save({"seen": "2.6", "announced": ["hacs_default"]})
+        assert await wn.async_show(hass, old, "2.7.0") is True
+        assert [n for n, _ in shown] == ["snapmaker_u1_card_whats_new_2.7"]
+        assert "Danke für 2026" in shown[0][1] and "2027" in shown[0][1]
+        assert await wn.async_show(hass, old, "2.7.1") is False
+        # from a 2.7 beta: only the thanks, once
+        shown.clear()
+        await store.async_save({"seen": "2.7", "announced": ["hacs_default"]})
+        assert await wn.async_show(hass, old, "2.7.0") is True
+        assert [n for n, _ in shown] == ["snapmaker_u1_card_news_thanks_2026"] and "2027" in shown[0][1]
+        assert await wn.async_show(hass, old, "2.7.0") is False
+        # skipped 2.7: no late new year's greetings
+        shown.clear()
+        await store.async_save({"seen": "2.6", "announced": ["hacs_default"]})
+        await wn.async_show(hass, old, "2.8.0")
+        assert "snapmaker_u1_card_news_thanks_2026" not in [n for n, _ in shown]
+    finally:
+        pn.async_create = orig
