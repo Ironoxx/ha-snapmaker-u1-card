@@ -717,6 +717,7 @@ export const EN = {
   "Laden fertig": "Loading finished",
   "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "The printer cannot unload soft filament (e.g. TPU) automatically – please do it by hand at the printer.",
   "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Bespok3d's Spoolman plugin on the printer: your choice goes to the printer, which takes over the spool's filament.",
+  "Schon entladen – das Filament kann herausgezogen werden.": "Already unloaded – the filament can be pulled out.",
   "Schicht": "Layer",
   "Schließen": "Close",
   "Seit Wartung (max.)": "Since maintenance (max.)",

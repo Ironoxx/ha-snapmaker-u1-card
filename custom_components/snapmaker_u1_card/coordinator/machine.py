@@ -38,6 +38,7 @@ from ..machine_status import (
     CommandError,
     feeders,
     filament_check,
+    filament_unloaded,
     set_gcode,
     switch_gcode,
 )
@@ -59,6 +60,8 @@ FILAMENT_REASONS = {
     "loaded": ("Im Kopf ist schon Filament.", "There is already filament in the head."),
     "no_filament": ("Am Einzug steckt kein Filament.", "There is no filament at the feeder."),
     "empty": ("Im Kopf ist kein Filament.", "There is no filament in the head."),
+    "unloaded": ("Schon entladen – das Filament kann herausgezogen werden.",
+                 "Already unloaded – the filament can be pulled out."),
     # 2.7: TPU, PVA, PEBA (print_task_config.filament_soft)
     "soft": ("Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.",
              "The printer cannot unload soft filament (e.g. TPU) automatically – please do it by hand at the printer."),
@@ -267,10 +270,14 @@ class MachineMixin:
         return filament_check(feed.get(str(head)), action, bool(slot.get("soft")))
 
     async def _filament_result(self, head: int, action: str) -> None:
-        """Check the result: filament out of / in the head."""
+        """Check the result: unloaded according to the firmware / filament in the head.
+
+        2.7.0b6: after unloading, the head sensor still sees the filament until it is pulled
+        out by hand – before, that counted as an error and stopped the remaining heads.
+        """
         feed = await self._feed_now(head)
         inside = feed.get("in_head") if feed else None
-        if action == "unload" and inside is True:
+        if action == "unload" and inside is True and not filament_unloaded(feed):
             raise HomeAssistantError(tr(self.hass, f"Kopf {head + 1}: Entladen hat nicht geklappt, Filament steckt noch im Kopf.",
                                         f"Head {head + 1}: unloading did not work, the filament is still in the head."))
         if action == "load" and inside is False:

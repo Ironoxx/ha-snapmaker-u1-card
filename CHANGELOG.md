@@ -4,6 +4,24 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.0b6
+
+Beta. Fixes for loading and unloading (2.7.0b5).
+
+- **"Unloading did not work, the filament is still in the head" although it did**: the printer only pulls the filament out of the nozzle, its end stays at the sensor in the head until you pull it out. The integration took that for an error and did not unload the remaining heads. Now the printer's own result counts. The single button in the head dialog had the same wrong message.
+- **Loading was greyed ("There is already filament in the head")** although the filament was only inserted, or unloaded and not pulled out yet. It works now.
+- A head that is already unloaded says so and is not unloaded a second time.
+
+### Deutsch
+
+Beta. Korrekturen für das Laden und Entladen (2.7.0b5).
+
+- **„Entladen hat nicht geklappt, Filament steckt noch im Kopf“, obwohl es geklappt hat**: Der Drucker zieht das Filament nur aus der Düse, das Ende bleibt am Sensor im Kopf, bis du es herausziehst. Die Integration hielt das für einen Fehler und entlud die übrigen Köpfe nicht mehr. Jetzt zählt das Ergebnis, das der Drucker selbst meldet. Die Einzeltaste im Kopf-Dialog hatte dieselbe falsche Meldung.
+- **Laden war grau („Im Kopf ist schon Filament“)**, obwohl das Filament nur eingesteckt oder schon entladen und noch nicht herausgezogen war. Das geht jetzt.
+- Ein schon entladener Kopf wird als solcher angezeigt und nicht noch einmal entladen.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.7.0b5
 
 Beta. Load or unload several heads in one go, and better support for Bespok3d next to paxx12. Nothing polls the printer more often.

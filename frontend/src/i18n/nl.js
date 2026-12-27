@@ -675,6 +675,7 @@ export default {
   "Laden fertig": "Laden klaar",
   "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "De printer kan zacht filament (bijv. TPU) niet automatisch uitladen – doe dat met de hand bij de printer.",
   "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Spoolman-plugin van Bespok3d in de printer: de keuze gaat naar de printer, die het filament van de spoel overneemt.",
+  "Schon entladen – das Filament kann herausgezogen werden.": "Al uitgeladen – het filament kan eruit worden getrokken.",
   "Schicht": "Laag",
   "Schließen": "Sluiten",
   "Seit Wartung (max.)": "Sinds onderhoud (max.)",

@@ -675,6 +675,7 @@ export default {
   "Laden fertig": "Yükleme tamamlandı",
   "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "Yazıcı yumuşak filamenti (ör. TPU) otomatik olarak çıkaramaz – lütfen yazıcıda elle çıkarın.",
   "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Yazıcıda Bespok3d'nin Spoolman eklentisi: seçim yazıcıya gider, yazıcı makaranın filamentini devralır.",
+  "Schon entladen – das Filament kann herausgezogen werden.": "Zaten çıkarıldı – filament çekilip alınabilir.",
   "Schicht": "Katman",
   "Schließen": "Kapat",
   "Seit Wartung (max.)": "Bakımdan beri (maks.)",

@@ -178,7 +178,7 @@ Weiches Filament (TPU, PVA, PEBA; `print_task_config.filament_soft`) wird bei `u
 
 `unload` führt dieselben Schritte aus wie „Am Druckende entladen“ der Firmware: `AUTO_FEEDING EXTRUDER=<n> UNLOAD=1 STAGE=prepare` (zur Abwurfposition fahren, auf die Filamenttemperatur heizen) und danach `STAGE=doing` (zurückziehen, abschneiden, Heizung aus). `load` sendet `AUTO_FEEDING EXTRUDER=<n> LOAD=1`: Der Einzug zieht ein am Eingang wartendes Filament ein; ohne Filament oder mit ausgeschaltetem Automatik-Modus des Einzugs tut die Firmware nichts. Der Aufruf kehrt zurück, wenn der Drucker fertig ist (ein paar Minuten).
 
-2.2: Der Dienst prüft vorher (Einzug und Sensor im Kopf): Laden braucht Filament am Einzug und keins im Kopf, Entladen Filament im Kopf; sonst lehnt er mit dem Grund ab. Danach prüft er den Sensor im Kopf und meldet einen Fehler, wenn das Filament nicht raus- bzw. reingekommen ist. `tool_change` prüft ebenso, ob der Kopf wirklich aufgenommen bzw. abgelegt wurde.
+2.2: Der Dienst prüft vorher (Einzug und Sensor im Kopf): Laden braucht Filament am Einzug und keins im Kopf, Entladen Filament im Kopf; sonst lehnt er mit dem Grund ab. Danach prüft er das Ergebnis: Nach dem Laden muss der Sensor im Kopf Filament sehen, nach dem Entladen muss der Einzug es als fertig melden (2.7.0b6: Das Ende des Filaments bleibt am Sensor im Kopf, bis du es herausziehst). `tool_change` prüft ebenso, ob der Kopf wirklich aufgenommen bzw. abgelegt wurde.
 
 ### `snapmaker_u1_card.move`
 

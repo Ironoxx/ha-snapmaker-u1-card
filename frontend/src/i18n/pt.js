@@ -675,6 +675,7 @@ export default {
   "Laden fertig": "Carregamento concluído",
   "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "A impressora não consegue descarregar automaticamente filamento flexível (p. ex. TPU) – faça-o à mão na impressora.",
   "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Plugin Spoolman da Bespok3d na impressora: a escolha vai para a impressora, que assume o filamento da bobina.",
+  "Schon entladen – das Filament kann herausgezogen werden.": "Já descarregado – o filamento pode ser retirado.",
   "Schicht": "Camada",
   "Schließen": "Fechar",
   "Seit Wartung (max.)": "Desde a manutenção (máx.)",

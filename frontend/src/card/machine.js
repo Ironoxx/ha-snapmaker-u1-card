@@ -343,11 +343,13 @@ export const MachineMixin = (Base) => class extends Base {
       if (f.module === false) return tr("Kein Einzug für diesen Kopf erkannt.");
       if (f.error && f.error !== "ok") return tr("Der Einzug meldet eine Störung.");
       if (f.auto === false) return tr("Automatisches Laden ist für diesen Kopf ausgeschaltet.");
-      if (f.in_head === true || f.state === "load_finish") return tr("Im Kopf ist schon Filament.");
+      // 2.7.0b6: just inserted or unloaded filament also sits at the head sensor
+      if (f.state === "load_finish" || (f.in_head === true && !["preload_finish", "unload_finish"].includes(f.state))) return tr("Im Kopf ist schon Filament.");
       if (f.at_feeder === false) return tr("Am Einzug steckt kein Filament.");
       return "";
     }
     if (f.in_head === false && f.state !== "load_finish") return tr("Im Kopf ist kein Filament.");
+    if (f.state === "unload_finish" && (!f.error || f.error === "ok")) return tr("Schon entladen – das Filament kann herausgezogen werden.");
     return soft;
   }
 

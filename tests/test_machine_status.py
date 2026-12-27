@@ -139,6 +139,13 @@ def test_machine_state_and_feeders() -> None:
     assert filament_check(f[0], "unload", True) == "soft" and filament_check(None, "unload", True) == "soft"
     assert filament_check(empty, "unload", True) == "empty"
     assert filament_check({**empty, "at_feeder": True}, "load", True) is None
+    # 2.7.0b6: after unloading the head sensor still sees the filament (values from a real U1)
+    out = {**f[0], "state": "unload_finish", "action": "unload_finish"}
+    assert out["in_head"] is True
+    assert filament_check(out, "unload") == "unloaded" and filament_check(out, "load") is None
+    # just inserted: fed up to the head sensor, waits for loading
+    assert filament_check({**out, "state": "preload_finish"}, "load") is None
+    assert filament_check({**out, "state": "unload_fail", "error": "x"}, "unload") is None
 
 
 def test_helper_spool_ids() -> None:

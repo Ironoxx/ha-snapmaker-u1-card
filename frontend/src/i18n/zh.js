@@ -675,6 +675,7 @@ export default {
   "Laden fertig": "进料完成",
   "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "打印机无法自动退出软质耗材（如 TPU），请在打印机上手动退料。",
   "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "打印机中的 Bespok3d Spoolman 插件：选择会发送到打印机，由打印机采用该料盘的耗材。",
+  "Schon entladen – das Filament kann herausgezogen werden.": "已退料，可以将耗材拉出。",
   "Schicht": "层",
   "Schließen": "关闭",
   "Seit Wartung (max.)": "距上次维护（最长）",

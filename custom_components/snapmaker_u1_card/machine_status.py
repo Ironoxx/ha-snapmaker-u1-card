@@ -148,6 +148,15 @@ def feeder_errors(machine: dict[str, Any]) -> list[dict[str, Any]]:
             if str(k).isdigit() and isinstance(f, dict) and f.get("error", "ok") not in ("ok", None, "")]
 
 
+def filament_unloaded(feed: dict[str, Any]) -> bool:
+    """2.7.0b6: the firmware has finished unloading this head.
+
+    It only pulls the filament out of the nozzle; the end stays at the head sensor
+    (``in_head`` is still True) until somebody pulls it out by hand.
+    """
+    return feed.get("state") == "unload_finish" and feed.get("error", "ok") == "ok"
+
+
 def filament_check(feed: dict[str, Any] | None, action: str, soft: bool = False) -> str | None:
     """Why load/unload of a head is not possible right now; None = possible (or unknown).
 
@@ -164,7 +173,10 @@ def filament_check(feed: dict[str, Any] | None, action: str, soft: bool = False)
             return "feeder_error"
         if feed.get("auto") is False:
             return "auto_off"
-        if feed.get("in_head") is True or feed.get("state") == "load_finish":
+        # 2.7.0b6: the head sensor alone does not mean "loaded" – a filament that was just inserted
+        # is fed up to it, and unloading only pulls it out of the nozzle
+        if feed.get("state") == "load_finish" or (
+                feed.get("in_head") is True and feed.get("state") not in ("preload_finish", "unload_finish")):
             return "loaded"
         if feed.get("at_feeder") is False:
             return "no_filament"
@@ -172,6 +184,8 @@ def filament_check(feed: dict[str, Any] | None, action: str, soft: bool = False)
     if action == "unload":
         if feed.get("in_head") is False and feed.get("state") != "load_finish":
             return "empty"
+        if filament_unloaded(feed):
+            return "unloaded"
         return "soft" if soft else None
     return None
 

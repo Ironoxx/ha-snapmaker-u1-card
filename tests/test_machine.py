@@ -324,9 +324,14 @@ async def test_filament_checks_before_and_after(hass: HomeAssistant, mock_client
         assert gcode.await_count == 2
         with patch.object(type(coord), "_feed_now", AsyncMock(return_value={**empty})):
             await hass.services.async_call(DOMAIN, "filament", {"head": 1, "action": "unload"}, blocking=True)
+        # 2.7.0b6: still at the head sensor, but the firmware says it is done
+        with patch.object(type(coord), "_feed_now", AsyncMock(return_value={**loaded, "state": "unload_finish"})):
+            await hass.services.async_call(DOMAIN, "filament", {"head": 1, "action": "unload"}, blocking=True)
 
 
 LOADED = {"module": True, "at_feeder": True, "auto": True, "state": "load_finish", "error": "ok", "in_head": True}
+# 2.7.0b6: what a real U1 reports after unloading – the filament is still at the head sensor
+UNLOADED = {**LOADED, "state": "unload_finish"}
 EMPTY = {"module": True, "at_feeder": True, "auto": True, "state": "preload_finish", "error": "ok", "in_head": False}
 
 
@@ -358,7 +363,7 @@ async def test_filament_several_heads(hass: HomeAssistant, mock_client, notifica
 
     with patch(f"{API}.gcode", AsyncMock(side_effect=send)), \
          patch.object(type(coord), "async_request_refresh", AsyncMock()), \
-         patch.object(type(coord), "_feed_now", AsyncMock(return_value=EMPTY)):
+         patch.object(type(coord), "_feed_now", AsyncMock(return_value=UNLOADED)):
         await hass.services.async_call(DOMAIN, "filament", {"heads": [4, 1, 2, 3, 1], "action": "unload"}, blocking=True)
     assert [s for s, _ in states] == [
         "AUTO_FEEDING_BATCH ACTION=START",

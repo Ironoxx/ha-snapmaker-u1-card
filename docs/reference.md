@@ -181,7 +181,7 @@ Soft filament (TPU, PVA, PEBA; `print_task_config.filament_soft`) is refused for
 
 `unload` runs the same steps as the firmware's "unload at the end of the print": `AUTO_FEEDING EXTRUDER=<n> UNLOAD=1 STAGE=prepare` (move to the discard position, heat to the filament's temperature) and then `STAGE=doing` (pull back, cut, heater off). `load` sends `AUTO_FEEDING EXTRUDER=<n> LOAD=1`: the feeder pulls in a filament waiting at its inlet; without filament, or with the feeder's auto mode off, the firmware does nothing. The call returns when the printer is done (a few minutes).
 
-2.2: the service checks first (feeder and head sensor): loading needs filament waiting at the feeder and none in the head, unloading needs filament in the head; otherwise it refuses with the reason. Afterwards it checks the head sensor and reports an error if the filament did not come out or in. `tool_change` likewise checks that the head really was picked or parked.
+2.2: the service checks first (feeder and head sensor): loading needs filament waiting at the feeder and none in the head, unloading needs filament in the head; otherwise it refuses with the reason. Afterwards it checks the result: after loading the head sensor must see filament; after unloading the feeder must report it as done (2.7.0b6: the end of the filament stays at the head sensor until you pull it out). `tool_change` likewise checks that the head really was picked or parked.
 
 ### `snapmaker_u1_card.move`
 

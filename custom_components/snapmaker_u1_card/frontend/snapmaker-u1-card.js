@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.d567a495.json",
-    "fr": "fr.cb0c9b41.json",
-    "it": "it.f07f3587.json",
-    "nl": "nl.61c21701.json",
-    "pt": "pt.d8d82de7.json",
-    "tr": "tr.1ca6e49c.json",
-    "zh": "zh.4cd300b7.json"
+    "es": "es.acbdc227.json",
+    "fr": "fr.bcda49c2.json",
+    "it": "it.b6d8e303.json",
+    "nl": "nl.ca4e1f60.json",
+    "pt": "pt.477a629a.json",
+    "tr": "tr.64900434.json",
+    "zh": "zh.2e8db4d3.json"
   };
 
   // frontend/src/i18n.js
@@ -807,6 +807,7 @@
     "Laden fertig": "Loading finished",
     "Weiches Filament (z. B. TPU) kann der Drucker nicht automatisch entladen – bitte am Drucker von Hand.": "The printer cannot unload soft filament (e.g. TPU) automatically – please do it by hand at the printer.",
     "Spoolman-Plugin von Bespok3d im Drucker: die Wahl geht an den Drucker, er übernimmt das Filament der Spule.": "Bespok3d's Spoolman plugin on the printer: your choice goes to the printer, which takes over the spool's filament.",
+    "Schon entladen – das Filament kann herausgezogen werden.": "Already unloaded – the filament can be pulled out.",
     "Schicht": "Layer",
     "Schließen": "Close",
     "Seit Wartung (max.)": "Since maintenance (max.)",
@@ -9258,11 +9259,12 @@ ${tr("Der Drucker antwortet nicht. Trotzdem ausschalten?")}`)) {
         if (f.module === false) return tr("Kein Einzug für diesen Kopf erkannt.");
         if (f.error && f.error !== "ok") return tr("Der Einzug meldet eine Störung.");
         if (f.auto === false) return tr("Automatisches Laden ist für diesen Kopf ausgeschaltet.");
-        if (f.in_head === true || f.state === "load_finish") return tr("Im Kopf ist schon Filament.");
+        if (f.state === "load_finish" || f.in_head === true && !["preload_finish", "unload_finish"].includes(f.state)) return tr("Im Kopf ist schon Filament.");
         if (f.at_feeder === false) return tr("Am Einzug steckt kein Filament.");
         return "";
       }
       if (f.in_head === false && f.state !== "load_finish") return tr("Im Kopf ist kein Filament.");
+      if (f.state === "unload_finish" && (!f.error || f.error === "ok")) return tr("Schon entladen – das Filament kann herausgezogen werden.");
       return soft;
     }
     /** Load / unload buttons; the firmware's own procedure (service filament). */

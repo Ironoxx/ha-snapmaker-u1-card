@@ -118,6 +118,17 @@ assert.strictEqual(card._filamentBlocked(1, "load"), "Am Einzug steckt kein Fila
 assert.strictEqual(card._filamentBlocked(1, "unload"), "Im Kopf ist kein Filament.");
 assert.strictEqual(card._filamentBlocked(2, "load"), "");
 assert.strictEqual(card._filamentBlocked(3, "load"), "Der Einzug meldet eine Störung.");
+// 2.7.0b6: after unloading (and freshly inserted) the filament is still at the head sensor
+const feeds = states["sensor.u1c_druckerwerte"].attributes.values.filament_feed;
+feeds[0] = { ...loaded, state: "unload_finish" };
+card.hass = hass();
+assert.strictEqual(card._filamentBlocked(0, "unload"), "Schon entladen – das Filament kann herausgezogen werden.");
+assert.strictEqual(card._filamentBlocked(0, "load"), "");
+feeds[0] = { ...loaded, state: "preload_finish" };
+card.hass = hass();
+assert.strictEqual(card._filamentBlocked(0, "load"), "");
+feeds[0] = loaded;
+card.hass = hass();
 // 2.2.1: a step that only repeats the state is left out; no Klipper message under it on the camera
 states["sensor.u1c_druckerwerte"].attributes.values.machine_state = "shaper_calibrate";
 states["sensor.u1c_druckerwerte"].attributes.attrs.machine_state = { action: "shaper_calibrating", head: null, needs_user: false };
