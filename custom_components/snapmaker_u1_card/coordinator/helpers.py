@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..i18n import decimal, tr
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -162,7 +164,7 @@ PAUSE_REASONS = (
 )
 
 
-def pause_reason(message: str | None, de: bool = True) -> str | None:
+def pause_reason(message: str | None, lang: Any = "de") -> str | None:
     """Readable pause reason from the firmware message; unknown ones as they are."""
     if not message or not str(message).strip():
         return None
@@ -172,7 +174,7 @@ def pause_reason(message: str | None, de: bool = True) -> str | None:
         return None  # says nothing more than the title
     for keys, de_text, en_text in PAUSE_REASONS:
         if any(k in low for k in keys):
-            return de_text if de else en_text
+            return tr(lang, de_text, en_text)
     return short_name(text[:1].upper() + text[1:], 60)
 
 
@@ -182,67 +184,71 @@ def short_name(name: str, limit: int = NAME_MAX) -> str:
     return name if len(name) <= limit else name[: limit - 1].rstrip(" _-.") + "…"
 
 
-def notify_message(info: dict[str, Any], de: bool = True, currency: str = "€") -> str:
+def event_title(event: str, lang: Any = "de") -> str:
+    """Title of an event ("Print finished"); unknown ones as they are."""
+    return tr(lang, RESULT_TEXT[event], RESULT_TEXT_EN[event]) if event in RESULT_TEXT else event
+
+
+def notify_message(info: dict[str, Any], lang: Any = "de", currency: str = "€") -> str:
     """Short text for the notification."""
-    name = str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))
+    def t(de: str, en: str, **values: Any) -> str:
+        return tr(lang, de, en, **values)
+
+    name = str(info.get("name") or info.get("file") or t("Druck", "Print"))
     if info.get("text"):
         # 2.5.0b2: scheduled-job texts carry the name themselves ("{name} · 07:30: …")
         return info["text"] if info.get("named") else f"{info['text']}\n{name}"
     if info.get("runout"):
         r = info["runout"]
-        if de:
-            text = f"Kopf {r['head']}: Spule in etwa {r['minutes']} min leer."
-            text += (f" Kopf {r['takeover']} (gleiches Filament) übernimmt automatisch." if r.get("takeover")
-                     else " Ohne gleiches Filament auf einem anderen Kopf pausiert der Druck.")
-        else:
-            text = f"Head {r['head']}: spool empty in about {r['minutes']} min."
-            text += (f" Head {r['takeover']} (same filament) takes over automatically." if r.get("takeover")
-                     else " Without the same filament on another head the print will pause.")
-        return f"{text}\n{name}"
+        text = t("Kopf {head}: Spule in etwa {min} min leer.", "Head {head}: spool empty in about {min} min.",
+                 head=r["head"], min=r["minutes"])
+        after = (t("Kopf {head} (gleiches Filament) übernimmt automatisch.",
+                   "Head {head} (same filament) takes over automatically.", head=r["takeover"]) if r.get("takeover")
+                 else t("Ohne gleiches Filament auf einem anderen Kopf pausiert der Druck.",
+                        "Without the same filament on another head the print will pause."))
+        return f"{text} {after}\n{name}"
     if info.get("bed") is not None:
-        return (f"{name} – Bett {info['bed']} °C, Teil kann runter." if de
-                else f"{name} – bed {info['bed']} °C, part can be removed.")
+        return t("{name} – Bett {bed} °C, Teil kann runter.", "{name} – bed {bed} °C, part can be removed.",
+                 name=name, bed=info["bed"])
     if info.get("chamber") is not None:
         c = info["chamber"]
-        return (f"{c['device']}: {c['temp']} °C erreicht (Soll {c['target']} °C)." if de
-                else f"{c['device']}: {c['temp']} °C reached (target {c['target']} °C).")
+        return t("{device}: {temp} °C erreicht (Soll {target} °C).", "{device}: {temp} °C reached (target {target} °C).",
+                 device=c["device"], temp=c["temp"], target=c["target"])
     if info.get("total") and info.get("layer"):
         # 2.4.2 (#20): last layers
-        return (f"{name} – Schicht {info['layer']} von {info['total']}" if de
-                else f"{name} – layer {info['layer']} of {info['total']}")
+        return t("{name} – Schicht {layer} von {total}", "{name} – layer {layer} of {total}",
+                 name=name, layer=info["layer"], total=info["total"])
     if info.get("left_min"):
-        return f"{name} – {'noch etwa' if de else 'about'} {info['left_min']} min"
+        return t("{name} – noch etwa {min} min", "{name} – about {min} min left", name=name, min=info["left_min"])
     if info.get("short"):
         rows = [
-            (f"Kopf {s['head']}: braucht {s['need']} g, Spule hat {s['rest']} g" if de
-             else f"Head {s['head']}: needs {s['need']} g, spool has {s['rest']} g")
+            t("Kopf {head}: braucht {need} g, Spule hat {rest} g", "Head {head}: needs {need} g, spool has {rest} g",
+              head=s["head"], need=s["need"], rest=s["rest"])
             for s in info["short"]
         ]
         return f"{name}\n" + "\n".join(rows)
     if info.get("queue"):
-        n = info["queue"]
-        if de:
-            return f"{info.get('name')} – Druckbett räumen und in der Karte starten ({n} in der Warteschlange)."
-        return f"{info.get('name')} – clear the bed and start it from the card ({n} queued)."
+        return t("{name} – Druckbett räumen und in der Karte starten ({count} in der Warteschlange).",
+                 "{name} – clear the bed and start it from the card ({count} queued).",
+                 name=info.get("name"), count=info["queue"])
     # 2.7: with name_in_title the name is in the title already – only the figures here
-    parts = [] if info.get("name_in_title") else [str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))]
+    parts = [] if info.get("name_in_title") else [str(info.get("name") or info.get("file") or t("Druck", "Print"))]
     duration = info.get("duration")
     if duration:
         hours, rest = divmod(int(duration), 3600)
         parts.append(f"{hours} h {rest // 60} min" if hours else f"{rest // 60} min")
     if info.get("filament_g") is not None:
         parts.append(f"{info['filament_g']:.0f} g")
-    dec = "," if de else "."
     if info.get("energy") is not None:
-        parts.append(f"{info['energy']:.2f} kWh".replace(".", dec))
+        parts.append(decimal(lang, f"{info['energy']:.2f} kWh"))
     if info.get("total_cost") is not None:
-        parts.append(f"{info['total_cost']:.2f} {currency}".replace(".", dec))
+        parts.append(decimal(lang, f"{info['total_cost']:.2f}") + f" {currency}")
     # One pick of the only head is no change worth mentioning
     if (info.get("switches") or 0) > 1:
-        parts.append(f"{info['switches']} {'Kopfwechsel' if de else 'tool changes'}")
+        parts.append(t("{count} Kopfwechsel", "{count} tool changes", count=info["switches"]))
     if not parts:
         # no figures (e.g. cancelled right away): the full name, the text must not be empty
-        return str(info.get("name") or info.get("file") or ("Druck" if de else "Print"))
+        return str(info.get("name") or info.get("file") or t("Druck", "Print"))
     return " · ".join(parts)
 
 

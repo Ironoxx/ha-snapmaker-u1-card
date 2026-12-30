@@ -76,8 +76,8 @@ class PrinterSettingsMixin:
         names = [o["name"] for o in state["objects"]]
         if name not in names:
             raise HomeAssistantError(tr(
-                self.hass, f"Objekt „{name}“ gibt es in diesem Druck nicht.",
-                f"Object '{name}' is not part of this print."))
+                self.hass, "Objekt „{name}“ gibt es in diesem Druck nicht.",
+                "Object '{name}' is not part of this print.", name=name))
         if name in state["excluded"]:
             return
         if not [n for n in names if n != name and n not in state["excluded"]]:
@@ -94,7 +94,7 @@ class PrinterSettingsMixin:
             # Default timeout unless a long command (head change) needs more.
             await self.client.gcode(script, **({"timeout": timeout} if timeout else {}))
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Drucker lehnt ab: {err}", f"Printer refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Drucker lehnt ab: {err}", "Printer refused: {err}", err=err)) from err
         await self.async_request_refresh()
 
     # ── Camera wake-up ─────────────────────────────────────────────────────

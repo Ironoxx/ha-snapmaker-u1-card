@@ -21,10 +21,10 @@ from homeassistant.util import dt as dt_util
 
 from . import U1ConfigEntry
 from .const import CONF_CALENDAR
+from .i18n import tr
 from .sensor import U1Entity
 
-RESULT_DE = {"complete": "fertig", "cancelled": "abgebrochen", "error": "Fehler"}
-RESULT_EN = {"complete": "finished", "cancelled": "cancelled", "error": "error"}
+RESULTS = {"complete": ("fertig", "finished"), "cancelled": ("abgebrochen", "cancelled"), "error": ("Fehler", "error")}
 DEFAULT_PLAN_S = 3600  # a planned job without a file time is shown as one hour
 
 
@@ -54,14 +54,15 @@ class PrintCalendar(U1Entity, CalendarEntity):
 
     def _events(self) -> list[CalendarEvent]:
         """All events the integration knows, oldest first."""
-        de = self.hass.config.language.lower().startswith("de")
+        hass = self.hass
         data = self.coordinator.data
         out: list[CalendarEvent] = []
         for rec in (data.history if data else None) or []:
             start, end = _dt(rec.get("started")), _dt(rec.get("ended"))
             if start is None or end is None or end < start:
                 continue
-            word = (RESULT_DE if de else RESULT_EN).get(rec.get("result"), rec.get("result") or "")
+            result = rec.get("result")
+            word = tr(hass, *RESULTS[result]) if result in RESULTS else result or ""
             facts = [f"{round(rec['filament_g'])} g" if isinstance(rec.get("filament_g"), (int, float)) else None,
                      f"{rec['total_cost']:.2f}" if isinstance(rec.get("total_cost"), (int, float)) else None,
                      rec.get("error")]
@@ -75,7 +76,7 @@ class PrintCalendar(U1Entity, CalendarEntity):
             eta = _dt(data.eta) if data and data.eta else None
             end = eta if eta and eta > start else dt_util.utcnow() + timedelta(minutes=1)
             out.append(CalendarEvent(start=start, end=end,
-                                     summary=f"{active.get('name') or active.get('file') or '?'} ({'druckt' if de else 'printing'})",
+                                     summary=f"{active.get('name') or active.get('file') or '?'} ({tr(hass, 'druckt', 'printing')})",
                                      uid=f"print-{active.get('started')}"))
         files = {f.get("path"): f for f in self.coordinator._files}
         for job in (data.queue if data else None) or []:
@@ -84,7 +85,7 @@ class PrintCalendar(U1Entity, CalendarEntity):
                 continue
             secs = (files.get(job.get("file")) or {}).get("time") or DEFAULT_PLAN_S
             out.append(CalendarEvent(start=start, end=start + timedelta(seconds=float(secs)),
-                                     summary=f"{'Geplant' if de else 'Planned'}: {job.get('name') or job.get('file')}",
+                                     summary=f"{tr(hass, 'Geplant', 'Planned')}: {job.get('name') or job.get('file')}",
                                      uid=f"job-{job.get('id')}"))
         return sorted(out, key=lambda e: e.start)
 

@@ -15,9 +15,12 @@ from __future__ import annotations
 
 import io
 import logging
+import unicodedata
 from typing import Any
 
 from homeassistant.util import dt as dt_util
+
+from .i18n import lang_code, tr
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,13 +44,25 @@ def _span(seconds: float) -> str:
     return f"{mins // 60} h {mins % 60:02d} min" if mins >= 60 else f"{mins} min"
 
 
-def overlay_lines(status: dict[str, Any], info: dict[str, Any], de: bool) -> list[str]:
+def _plain(text: str) -> str:
+    """Letters without accents; "°" and "·" are in the font and stay."""
+    text = text.replace("ı", "i").replace("ß", "ss")
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+
+
+def overlay_lines(status: dict[str, Any], info: dict[str, Any], lang: Any) -> list[str]:
     """The two text lines from the poll status and the coordinator's figures.
 
     ``info``: progress (0–1), layer, total_layers, remaining (s), eta (epoch s),
     active_head (0–3), next_pause ({in_s, layer}), state. Missing values are left out.
     """
-    t = (lambda a, b: a) if de else (lambda a, b: b)
+    # 2.7.1: the font Pillow brings knows neither accents nor Chinese characters (empty
+    # boxes): letters without accents ("Tete 2"), and English instead of Chinese
+    code = "en" if lang_code(lang) == "zh" else lang_code(lang)
+
+    def t(de: str, en: str, **values: Any) -> str:
+        return _plain(tr(code, de, en, **values))
+
     first: list[str] = []
     progress = info.get("progress")
     if isinstance(progress, (int, float)):
@@ -59,7 +74,7 @@ def overlay_lines(status: dict[str, Any], info: dict[str, Any], de: bool) -> lis
         first.append(t("Pausiert", "Paused"))
     elif isinstance(info.get("remaining"), (int, float)) and isinstance(info.get("eta"), (int, float)):
         end = dt_util.as_local(dt_util.utc_from_timestamp(info["eta"]))  # HA's time zone
-        first.append(f"{t('noch', 'left')} {_span(info['remaining'])} · {t('fertig ~', 'done ~')}{end:%H:%M}")
+        first.append(f"{t('noch {time}', '{time} left', time=_span(info['remaining']))} · {t('fertig ~', 'done ~')}{end:%H:%M}")
     second: list[str] = []
     head = info.get("active_head")
     if isinstance(head, int):
@@ -74,7 +89,7 @@ def overlay_lines(status: dict[str, Any], info: dict[str, Any], de: bool) -> lis
     pause = info.get("next_pause")
     if isinstance(pause, dict) and isinstance(pause.get("in_s"), (int, float)):
         second.append(f"{t('Pause in', 'Pause in')} {_span(pause['in_s'])}"
-                      + (f" ({t('Schicht', 'layer')} {pause['layer']})" if pause.get("layer") else ""))
+                      + (f" ({t('Schicht', 'Layer')} {pause['layer']})" if pause.get("layer") else ""))
     return [" · ".join(x) for x in (first, second) if x]
 
 

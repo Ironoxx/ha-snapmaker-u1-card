@@ -46,7 +46,9 @@ Nabu Casa.
 | `spools.py` | Spoolman state: assignment per head, booking usage |
 | `archive.py` | Timelapse backup to the HA media folder |
 | `backup.py` | Daily backup of the printer configuration |
-| `errors.py` | Firmware exception codes to plain language (German/English) |
+| `errors.py` | Firmware exception codes to plain language (German/English; other languages in `errors_i18n.py`) |
+| `i18n.py`, `texts.py` | 2.7.1: messages made in Python in the language of Home Assistant; `tr(hass, de, en, name=…)`, other languages in `texts.py` by the English text. `tests/test_i18n.py` fails if one is missing |
+| `chat_push.py` | 2.7.1: notifications to notify entities (Discord, Telegram …) |
 | `machine.py` | Machine controls without HA: flow, bed mesh, top cover (purifier), head pick/park, G-code console rules |
 | `voice.py` | Assist intents and the sentence files they need (written when missing, replaced only while byte-identical to a shipped version, by SHA-256) |
 | `resource.py` | Registers the card as a dashboard resource from the integration's static path `/snapmaker_u1_card/card/` (second loading path); nothing goes to `/config/www` |

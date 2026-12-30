@@ -78,7 +78,7 @@
               "notify_click_url": "Open when tapped"
             },
             "data_description": {
-              "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible.",
+              "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible. Also chats and services with a notify entity: Discord and Telegram (with picture), ntfy, e-mail …",
               "camera": "The companion app attaches a current image. Also used for the result photo in the history.",
               "almost_done_minutes": "Minutes before the estimated end.",
               "last_layers": "Number of layers before the end (1 = the final layer). 0 = off. Event *Last layers*; more reliable than the time near the end.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Open when tapped"
         },
         "data_description": {
-          "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible.",
+          "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible. Also chats and services with a notify entity: Discord and Telegram (with picture), ntfy, e-mail …",
           "camera": "The companion app attaches a current image. Also used for the result photo in the history.",
           "almost_done_minutes": "Minutes before the estimated end.",
           "last_layers": "Number of layers before the end (1 = the final layer). 0 = off. Event *Last layers*; more reliable than the time near the end.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Open when tapped"
             },
             "data_description": {
-              "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible.",
+              "notify_targets": "e.g. notify.mobile_app_pixel_8. Several are possible. Also chats and services with a notify entity: Discord and Telegram (with picture), ntfy, e-mail …",
               "camera": "The companion app attaches a current image. Also used for the result photo in the history.",
               "almost_done_minutes": "Minutes before the estimated end.",
               "last_layers": "Number of layers before the end (1 = the final layer). 0 = off. Event *Last layers*; more reliable than the time near the end.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Language",
-          "description": "de or en; empty = Home Assistant language."
+          "description": "e.g. de, en or fr; empty = Home Assistant language."
         }
       }
     },

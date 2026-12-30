@@ -7,6 +7,7 @@ translations small (``translation_placeholders``).
 
 from __future__ import annotations
 
+import time
 from typing import Any, ClassVar
 
 from homeassistant.components.button import ButtonEntity
@@ -22,6 +23,7 @@ from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     UnitOfTemperature,
 )
+from homeassistant.core import callback
 from homeassistant.helpers.entity import EntityCategory
 
 from .coordinator import U1Coordinator
@@ -60,7 +62,35 @@ class MachineSensor(U1Entity, SensorEntity):
                 "entry_id": self.coordinator.config_entry.entry_id}
 
 
-class TemperatureSensor(U1Entity, SensorEntity):
+# 2.7.1 (#49): the live connection reports every tenth of a degree, and each new state is one
+# more row in Home Assistant's database – about three a second during a print, mostly the
+# heaters' control wobble. The recorder cannot be told to write less often, so these entities
+# leave out changes too small to matter: from TEMP_STEP on at once, smaller ones at most every
+# TEMP_REST_S. The card is not affected, it reads the exact values from "Printer values".
+TEMP_STEP = 0.5
+TEMP_REST_S = 30
+
+
+class CalmTemperature(U1Entity, SensorEntity):
+    """Temperature entity that does not write every wobble (#49)."""
+
+    _shown: tuple[Any, ...] | None = None
+    _shown_at = 0.0
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        value, attrs, now = self.native_value, self.extra_state_attributes, time.monotonic()
+        current = (self.available, attrs)
+        if self._shown is not None and self._shown[1] == current:
+            last = self._shown[0]
+            both = isinstance(value, (int, float)) and isinstance(last, (int, float))
+            if value == last or (both and abs(value - last) < TEMP_STEP and now - self._shown_at < TEMP_REST_S):
+                return
+        self._shown, self._shown_at = (value, current), now
+        super()._handle_coordinator_update()
+
+
+class TemperatureSensor(CalmTemperature):
     """Bed, nozzle or chamber air temperature."""
 
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -90,7 +120,7 @@ class TemperatureSensor(U1Entity, SensorEntity):
         return m.get(f"{self._key}_temperature")
 
 
-class ActiveNozzleSensor(U1Entity, SensorEntity):
+class ActiveNozzleSensor(CalmTemperature):
     """2.6 (#28): temperature of the nozzle that is printing right now (toolhead.extruder).
 
     Target and head number as attributes; no extra polling – the same live values

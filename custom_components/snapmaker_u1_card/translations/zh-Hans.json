@@ -1,0 +1,1662 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Snapmaker U1",
+        "description": "打印机的 IP 地址或主机名。原厂固件、Extended Firmware 和 Bespok3d 均可使用端口 80。",
+        "data": {
+          "host": "主机",
+          "port": "端口",
+          "api_key": "Moonraker API 密钥（可选）"
+        }
+      },
+      "reconfigure": {
+        "title": "Snapmaker U1",
+        "data": {
+          "host": "主机",
+          "port": "端口",
+          "api_key": "Moonraker API 密钥（可选）"
+        }
+      },
+      "settings": {
+        "title": "设置",
+        "description": "全部为可选项，之后可在“配置”中更改。展开各部分进行设置。",
+        "sections": {
+          "power": {
+            "name": "电源与能耗",
+            "description": "任何开关都可以：Shelly、KNX、Zigbee 插座等",
+            "data": {
+              "power_switch": "打印机电源开关",
+              "power_sensor": "功率传感器（W）",
+              "energy_sensor": "电能表（kWh）",
+              "energy_price": "电价实体",
+              "shutdown_host": "断电前先关闭打印机系统",
+              "auto_on": "启动打印时自动开机",
+              "auto_off": "打印后自动关机",
+              "auto_off_temp": "低于此温度时自动关机",
+              "auto_off_delay": "打印后自动关机延迟",
+              "idle_off_minutes": "空闲后关机",
+              "smoke_sensors": "烟雾探测器",
+              "price_cheap": "“低价电”低于（实验性）",
+              "pv_surplus_sensor": "光伏盈余传感器（W）（实验性）",
+              "pv_min_w": "所需光伏盈余",
+              "energy_price_fixed": "固定电价"
+            },
+            "data_description": {
+              "power_switch": "用于卡片上的开关按钮。打印期间禁止关机。",
+              "power_sensor": "实时功率，通常来自同一个插座。",
+              "energy_sensor": "累计电能表，用于计算每次打印的耗电量。",
+              "energy_price": "当前电价的传感器或辅助元素（动态电价）。留空 = 使用下方固定电价或能源仪表板。",
+              "shutdown_host": "向打印机发送关机命令，等待其离线再加 10 秒后断电。如果打印机拒绝，则像按船型开关一样在 10 秒后断电。",
+              "auto_on": "打印机关闭时从卡片启动打印，会先开机并等待就绪（约 1–2 分钟）。",
+              "auto_off": "打印完成或取消后，待所有加热器冷却再关机。",
+              "auto_off_temp": "喷嘴和热床必须低于此温度。",
+              "auto_off_delay": "打印结束到关机之间的最短时间。",
+              "idle_off_minutes": "既无打印也无加热的分钟数（开机后未启动任何打印也算），之后正常关闭系统并断电。提前 5 分钟发送带“保持开机”的通知。0 = 关闭。",
+              "smoke_sensors": "任一探测器报警时立即断开电源开关：不会正常关闭系统，正在进行的打印会丢失。报警期间保持断电，并向第 1 组发送通知。留空 = 关闭。",
+              "price_cheap": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。当电价（上方实体或能源仪表板）等于或低于此值时，启动队列中设置了“低价电时启动”的任务。留空 = 关闭。",
+              "pv_surplus_sensor": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。太阳能系统的剩余功率（正值 = 盈余/馈网）。当盈余足以支持一次打印时，启动队列中设置了“光伏盈余时启动”的任务。留空 = 关闭。",
+              "pv_min_w": "留空或 0 = 自动：过往打印的平均功率。",
+              "energy_price_fixed": "每 kWh，未设置电价实体时使用。两者都没有时使用能源仪表板的价格。"
+            }
+          },
+          "notify": {
+            "name": "通知与摄像头",
+            "description": "手机推送：打印结束、错误、暂停、消息、首层、即将完成、耗材不足。",
+            "data": {
+              "notify_targets": "通知服务",
+              "notify_events": "通知事件",
+              "camera": "图片所用摄像头",
+              "almost_done_minutes": "“即将完成”提醒",
+              "last_layers": "“最后几层”通知",
+              "bed_cool_temp": "“可以取件”温度",
+              "camera_wake": "保持摄像头唤醒",
+              "live_notify_budget": "进度通知：每天更新次数",
+              "live_notify_image": "进度通知：摄像头图像",
+              "live_notify_local": "进度通知：在家时更频繁（本地推送）",
+              "notify_image_info": "在摄像头图像中显示数据",
+              "notify_click_url": "点击后打开"
+            },
+            "data_description": {
+              "notify_targets": "例如 notify.mobile_app_pixel_8，可选多个。也可选择带通知实体的聊天和服务：Discord 和 Telegram（带图片）、ntfy、电子邮件等。",
+              "camera": "配套应用会附上当前图像。也用于历史记录中的成品照片。",
+              "almost_done_minutes": "预计结束前的分钟数。",
+              "last_layers": "结束前的层数（1 = 最后一层）。0 = 关闭。事件为“最后几层”；接近结束时比时间更可靠。",
+              "bed_cool_temp": "打印完成后，热床降到此温度时发送消息。",
+              "camera_wake": "像 Snapmaker 应用一样每 10 秒发送 camera.start_monitor。如果原厂固件的摄像头画面停止则需要；改装固件通常不需要。",
+              "live_notify_budget": "持续进度通知（Android）每天每部手机的更新上限。配套应用每天约允许 500 条推送；结束、错误和暂停消息不计入此处。",
+              "live_notify_image": "展开进度通知时显示摄像头图像（随每次进度更新刷新，不产生额外推送）。",
+              "live_notify_local": "与 Home Assistant 直接连接的手机（配套应用使用持久连接）每 1 % 收到一次进度，最多每分钟一次；通过本地连接发送，不计入每日上限。外出时适用正常限制。",
+              "notify_image_info": "将进度、层数、剩余和结束时间、打印头、温度及下一次暂停写入通知的摄像头图像。仅在发送通知时生成图像。",
+              "notify_click_url": "点击通知时打开的仪表板路径或 URL，例如 /dashboard-printer/0 或 /lovelace/printer。留空 = 应用默认。"
+            }
+          },
+          "notify_2": {
+            "name": "通知 – 第 2 组",
+            "description": "可选的第二组，有自己的服务和事件，例如把错误和暂停发给其他人或使用其他提示音。留空 = 关闭。",
+            "data": {
+              "notify_targets_2": "通知服务",
+              "notify_events_2": "通知事件"
+            },
+            "data_description": {
+              "notify_targets_2": "即使同时在两组中，每个服务也只收到一次消息。在 Android 上，第 2 组使用独立的通知渠道“Snapmaker U1 2”，可在手机的通知设置中选择提示音。",
+              "notify_events_2": "此组的事件，与第 1 组无关。"
+            }
+          },
+          "filament": {
+            "name": "耗材价格",
+            "description": "各材料每公斤价格，用于计算每次打印的耗材成本。使用 Spoolman 时优先采用其价格（各打印头的料盘，否则为该材料料盘的平均值）；这些字段仅适用于那里没有价格的材料。留空则跳过。",
+            "data": {
+              "price_pla": "PLA",
+              "price_petg": "PETG",
+              "price_abs": "ABS",
+              "price_asa": "ASA",
+              "price_tpu": "TPU",
+              "price_pa": "PA",
+              "price_other": "其他材料"
+            }
+          },
+          "files": {
+            "name": "文件",
+            "data": {
+              "files_limit": "最新文件数量",
+              "config_backup": "备份打印机配置",
+              "calendar": "以日历显示打印"
+            },
+            "data_description": {
+              "config_backup": "每天将 printer.cfg 等复制到 /config/snapmaker_u1_backup（仅在有更改时，保留 10 个版本）。",
+              "calendar": "在 HA 日历中显示过去、正在进行和计划的打印。关闭 = 无日历。"
+            }
+          },
+          "spoolman": {
+            "name": "Spoolman",
+            "description": "可选。如果不使用 Spoolman，请将 URL 留空。",
+            "data": {
+              "spoolman_url": "Spoolman URL",
+              "spoolman_deduct": "每次打印后按打印头扣减用量",
+              "spoolman_low": "低于此值时提醒",
+              "spool_restore": "重新装料后的上一个料盘",
+              "todo_shopping": "料盘不足时加入购物清单",
+              "shopping_target": "添加到此待办清单"
+            },
+            "data_description": {
+              "spoolman_url": "带端口 7912 的地址，例如 192.168.0.10:7912（Home Assistant 加载项：homeassistant.local:7912）。留空 = 关闭。",
+              "spoolman_deduct": "切片软件给出的各打印头重量（取消时按比例）。如果其他工具已在扣减用量（例如 Moonraker 自带的 Spoolman 连接），请关闭，否则会重复计算。",
+              "spoolman_low": "料盘剩余耗材低于此值时，卡片显示警告。",
+              "spool_restore": "退料后打印机会忘记料盘（无 RFID 标签）。询问：打印头提供上一个料盘，点一下即可恢复。自动：不询问直接恢复（如果装入其他料盘则会出错）。关闭：重新选择。",
+              "todo_shopping": "低于“低于此值时提醒”的料盘会加入 HA 待办清单。关闭 = 无清单。",
+              "shopping_target": "可选，例如您的购物清单。留空 = 自有清单“耗材购物清单”。只会添加项目，不会删除。"
+            }
+          },
+          "timelapse": {
+            "name": "延时摄影备份",
+            "description": "将新的延时摄影复制到 Home Assistant 的媒体文件夹（snapmaker_u1）。之后可删除打印机上最旧的视频。",
+            "data": {
+              "timelapse_archive": "备份延时摄影",
+              "timelapse_keep": "在打印机上保留",
+              "timelapse_archive_max": "在媒体文件夹中保留",
+              "timelapse_archive_days": "删除早于此时间的备份"
+            },
+            "data_description": {
+              "timelapse_keep": "打印机上保留这么多最新视频，较旧的在备份后删除。0 = 从不删除。",
+              "timelapse_archive_max": "媒体文件夹中保留的最新视频数量；较旧的会被删除。0 = 全部保留。",
+              "timelapse_archive_days": "天数；0 = 无期限限制。"
+            }
+          },
+          "maintenance": {
+            "name": "维护",
+            "description": "以打印小时计的间隔。0 = 隐藏项目。",
+            "data": {
+              "maint_plate": "清洁打印板",
+              "maint_nozzle": "清洁喷嘴和擦嘴器",
+              "maint_rails": "润滑直线导轨",
+              "maint_belts": "检查皮带张力",
+              "maint_filter": "更换空气滤芯",
+              "todo_maintenance": "将到期维护作为待办清单"
+            },
+            "data_description": {
+              "todo_maintenance": "勾选项目即标记为已完成。关闭 = 无清单。"
+            }
+          }
+        }
+      },
+      "setup": {
+        "title": "设置",
+        "description": "您想如何设置打印机？",
+        "menu_options": {
+          "guided_power": "逐步设置（推荐）",
+          "settings": "在一页中显示所有设置"
+        }
+      },
+      "guided_power": {
+        "title": "第 1 步，共 3 步：电源与能耗",
+        "description": "任何开关都可以：Shelly、KNX、Zigbee 插座等\n\n之后都可以在“配置”中更改。不需要的可以跳过。",
+        "data": {
+          "power_switch": "打印机电源开关",
+          "power_sensor": "功率传感器（W）",
+          "energy_sensor": "电能表（kWh）",
+          "energy_price": "电价实体",
+          "shutdown_host": "断电前先关闭打印机系统",
+          "auto_on": "启动打印时自动开机",
+          "auto_off": "打印后自动关机",
+          "auto_off_temp": "低于此温度时自动关机",
+          "auto_off_delay": "打印后自动关机延迟",
+          "idle_off_minutes": "空闲后关机",
+          "smoke_sensors": "烟雾探测器",
+          "price_cheap": "“低价电”低于（实验性）",
+          "pv_surplus_sensor": "光伏盈余传感器（W）（实验性）",
+          "pv_min_w": "所需光伏盈余",
+          "energy_price_fixed": "固定电价"
+        },
+        "data_description": {
+          "power_switch": "用于卡片上的开关按钮。打印期间禁止关机。",
+          "power_sensor": "实时功率，通常来自同一个插座。",
+          "energy_sensor": "累计电能表，用于计算每次打印的耗电量。",
+          "energy_price": "当前电价的传感器或辅助元素（动态电价）。留空 = 使用下方固定电价或能源仪表板。",
+          "shutdown_host": "向打印机发送关机命令，等待其离线再加 10 秒后断电。如果打印机拒绝，则像按船型开关一样在 10 秒后断电。",
+          "auto_on": "打印机关闭时从卡片启动打印，会先开机并等待就绪（约 1–2 分钟）。",
+          "auto_off": "打印完成或取消后，待所有加热器冷却再关机。",
+          "auto_off_temp": "喷嘴和热床必须低于此温度。",
+          "auto_off_delay": "打印结束到关机之间的最短时间。",
+          "idle_off_minutes": "既无打印也无加热的分钟数（开机后未启动任何打印也算），之后正常关闭系统并断电。提前 5 分钟发送带“保持开机”的通知。0 = 关闭。",
+          "smoke_sensors": "任一探测器报警时立即断开电源开关：不会正常关闭系统，正在进行的打印会丢失。报警期间保持断电，并向第 1 组发送通知。留空 = 关闭。",
+          "price_cheap": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。当电价（上方实体或能源仪表板）等于或低于此值时，启动队列中设置了“低价电时启动”的任务。留空 = 关闭。",
+          "pv_surplus_sensor": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。太阳能系统的剩余功率（正值 = 盈余/馈网）。当盈余足以支持一次打印时，启动队列中设置了“光伏盈余时启动”的任务。留空 = 关闭。",
+          "pv_min_w": "留空或 0 = 自动：过往打印的平均功率。",
+          "energy_price_fixed": "每 kWh，未设置电价实体时使用。两者都没有时使用能源仪表板的价格。"
+        }
+      },
+      "guided_notify": {
+        "title": "第 2 步，共 3 步：通知与摄像头",
+        "description": "手机推送：打印结束、错误、暂停、消息、首层、即将完成、耗材不足。\n\n之后都可以在“配置”中更改。不需要的可以跳过。",
+        "data": {
+          "notify_targets": "通知服务",
+          "notify_events": "通知事件",
+          "camera": "图片所用摄像头",
+          "almost_done_minutes": "“即将完成”提醒",
+          "last_layers": "“最后几层”通知",
+          "bed_cool_temp": "“可以取件”温度",
+          "camera_wake": "保持摄像头唤醒",
+          "live_notify_budget": "进度通知：每天更新次数",
+          "live_notify_image": "进度通知：摄像头图像",
+          "live_notify_local": "进度通知：在家时更频繁（本地推送）",
+          "notify_image_info": "在摄像头图像中显示数据",
+          "notify_click_url": "点击后打开"
+        },
+        "data_description": {
+          "notify_targets": "例如 notify.mobile_app_pixel_8，可选多个。也可选择带通知实体的聊天和服务：Discord 和 Telegram（带图片）、ntfy、电子邮件等。",
+          "camera": "配套应用会附上当前图像。也用于历史记录中的成品照片。",
+          "almost_done_minutes": "预计结束前的分钟数。",
+          "last_layers": "结束前的层数（1 = 最后一层）。0 = 关闭。事件为“最后几层”；接近结束时比时间更可靠。",
+          "bed_cool_temp": "打印完成后，热床降到此温度时发送消息。",
+          "camera_wake": "像 Snapmaker 应用一样每 10 秒发送 camera.start_monitor。如果原厂固件的摄像头画面停止则需要；改装固件通常不需要。",
+          "live_notify_budget": "持续进度通知（Android）每天每部手机的更新上限。配套应用每天约允许 500 条推送；结束、错误和暂停消息不计入此处。",
+          "live_notify_image": "展开进度通知时显示摄像头图像（随每次进度更新刷新，不产生额外推送）。",
+          "live_notify_local": "与 Home Assistant 直接连接的手机（配套应用使用持久连接）每 1 % 收到一次进度，最多每分钟一次；通过本地连接发送，不计入每日上限。外出时适用正常限制。",
+          "notify_image_info": "将进度、层数、剩余和结束时间、打印头、温度及下一次暂停写入通知的摄像头图像。仅在发送通知时生成图像。",
+          "notify_click_url": "点击通知时打开的仪表板路径或 URL，例如 /dashboard-printer/0 或 /lovelace/printer。留空 = 应用默认。"
+        }
+      },
+      "guided_spoolman": {
+        "title": "第 3 步，共 3 步：Spoolman",
+        "description": "可选。如果不使用 Spoolman，请将 URL 留空。\n\n之后都可以在“配置”中更改。不需要的可以跳过。",
+        "data": {
+          "spoolman_url": "Spoolman URL",
+          "spoolman_deduct": "每次打印后按打印头扣减用量",
+          "spoolman_low": "低于此值时提醒",
+          "spool_restore": "重新装料后的上一个料盘",
+          "todo_shopping": "料盘不足时加入购物清单",
+          "shopping_target": "添加到此待办清单"
+        },
+        "data_description": {
+          "spoolman_url": "带端口 7912 的地址，例如 192.168.0.10:7912（Home Assistant 加载项：homeassistant.local:7912）。留空 = 关闭。",
+          "spoolman_deduct": "切片软件给出的各打印头重量（取消时按比例）。如果其他工具已在扣减用量（例如 Moonraker 自带的 Spoolman 连接），请关闭，否则会重复计算。",
+          "spoolman_low": "料盘剩余耗材低于此值时，卡片显示警告。",
+          "spool_restore": "退料后打印机会忘记料盘（无 RFID 标签）。询问：打印头提供上一个料盘，点一下即可恢复。自动：不询问直接恢复（如果装入其他料盘则会出错）。关闭：重新选择。",
+          "todo_shopping": "低于“低于此值时提醒”的料盘会加入 HA 待办清单。关闭 = 无清单。",
+          "shopping_target": "可选，例如您的购物清单。留空 = 自有清单“耗材购物清单”。只会添加项目，不会删除。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接打印机。",
+      "not_u1": "Moonraker 有响应，但这不是 Snapmaker U1（缺少 print_task_config）。",
+      "auto_needs_switch": "自动开机和自动关机需要电源开关。",
+      "unknown_notify": "其中一个通知服务不存在。",
+      "spoolman_unreachable": "无法通过此 URL 访问 Spoolman。"
+    },
+    "abort": {
+      "already_configured": "此打印机已设置。",
+      "reconfigure_successful": "设置已更新。"
+    },
+    "create_entry": {
+      "guided": "打印机已设置完成。\n\n后续步骤：\n- **仪表板：** 将卡片 *Snapmaker U1* 添加到仪表板，或让它创建整个仪表板：卡片 → *设置* → *仪表板模板*（完整、精简、维护与诊断）。\n- 卡片系统标签页中的**自检**会一次检查所有内容。\n- **状态灯：** 蓝图 *Snapmaker U1 – status light* 已安装在“自动化 → 蓝图”中。\n\n其他设置（耗材价格、文件、延时摄影、维护、第二个通知组）在“配置”中。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Snapmaker U1 选项",
+        "description": "此处全部为可选项，卡片会自动采用。",
+        "sections": {
+          "power": {
+            "name": "电源与能耗",
+            "description": "任何开关都可以：Shelly、KNX、Zigbee 插座等",
+            "data": {
+              "power_switch": "打印机电源开关",
+              "power_sensor": "功率传感器（W）",
+              "energy_sensor": "电能表（kWh）",
+              "energy_price": "电价实体",
+              "shutdown_host": "断电前先关闭打印机系统",
+              "auto_on": "启动打印时自动开机",
+              "auto_off": "打印后自动关机",
+              "auto_off_temp": "低于此温度时自动关机",
+              "auto_off_delay": "打印后自动关机延迟",
+              "idle_off_minutes": "空闲后关机",
+              "smoke_sensors": "烟雾探测器",
+              "price_cheap": "“低价电”低于（实验性）",
+              "pv_surplus_sensor": "光伏盈余传感器（W）（实验性）",
+              "pv_min_w": "所需光伏盈余",
+              "energy_price_fixed": "固定电价"
+            },
+            "data_description": {
+              "power_switch": "用于卡片上的开关按钮。打印期间禁止关机。",
+              "power_sensor": "实时功率，通常来自同一个插座。",
+              "energy_sensor": "累计电能表，用于计算每次打印的耗电量。",
+              "energy_price": "当前电价的传感器或辅助元素（动态电价）。留空 = 使用下方固定电价或能源仪表板。",
+              "shutdown_host": "向打印机发送关机命令，等待其离线再加 10 秒后断电。如果打印机拒绝，则像按船型开关一样在 10 秒后断电。",
+              "auto_on": "打印机关闭时从卡片启动打印，会先开机并等待就绪（约 1–2 分钟）。",
+              "auto_off": "打印完成或取消后，待所有加热器冷却再关机。",
+              "auto_off_temp": "喷嘴和热床必须低于此温度。",
+              "auto_off_delay": "打印结束到关机之间的最短时间。",
+              "idle_off_minutes": "既无打印也无加热的分钟数（开机后未启动任何打印也算），之后正常关闭系统并断电。提前 5 分钟发送带“保持开机”的通知。0 = 关闭。",
+              "smoke_sensors": "任一探测器报警时立即断开电源开关：不会正常关闭系统，正在进行的打印会丢失。报警期间保持断电，并向第 1 组发送通知。留空 = 关闭。",
+              "price_cheap": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。当电价（上方实体或能源仪表板）等于或低于此值时，启动队列中设置了“低价电时启动”的任务。留空 = 关闭。",
+              "pv_surplus_sensor": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。太阳能系统的剩余功率（正值 = 盈余/馈网）。当盈余足以支持一次打印时，启动队列中设置了“光伏盈余时启动”的任务。留空 = 关闭。",
+              "pv_min_w": "留空或 0 = 自动：过往打印的平均功率。",
+              "energy_price_fixed": "每 kWh，未设置电价实体时使用。两者都没有时使用能源仪表板的价格。"
+            }
+          },
+          "notify": {
+            "name": "通知与摄像头",
+            "description": "手机推送：打印结束、错误、暂停、消息、首层、即将完成、耗材不足。",
+            "data": {
+              "notify_targets": "通知服务",
+              "notify_events": "通知事件",
+              "camera": "图片所用摄像头",
+              "almost_done_minutes": "“即将完成”提醒",
+              "last_layers": "“最后几层”通知",
+              "bed_cool_temp": "“可以取件”温度",
+              "camera_wake": "保持摄像头唤醒",
+              "live_notify_budget": "进度通知：每天更新次数",
+              "live_notify_image": "进度通知：图像",
+              "live_notify_local": "进度通知：在家时更频繁（本地推送）",
+              "notify_image_info": "在摄像头图像中显示数据",
+              "notify_click_url": "点击后打开"
+            },
+            "data_description": {
+              "notify_targets": "例如 notify.mobile_app_pixel_8，可选多个。也可选择带通知实体的聊天和服务：Discord 和 Telegram（带图片）、ntfy、电子邮件等。",
+              "camera": "配套应用会附上当前图像。也用于历史记录中的成品照片。",
+              "almost_done_minutes": "预计结束前的分钟数。",
+              "last_layers": "结束前的层数（1 = 最后一层）。0 = 关闭。事件为“最后几层”；接近结束时比时间更可靠。",
+              "bed_cool_temp": "打印完成后，热床降到此温度时发送消息。",
+              "camera_wake": "像 Snapmaker 应用一样每 10 秒发送 camera.start_monitor。如果原厂固件的摄像头画面停止则需要；改装固件通常不需要。",
+              "live_notify_budget": "持续进度通知（Android）每天每部手机的更新上限。配套应用每天约允许 500 条推送；结束、错误和暂停消息不计入此处。",
+              "live_notify_image": "展开进度通知时的图像：摄像头图像（随每次更新刷新）或切片软件的模型预览。不产生额外推送。",
+              "live_notify_local": "与 Home Assistant 直接连接的手机（配套应用使用持久连接）每 1 % 收到一次进度，最多每分钟一次；通过本地连接发送，不计入每日上限。外出时适用正常限制。",
+              "notify_image_info": "将进度、层数、剩余和结束时间、打印头、温度及下一次暂停写入通知的摄像头图像。仅在发送通知时生成图像。",
+              "notify_click_url": "点击通知时打开的仪表板路径或 URL，例如 /dashboard-printer/0 或 /lovelace/printer。留空 = 应用默认。"
+            }
+          },
+          "notify_2": {
+            "name": "通知 – 第 2 组",
+            "description": "可选的第二组，有自己的服务和事件，例如把错误和暂停发给其他人或使用其他提示音。留空 = 关闭。",
+            "data": {
+              "notify_targets_2": "通知服务",
+              "notify_events_2": "通知事件"
+            },
+            "data_description": {
+              "notify_targets_2": "即使同时在两组中，每个服务也只收到一次消息。在 Android 上，第 2 组使用独立的通知渠道“Snapmaker U1 2”，可在手机的通知设置中选择提示音。",
+              "notify_events_2": "此组的事件，与第 1 组无关。"
+            }
+          },
+          "filament": {
+            "name": "耗材价格",
+            "description": "各材料每公斤价格，用于计算每次打印的耗材成本。使用 Spoolman 时优先采用其价格（各打印头的料盘，否则为该材料料盘的平均值）；这些字段仅适用于那里没有价格的材料。留空则跳过。",
+            "data": {
+              "price_pla": "PLA",
+              "price_petg": "PETG",
+              "price_abs": "ABS",
+              "price_asa": "ASA",
+              "price_tpu": "TPU",
+              "price_pa": "PA",
+              "price_other": "其他材料"
+            }
+          },
+          "files": {
+            "name": "文件",
+            "data": {
+              "files_limit": "最新文件数量",
+              "config_backup": "备份打印机配置",
+              "calendar": "以日历显示打印"
+            },
+            "data_description": {
+              "config_backup": "每天将 printer.cfg 等复制到 /config/snapmaker_u1_backup（仅在有更改时，保留 10 个版本）。",
+              "calendar": "在 HA 日历中显示过去、正在进行和计划的打印。关闭 = 无日历。"
+            }
+          },
+          "spoolman": {
+            "name": "Spoolman",
+            "description": "可选。如果不使用 Spoolman，请将 URL 留空。",
+            "data": {
+              "spoolman_url": "Spoolman URL",
+              "spoolman_deduct": "每次打印后按打印头扣减用量",
+              "spoolman_low": "低于此值时提醒",
+              "spool_restore": "重新装料后的上一个料盘",
+              "todo_shopping": "料盘不足时加入购物清单",
+              "shopping_target": "添加到此待办清单"
+            },
+            "data_description": {
+              "spoolman_url": "带端口 7912 的地址，例如 192.168.0.10:7912（Home Assistant 加载项：homeassistant.local:7912）。留空 = 关闭。",
+              "spoolman_deduct": "切片软件给出的各打印头重量（取消时按比例）。如果其他工具已在扣减用量（例如 Moonraker 自带的 Spoolman 连接），请关闭，否则会重复计算。",
+              "spoolman_low": "料盘剩余耗材低于此值时，卡片显示警告。",
+              "spool_restore": "退料后打印机会忘记料盘（无 RFID 标签）。询问：打印头提供上一个料盘，点一下即可恢复。自动：不询问直接恢复（如果装入其他料盘则会出错）。关闭：重新选择。",
+              "todo_shopping": "低于“低于此值时提醒”的料盘会加入 HA 待办清单。关闭 = 无清单。",
+              "shopping_target": "可选，例如您的购物清单。留空 = 自有清单“耗材购物清单”。只会添加项目，不会删除。"
+            }
+          },
+          "timelapse": {
+            "name": "延时摄影备份",
+            "description": "将新的延时摄影复制到 Home Assistant 的媒体文件夹（snapmaker_u1）。之后可删除打印机上最旧的视频。",
+            "data": {
+              "timelapse_archive": "备份延时摄影",
+              "timelapse_keep": "在打印机上保留",
+              "timelapse_archive_max": "在媒体文件夹中保留",
+              "timelapse_archive_days": "删除早于此时间的备份"
+            },
+            "data_description": {
+              "timelapse_keep": "打印机上保留这么多最新视频，较旧的在备份后删除。0 = 从不删除。",
+              "timelapse_archive_max": "媒体文件夹中保留的最新视频数量；较旧的会被删除。0 = 全部保留。",
+              "timelapse_archive_days": "天数；0 = 无期限限制。"
+            }
+          },
+          "maintenance": {
+            "name": "维护",
+            "description": "以打印小时（h）和/或月（mo）计的间隔；先到者即表示项目到期。月数依据 Snapmaker 的 U1 维护指南。0 = 关闭，两者都为 0 = 隐藏项目。",
+            "data": {
+              "maint_plate": "清洁打印板（打印小时）",
+              "maint_m_plate": "清洁打印板（月）",
+              "maint_nozzle": "清洁喷嘴和擦嘴器（打印小时）",
+              "maint_m_nozzle": "清洁喷嘴和擦嘴器（月）",
+              "maint_rails": "清洁并润滑光轴（打印小时）",
+              "maint_m_rails": "清洁并润滑光轴（月）",
+              "maint_belts": "检查皮带（打印小时）",
+              "maint_m_belts": "检查皮带（月）",
+              "maint_filter": "更换空气滤芯（打印小时）",
+              "maint_m_filter": "更换空气滤芯（月）",
+              "maint_carbon_rods": "清洁 X 轴碳杆（打印小时）",
+              "maint_m_carbon_rods": "清洁 X 轴碳杆（月）",
+              "maint_lead_screws": "润滑 Z 轴丝杆和螺母（打印小时）",
+              "maint_m_lead_screws": "润滑 Z 轴丝杆和螺母（月）",
+              "maint_coupling": "打印头接口的钢销和钢珠（打印小时）",
+              "maint_m_coupling": "打印头接口的钢销和钢珠（月）",
+              "maint_pogo": "清洁打印头的弹簧针触点（打印小时）",
+              "maint_m_pogo": "清洁打印头的弹簧针触点（月）",
+              "todo_maintenance": "将到期维护作为待办清单"
+            },
+            "data_description": {
+              "todo_maintenance": "勾选项目即标记为已完成。关闭 = 无清单。"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "auto_needs_switch": "自动开机和自动关机需要电源开关。",
+      "unknown_notify": "其中一个通知服务不存在。",
+      "spoolman_unreachable": "无法通过此 URL 访问 Spoolman。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "filaments": {
+        "name": "耗材",
+        "unit_of_measurement": "已装料"
+      },
+      "slot": {
+        "name": "料槽 {slot}"
+      },
+      "files": {
+        "name": "打印文件",
+        "unit_of_measurement": "个文件"
+      },
+      "tool_changes": {
+        "name": "换头次数",
+        "unit_of_measurement": "次"
+      },
+      "tool_changes_print": {
+        "name": "换头次数（本次打印）",
+        "unit_of_measurement": "次"
+      },
+      "print_energy": {
+        "name": "能耗（本次打印）"
+      },
+      "print_cost": {
+        "name": "成本（本次打印）"
+      },
+      "history": {
+        "name": "打印历史",
+        "unit_of_measurement": "次打印"
+      },
+      "timelapses": {
+        "name": "延时摄影",
+        "unit_of_measurement": "个视频"
+      },
+      "queue": {
+        "name": "队列",
+        "unit_of_measurement": "个任务"
+      },
+      "statistics": {
+        "name": "打印小时数"
+      },
+      "maintenance": {
+        "name": "需要维护",
+        "unit_of_measurement": "项"
+      },
+      "errors": {
+        "name": "打印机消息",
+        "unit_of_measurement": "条消息"
+      },
+      "remaining": {
+        "name": "剩余时间"
+      },
+      "finish": {
+        "name": "完成时间"
+      },
+      "print_start": {
+        "name": "打印开始时间"
+      },
+      "print_time": {
+        "name": "打印时长"
+      },
+      "next_pause": {
+        "name": "下一次暂停"
+      },
+      "bed_mesh": {
+        "name": "床面网格偏差"
+      },
+      "top_cover": {
+        "name": "顶盖",
+        "state": {
+          "idle": "空闲",
+          "cool": "腔室降温",
+          "preheat": "腔室预热",
+          "hot": "高温腔室",
+          "unknown": "未知"
+        }
+      },
+      "chamber_heater": {
+        "name": "腔室加热器"
+      },
+      "machine": {
+        "name": "打印机数据"
+      },
+      "bed_temperature": {
+        "name": "热床温度"
+      },
+      "nozzle_temperature": {
+        "name": "喷嘴 {head} 温度"
+      },
+      "active_nozzle_temperature": {
+        "name": "当前喷嘴温度"
+      },
+      "cavity_temperature": {
+        "name": "腔室温度"
+      },
+      "progress": {
+        "name": "进度"
+      },
+      "print_state": {
+        "name": "打印状态",
+        "state": {
+          "standby": "就绪",
+          "printing": "打印中",
+          "paused": "已暂停",
+          "complete": "完成",
+          "cancelled": "已取消",
+          "error": "错误"
+        }
+      },
+      "machine_state": {
+        "name": "机器状态",
+        "state": {
+          "idle": "空闲",
+          "printing": "打印中",
+          "xyz_offset_calibrate": "XYZ 校准",
+          "bed_leveling": "热床调平",
+          "flow_calibration": "流量校准",
+          "shaper_calibrate": "共振测量",
+          "upgrading": "固件更新",
+          "abnormal": "故障",
+          "screws_tilt_adjust": "热床对齐",
+          "auto_load": "进料中",
+          "auto_unload": "退料中",
+          "manual_load": "手动进料",
+          "park_point_calibration": "校准停靠位置",
+          "homing_origin_calibration": "校准原点位置"
+        }
+      },
+      "current_layer": {
+        "name": "当前层"
+      },
+      "remaining_layers": {
+        "name": "剩余层数"
+      },
+      "cpu_temperature": {
+        "name": "CPU 温度"
+      },
+      "wifi_signal": {
+        "name": "WLAN 信号"
+      },
+      "emmc_life_used": {
+        "name": "eMMC 损耗",
+        "state_attributes": {
+          "pre_eol": {
+            "name": "Pre-EOL",
+            "state": {
+              "normal": "正常",
+              "warning": "警告",
+              "urgent": "紧急"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "电源"
+      },
+      "auto_replenish": {
+        "name": "自动续料"
+      },
+      "replenish_ignore_color": {
+        "name": "续料时忽略颜色"
+      },
+      "entangle_detect": {
+        "name": "耗材缠绕检测"
+      },
+      "end_led_off": {
+        "name": "打印后关灯"
+      },
+      "live_notify": {
+        "name": "进度通知（Android）"
+      },
+      "chamber_filter": {
+        "name": "腔室加热器过滤"
+      },
+      "defect_detection": {
+        "name": "AI 摄像头检测"
+      },
+      "defect_noodle": {
+        "name": "AI 检测：炒面"
+      },
+      "defect_clean_bed": {
+        "name": "AI 检测：热床异物"
+      },
+      "defect_residue": {
+        "name": "AI 检测：打印中残留物"
+      }
+    },
+    "binary_sensor": {
+      "live": {
+        "name": "实时连接"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "固件"
+      }
+    },
+    "select": {
+      "entangle_sensitivity": {
+        "name": "缠绕检测灵敏度",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "top_cover_mode": {
+        "name": "顶盖模式",
+        "state": {
+          "idle": "空闲",
+          "cool": "腔室降温",
+          "preheat": "腔室预热",
+          "hot": "高温腔室"
+        }
+      },
+      "silent_mode": {
+        "name": "静音模式",
+        "state": {
+          "normal": "正常",
+          "reduced": "降低（240 mm/s）",
+          "quiet": "静音（170 mm/s）"
+        }
+      },
+      "defect_noodle_sensitivity": {
+        "name": "AI 检测：炒面 – 灵敏度",
+        "state": {
+          "low": "低",
+          "high": "高"
+        }
+      },
+      "defect_clean_bed_sensitivity": {
+        "name": "AI 检测：热床异物 – 灵敏度",
+        "state": {
+          "low": "低",
+          "high": "高"
+        }
+      },
+      "defect_residue_sensitivity": {
+        "name": "AI 检测：打印中残留物 – 灵敏度",
+        "state": {
+          "low": "低",
+          "high": "高"
+        }
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "摄像头",
+        "state_attributes": {
+          "mode": {
+            "name": "模式",
+            "state": {
+              "live": "实时视频",
+              "still": "静态图像",
+              "wake": "静态图像（原厂，已唤醒）",
+              "none": "无摄像头"
+            }
+          }
+        }
+      },
+      "camera2": {
+        "name": "摄像头 2"
+      }
+    },
+    "number": {
+      "flow_factor": {
+        "name": "流量"
+      },
+      "top_cover_exhaust": {
+        "name": "顶盖排风扇"
+      },
+      "top_cover_inner": {
+        "name": "顶盖循环风扇"
+      },
+      "chamber_target": {
+        "name": "腔室加热器目标温度"
+      },
+      "bed_target": {
+        "name": "热床目标温度"
+      },
+      "nozzle_target": {
+        "name": "喷嘴 {head} 目标温度"
+      },
+      "part_fan": {
+        "name": "模型冷却风扇"
+      },
+      "speed_factor": {
+        "name": "速度倍率"
+      },
+      "top_cover_target": {
+        "name": "顶盖腔室目标温度"
+      },
+      "defect_noodle_window": {
+        "name": "AI 检测：炒面 – 检测窗口"
+      },
+      "defect_clean_bed_window": {
+        "name": "AI 检测：热床异物 – 检测窗口"
+      },
+      "defect_residue_window": {
+        "name": "AI 检测：打印中残留物 – 检测窗口"
+      }
+    },
+    "button": {
+      "pause_print": {
+        "name": "暂停打印"
+      },
+      "resume_print": {
+        "name": "继续打印"
+      },
+      "cancel_print": {
+        "name": "取消打印"
+      },
+      "emergency_stop": {
+        "name": "紧急停止"
+      },
+      "home": {
+        "name": "所有轴归零"
+      }
+    },
+    "light": {
+      "chamber_light": {
+        "name": "腔室灯"
+      },
+      "led": {
+        "name": "LED {name}"
+      }
+    },
+    "event": {
+      "print_event": {
+        "name": "打印事件",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "complete": "打印完成",
+              "cancelled": "打印已取消",
+              "error": "打印错误",
+              "paused": "打印已暂停（如耗材用尽）",
+              "alert": "打印期间的打印机消息",
+              "first_layer": "首层完成",
+              "almost_done": "即将完成",
+              "last_layers": "最后几层",
+              "spool_low": "耗材不足（Spoolman）",
+              "spool_runout": "打印期间料盘即将用完（Spoolman）",
+              "bed_cool": "可以取下打印件（热床已冷却）",
+              "maintenance": "需要维护",
+              "chamber_ready": "腔室达到目标温度（顶盖或腔室加热器）"
+            }
+          }
+        }
+      }
+    },
+    "todo": {
+      "maintenance_todo": {
+        "name": "维护"
+      },
+      "shopping_todo": {
+        "name": "耗材购物清单"
+      }
+    },
+    "calendar": {
+      "print_calendar": {
+        "name": "打印"
+      }
+    }
+  },
+  "services": {
+    "start_print": {
+      "name": "启动打印",
+      "description": "像 Snapmaker Orca 一样，以耗材映射启动打印机上的打印文件。",
+      "fields": {
+        "filename": {
+          "name": "文件",
+          "description": "相对于 gcodes 文件夹的路径。"
+        },
+        "mapping": {
+          "name": "耗材映射",
+          "description": "逻辑耗材（T0、T1 …）对应打印机料槽 0-3，例如以 YAML 映射写成 0: 2 和 1: 0。留空 = 自动建议。"
+        },
+        "bed_leveling": {
+          "name": "热床调平",
+          "description": "打印前运行自动热床调平。"
+        },
+        "flow_calibration": {
+          "name": "流量校准",
+          "description": "打印前运行流量校准。"
+        },
+        "timelapse": {
+          "name": "延时摄影",
+          "description": "录制延时摄影。"
+        },
+        "plate": {
+          "name": "打印板",
+          "description": "3MF 文件的打印板编号。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        },
+        "pause_layers": {
+          "name": "在此层前暂停",
+          "description": "层列表（1 = 第一层）。打印机会在这些层之前暂停，例如用于放入磁铁。为此会创建一个带 PAUSE 的文件副本。"
+        }
+      }
+    },
+    "refresh": {
+      "name": "刷新",
+      "description": "立即重新加载文件列表和耗材。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "power_on": {
+      "name": "开机",
+      "description": "打开打印机。",
+      "fields": {
+        "wait": {
+          "name": "等待就绪",
+          "description": "仅在 Klipper 就绪后返回（最多 4 分钟）。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "power_off": {
+      "name": "安全关机",
+      "description": "先关闭打印机系统，然后断电。打印期间会被拒绝。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        },
+        "force": {
+          "name": "强制",
+          "description": "即使记录为正在打印也关机，例如打印机死机后。不检查打印机状态。"
+        }
+      }
+    },
+    "set_spool": {
+      "name": "分配料盘",
+      "description": "将 Spoolman 料盘分配给打印头。不填 spool_id 时，集成会重新自动选择。",
+      "fields": {
+        "slot": {
+          "name": "打印头",
+          "description": "1-4"
+        },
+        "spool_id": {
+          "name": "料盘 ID",
+          "description": "Spoolman 中的 ID；0 = 无料盘。留空则自动。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "queue_add": {
+      "name": "加入队列",
+      "description": "计划一次带映射和选项的打印。清理热床后手动启动（queue_start）。",
+      "fields": {
+        "filename": {
+          "name": "文件",
+          "description": "相对于 gcodes 文件夹的路径。"
+        },
+        "mapping": {
+          "name": "耗材映射",
+          "description": "逻辑耗材（T0、T1 …）对应打印机料槽 0-3，例如以 YAML 映射写成 0: 2 和 1: 0。留空 = 自动建议。"
+        },
+        "bed_leveling": {
+          "name": "热床调平",
+          "description": "打印前运行自动热床调平。"
+        },
+        "flow_calibration": {
+          "name": "流量校准",
+          "description": "打印前运行流量校准。"
+        },
+        "timelapse": {
+          "name": "延时摄影",
+          "description": "录制延时摄影。"
+        },
+        "plate": {
+          "name": "打印板",
+          "description": "3MF 文件的打印板编号。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        },
+        "pause_layers": {
+          "name": "在此层前暂停",
+          "description": "层列表（1 = 第一层）。打印机会在这些层之前暂停，例如用于放入磁铁。为此会创建一个带 PAUSE 的文件副本。"
+        },
+        "start_at": {
+          "name": "启动时间",
+          "description": "在此时间启动任务（Home Assistant 的时区）。留空 = 像以前一样手动启动。"
+        },
+        "confirm_bed": {
+          "name": "询问“热床已清空？”",
+          "description": "到启动时间时，先在通知和卡片中询问热床是否已清空。关闭 = 打印机空闲后自动启动。"
+        },
+        "after_prev": {
+          "name": "紧接上一个任务",
+          "description": "在正在进行/之前的任务完成后启动，始终询问“热床已清空？”。代替启动时间。"
+        },
+        "start_when": {
+          "name": "启动条件（实验性）",
+          "description": "实验性：取决于您的电价/光伏传感器，最初几次启动请自行检查。电价低（cheap）或光伏盈余足以支持打印（pv）并持续 5 分钟后启动。此时启动时间为最晚启动时间。"
+        }
+      }
+    },
+    "queue_remove": {
+      "name": "从队列中移除",
+      "description": "移除一个任务。",
+      "fields": {
+        "job_id": {
+          "name": "任务",
+          "description": "队列传感器 jobs 属性中的 ID。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "queue_move": {
+      "name": "移动任务",
+      "description": "更改顺序。",
+      "fields": {
+        "job_id": {
+          "name": "任务",
+          "description": "队列传感器 jobs 属性中的 ID。"
+        },
+        "position": {
+          "name": "位置",
+          "description": "0 = 第一个。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "queue_start": {
+      "name": "启动任务",
+      "description": "启动第一个（或指定的）任务。请先清理热床。",
+      "fields": {
+        "job_id": {
+          "name": "任务",
+          "description": "留空 = 第一个任务。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "queue_clear": {
+      "name": "清空队列",
+      "description": "移除所有任务。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "maintenance_done": {
+      "name": "维护已完成",
+      "description": "重置维护项目的计数器。",
+      "fields": {
+        "item": {
+          "name": "项目",
+          "description": ""
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "backup_timelapses": {
+      "name": "立即备份延时摄影",
+      "description": "将缺少的延时摄影备份到媒体文件夹，然后清理打印机。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "backup_config": {
+      "name": "备份打印机配置",
+      "description": "将 printer.cfg 等从打印机复制到 /config/snapmaker_u1_backup（仅在有更改时生成新版本）。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "file_details": {
+      "name": "文件详情",
+      "description": "打印文件的元数据和缩略图，包括较旧的文件（供卡片搜索使用）。",
+      "fields": {
+        "path": {
+          "name": "文件",
+          "description": "相对于 gcodes 的路径，例如 parts/holder.gcode"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "file_settings": {
+      "name": "切片设置",
+      "description": "来自 G-code 设置块的层高、墙、填充、支撑、打印板和温度。",
+      "fields": {
+        "path": {
+          "name": "文件",
+          "description": "相对于 gcodes 的路径，例如 parts/holder.gcode"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "delete_file": {
+      "name": "删除文件",
+      "description": "删除打印机上的打印文件。正在打印或在队列中时不可删除。",
+      "fields": {
+        "path": {
+          "name": "文件",
+          "description": "相对于 gcodes 的路径，例如 parts/holder.gcode"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "move_file": {
+      "name": "重命名/移动文件",
+      "description": "新名称或路径；会自动创建子文件夹。",
+      "fields": {
+        "source": {
+          "name": "文件",
+          "description": "当前路径"
+        },
+        "dest": {
+          "name": "目标",
+          "description": "新名称或路径"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "self_test": {
+      "name": "自检",
+      "description": "检查打印机、实时连接、存储、Moonraker 集成、摄像头、电源、通知、Spoolman、Assist 和媒体文件夹。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        },
+        "language": {
+          "name": "语言",
+          "description": "例如 de、en 或 zh；留空 = Home Assistant 的语言。"
+        }
+      }
+    },
+    "set_preference": {
+      "name": "设置打印机偏好",
+      "description": "更改打印机的固件偏好设置。打印期间也可以。",
+      "fields": {
+        "preference": {
+          "name": "偏好",
+          "description": "auto_replenish、replenish_ignore_color、entangle_detect、end_led_off 或 entangle_sensitivity。AI 摄像头检测：defect_detection、defect_noodle、defect_clean_bed、defect_residue、defect_…_sensitivity、defect_…_window。"
+        },
+        "value": {
+          "name": "值",
+          "description": "true/false；entangle_sensitivity 为 low、medium 或 high。AI 检测：灵敏度 low 或 high，检测窗口 1–20。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "set_filament": {
+      "name": "设置耗材",
+      "description": "手动设置打印头的材料、子类型、厂商和颜色，例如用于无 RFID 的料盘。打印期间不可用。",
+      "fields": {
+        "slot": {
+          "name": "打印头",
+          "description": "1-4"
+        },
+        "type": {
+          "name": "材料",
+          "description": "例如 PLA、PETG、TPU。"
+        },
+        "sub_type": {
+          "name": "子类型",
+          "description": "例如 Silk、Matte、HF。留空 = 无。"
+        },
+        "vendor": {
+          "name": "厂商",
+          "description": "例如 Generic。"
+        },
+        "color": {
+          "name": "颜色",
+          "description": "十六进制颜色，例如 #FF0000。"
+        },
+        "colors": {
+          "name": "颜色（多色）",
+          "description": "多色料盘（双色/三色丝绸、彩虹）最多 5 个十六进制颜色。代替“颜色”。"
+        },
+        "force": {
+          "name": "覆盖官方料盘",
+          "description": "同时覆盖 Snapmaker 官方料盘的 RFID 数据。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "camera_wake": {
+      "name": "唤醒摄像头",
+      "description": "发送一次 camera.start_monitor（与 Snapmaker 应用相同）。摄像头画面停止时，卡片会自动调用。",
+      "fields": {
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "exclude_object": {
+      "name": "排除对象",
+      "description": "停止打印当前打印中的一个对象（Klipper EXCLUDE_OBJECT）。无法撤销。最后剩余的对象不能排除。",
+      "fields": {
+        "name": {
+          "name": "对象",
+          "description": "文件中定义的名称（EXCLUDE_OBJECT_DEFINE）。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "send_gcode": {
+      "name": "发送 G-code",
+      "description": "在打印机上运行 G-code 并返回响应。打印期间仅允许调整类命令（温度、风扇、速度、流量、Z 偏移、灯光、顶盖、查询）。",
+      "fields": {
+        "script": {
+          "name": "G-code",
+          "description": "每行一条命令，最多 20 行。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "tool_change": {
+      "name": "取放打印头",
+      "description": "将打印头装到滑车上，或将当前打印头放回停靠位。必要时先归零 X/Y。打印期间锁定。",
+      "fields": {
+        "head": {
+          "name": "打印头",
+          "description": "1-4；park 时忽略。"
+        },
+        "action": {
+          "name": "操作",
+          "description": "pick = 取此打印头，park = 放回当前打印头。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "filament": {
+      "name": "进料或退料",
+      "description": "按固件的方式为打印头进料或退料：退料时在废料位置加热到耗材温度并回抽；进料时送入在送料器中等待的耗材。打印期间锁定。软性耗材（如 TPU）无法用此方式退料。",
+      "fields": {
+        "head": {
+          "name": "打印头",
+          "description": "1-4。"
+        },
+        "heads": {
+          "name": "多个打印头",
+          "description": "依次处理多个打印头（1-4），而不是单个。当前无法执行的打印头会被跳过。"
+        },
+        "action": {
+          "name": "操作",
+          "description": "load = 进料，unload = 退料，stop = 当前打印头完成后停止。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "weigh_spool": {
+      "name": "称量料盘",
+      "description": "根据称重结果设置 Spoolman 中料盘的剩余耗材。默认连同空盘称重：空盘重量来自 Spoolman。",
+      "fields": {
+        "slot": {
+          "name": "打印头",
+          "description": "1-4；分配给此打印头的料盘。"
+        },
+        "spool_id": {
+          "name": "料盘 ID",
+          "description": "代替打印头。"
+        },
+        "weight": {
+          "name": "重量",
+          "description": "秤上显示的克数。"
+        },
+        "gross": {
+          "name": "含空盘",
+          "description": "开 = 连同料盘称重（毛重），关 = 仅耗材。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "machine_command": {
+      "name": "机器命令",
+      "description": "无需 Moonraker 集成即可暂停、继续、取消、紧急停止、归零、设定目标值和开关。",
+      "fields": {
+        "action": {
+          "name": "操作",
+          "description": "pause、resume、cancel、emergency_stop、home、set 或 switch。"
+        },
+        "target": {
+          "name": "目标",
+          "description": "home：all/x/y/z；set：bed_target、extruder1_target、fan_speed、speed_factor、FAN_speed；switch：output_pin_NAME 或 led_NAME（FAN、NAME 与 Klipper 中相同）。"
+        },
+        "value": {
+          "name": "值",
+          "description": "set 用数字，switch 用 on/off。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "create_spool": {
+      "name": "创建料盘",
+      "description": "在 Spoolman 中创建料盘（厂商和耗材若已存在则复用，否则新建）并分配给打印头。",
+      "fields": {
+        "slot": {
+          "name": "打印头",
+          "description": "1-4；新料盘将分配给此打印头。留空 = 仅创建。"
+        },
+        "material": {
+          "name": "材料",
+          "description": "例如 PLA、PETG、TPU。有耗材 ID 或目录条目时不需要。"
+        },
+        "filament_id": {
+          "name": "耗材 ID",
+          "description": "料盘所用的现有 Spoolman 耗材；厂商、材料、名称和颜色取自该耗材。"
+        },
+        "external_id": {
+          "name": "目录条目",
+          "description": "Spoolman 目录（SpoolmanDB）中耗材的 ID；导入一次，之后复用。"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "料盘的存放处，例如货架或干燥箱。"
+        },
+        "vendor": {
+          "name": "厂商",
+          "description": "如不存在则在 Spoolman 中创建。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "耗材名称，例如 PLA Matte Black。留空 = 材料。"
+        },
+        "color": {
+          "name": "颜色",
+          "description": "十六进制，例如 #1a1a1a。"
+        },
+        "weight": {
+          "name": "净重",
+          "description": "满盘耗材的克数。"
+        },
+        "spool_weight": {
+          "name": "空盘",
+          "description": "空盘的克数（用于称重）。"
+        },
+        "price": {
+          "name": "价格",
+          "description": "料盘价格。"
+        },
+        "remaining": {
+          "name": "剩余",
+          "description": "剩余耗材克数；留空 = 满盘。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        },
+        "extruder_temp": {
+          "name": "喷嘴温度",
+          "description": "推荐喷嘴温度，单位 °C（仅限新耗材）。"
+        },
+        "bed_temp": {
+          "name": "热床温度",
+          "description": "推荐热床温度，单位 °C（仅限新耗材）。"
+        },
+        "density": {
+          "name": "密度",
+          "description": "g/cm³；留空 = 按材料（仅限新耗材）。"
+        },
+        "diameter": {
+          "name": "直径",
+          "description": "mm；留空 = 1.75（仅限新耗材）。"
+        },
+        "article_number": {
+          "name": "货号",
+          "description": "厂商货号或 EAN（仅限新耗材）。"
+        },
+        "lot_nr": {
+          "name": "批号",
+          "description": "此料盘的批次。"
+        },
+        "comment": {
+          "name": "备注",
+          "description": "此料盘的备注。"
+        },
+        "extra": {
+          "name": "自定义字段（料盘）",
+          "description": "您在 Spoolman 中自定义的料盘字段值，按键名填写。"
+        },
+        "filament_extra": {
+          "name": "自定义字段（耗材）",
+          "description": "您在 Spoolman 中自定义的耗材字段值（仅限新耗材）。"
+        }
+      }
+    },
+    "move": {
+      "name": "移动打印头",
+      "description": "手动移动打印头：某个轴移动一段距离，或移到固定位置（打印板中心或前方；喷嘴会先抬升到 30 mm）。始终保持在打印板上方，需要先归零，打印期间锁定。",
+      "fields": {
+        "axis": {
+          "name": "轴",
+          "description": "x、y 或 z。"
+        },
+        "distance": {
+          "name": "距离",
+          "description": "单位 mm，负值 = 反方向。"
+        },
+        "position": {
+          "name": "固定位置",
+          "description": "center 或 front，代替轴和距离。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "spool_archive": {
+      "name": "归档料盘",
+      "description": "在 Spoolman 中归档料盘（从列表隐藏，保留使用记录）或恢复。不适用于在打印头上的料盘。",
+      "fields": {
+        "spool_id": {
+          "name": "料盘 ID",
+          "description": "Spoolman 中料盘的 ID。"
+        },
+        "archived": {
+          "name": "归档",
+          "description": "开 = 归档，关 = 恢复。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "spool_delete": {
+      "name": "删除料盘",
+      "description": "从 Spoolman 中永久删除料盘，包括其使用记录。仅限管理员；不适用于在打印头上的料盘。",
+      "fields": {
+        "spool_id": {
+          "name": "料盘 ID",
+          "description": "Spoolman 中料盘的 ID。"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    },
+    "update_spool": {
+      "name": "编辑料盘",
+      "description": "更改 Spoolman 中的料盘，并可选更改其耗材（耗材数值适用于该耗材的所有料盘）。只更改填写的字段；留空则清除。",
+      "fields": {
+        "spool_id": {
+          "name": "料盘 ID",
+          "description": "料盘 ID"
+        },
+        "remaining": {
+          "name": "剩余",
+          "description": "剩余"
+        },
+        "initial_weight": {
+          "name": "净重",
+          "description": "净重"
+        },
+        "spool_weight": {
+          "name": "空盘",
+          "description": "空盘"
+        },
+        "price": {
+          "name": "价格",
+          "description": "价格"
+        },
+        "location": {
+          "name": "存放位置",
+          "description": "存放位置"
+        },
+        "lot_nr": {
+          "name": "批号",
+          "description": "批号"
+        },
+        "comment": {
+          "name": "备注",
+          "description": "备注"
+        },
+        "extra": {
+          "name": "自定义字段（料盘）",
+          "description": "自定义字段（料盘）"
+        },
+        "filament_name": {
+          "name": "耗材名称",
+          "description": "耗材名称"
+        },
+        "filament_vendor": {
+          "name": "厂商",
+          "description": "厂商"
+        },
+        "filament_material": {
+          "name": "材料",
+          "description": "材料"
+        },
+        "filament_color": {
+          "name": "颜色",
+          "description": "颜色"
+        },
+        "filament_density": {
+          "name": "密度",
+          "description": "密度"
+        },
+        "filament_diameter": {
+          "name": "直径",
+          "description": "直径"
+        },
+        "filament_extruder_temp": {
+          "name": "喷嘴温度",
+          "description": "喷嘴温度"
+        },
+        "filament_bed_temp": {
+          "name": "热床温度",
+          "description": "热床温度"
+        },
+        "filament_article_number": {
+          "name": "货号",
+          "description": "货号"
+        },
+        "filament_extra": {
+          "name": "自定义字段（耗材）",
+          "description": "自定义字段（耗材）"
+        },
+        "config_entry_id": {
+          "name": "打印机",
+          "description": "仅在有多台打印机时需要。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "spool_restore": {
+      "options": {
+        "ask": "提供（点一下）",
+        "auto": "自动设置",
+        "off": "关闭"
+      }
+    },
+    "notify_events": {
+      "options": {
+        "complete": "打印完成",
+        "cancelled": "打印已取消",
+        "error": "打印错误",
+        "paused": "打印已暂停（如耗材用尽）",
+        "alert": "打印期间的打印机消息",
+        "first_layer": "首层完成",
+        "almost_done": "即将完成",
+        "last_layers": "最后几层",
+        "spool_low": "耗材不足（Spoolman）",
+        "spool_runout": "打印期间料盘即将用完（Spoolman）",
+        "bed_cool": "可以取下打印件（热床已冷却）",
+        "maintenance": "需要维护",
+        "chamber_ready": "腔室达到目标温度（顶盖或腔室加热器）"
+      }
+    },
+    "start_when": {
+      "options": {
+        "cheap": "电价低时",
+        "pv": "光伏盈余"
+      }
+    },
+    "maintenance_item": {
+      "options": {
+        "plate": "清洁打印板",
+        "nozzle": "清洁喷嘴和擦嘴器",
+        "rails": "清洁并润滑光轴",
+        "belts": "检查皮带",
+        "filter": "更换空气滤芯",
+        "carbon_rods": "清洁 X 轴碳杆",
+        "lead_screws": "润滑 Z 轴丝杆和螺母",
+        "coupling": "打印头接口的钢销和钢珠",
+        "pogo": "清洁打印头的弹簧针触点"
+      }
+    },
+    "camera_wake": {
+      "options": {
+        "off": "关闭",
+        "printing": "打印期间",
+        "always": "打印机开机时始终"
+      }
+    },
+    "tool_change_action": {
+      "options": {
+        "pick": "取头",
+        "park": "归位"
+      }
+    },
+    "filament_action": {
+      "options": {
+        "load": "进料",
+        "unload": "退料",
+        "stop": "停止"
+      }
+    },
+    "live_notify_image": {
+      "options": {
+        "camera": "摄像头图像",
+        "thumbnail": "模型预览",
+        "off": "无图像"
+      }
+    },
+    "move_position": {
+      "options": {
+        "center": "打印板中心",
+        "front": "打印板前方"
+      }
+    }
+  },
+  "issues": {
+    "card_conflict": {
+      "title": "卡片名称冲突",
+      "description": "另一张卡片也叫 `custom:snapmaker-u1-card`：{cards}。先加载的卡片占用该名称，因此仪表板可能显示错误的卡片。\n\n请为此集成的卡片使用 `type: {type}`（卡片编辑器或 YAML），或移除另一张卡片。"
+    }
+  }
+}

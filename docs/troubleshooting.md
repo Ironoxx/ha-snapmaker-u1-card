@@ -14,9 +14,17 @@
 - **"Print start refused"**: the text comes from the printer, e.g. "Printer is busy" or a nozzle conflict.
 - **No icon under Devices & services**: Home Assistant shows custom icons from 2026.3. In the HACS list every custom integration currently shows a grey placeholder; this is a known HACS issue ([hacs/integration#5171](https://github.com/hacs/integration/issues/5171)) and will resolve itself with a HACS update.
 - **Camera image stops after a while (stock firmware)**: the integration's own camera wakes the stock camera itself while someone watches. For notification images outside of that, turn on *Keep camera awake* in the integration options (`camera.start_monitor` every 10 s, like the Snapmaker app).
-- **No notification**: check the service name (Developer tools → Actions → `notify.mobile_app_…`). Only the Companion app attaches the camera image.
+- **No notification**: check the service name (Developer tools → Actions → `notify.mobile_app_…`). Discord, Telegram and others are picked as a notify entity (e.g. `notify.printer_channel`), not as an action; the camera image comes with the Companion app, browsers, Discord and Telegram.
 - **Diagnostics**: *Devices & services → Snapmaker U1 Card → ⋮ → Download diagnostics*. Contains options, state of the live subscription, raw printer status, errors and queue; address, API key, Spoolman address and notification targets are redacted.
 - **Voice command not recognised**: test the sentence under *Developer tools → Assist*. If a different intent shows up, it collides with a built-in sentence; add your own sentences to the file (delete the first line, see above).
 - **Spoolman not reachable**: use the IP address instead of `homeassistant.local` (Home Assistant often cannot resolve its own mDNS name) and the port Spoolman is published on; for the add-on see *Settings → Add-ons → Spoolman → Configuration → Network*. Check in a browser: `http://<IP>:<port>/api/v1/info` must return JSON with `version`. The self-test shows the address and the exact error.
 - **Green, striped camera image in Edge or Chrome on Windows** (away from home, RTSP through Home Assistant): the browser's hardware decoder cannot handle the printer's H.264. Set *WebRTC hardware video decoding* to *Disabled* in `edge://flags` (or `chrome://flags`), or update the graphics driver. Phones are not affected. Card option `camera_ha_stream: off` goes back to MJPEG.
 - **No files**: check under *Devices & services → Snapmaker U1 Card* whether the integration is connected. Then call the `refresh` service.
+- **Database grows a lot**: the sensor *Printer values* changes about every second during a print, because the card reads its live values from it. Its history is not needed. Exclude it in `configuration.yaml` (use your own entity ID from *Developer tools → States*) and restart Home Assistant:
+
+  ```yaml
+  recorder:
+    exclude:
+      entities:
+        - sensor.snapmaker_u1_card_printer_values
+  ```

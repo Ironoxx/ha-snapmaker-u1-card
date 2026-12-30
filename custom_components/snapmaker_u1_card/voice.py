@@ -41,6 +41,7 @@ from homeassistant.util import dt as dt_util
 from . import naming
 from .api import MoonrakerError
 from .const import DOMAIN
+from .i18n import lang_code
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -515,7 +516,65 @@ lists:
         out: "nozzle"
 """
 
-SENTENCES = {"de": _DE, "en": _EN, "es": _ES, "fr": _FR, "it": _IT, "nl": _NL, "pt": _PT, "tr": _TR}
+# Chinese: Assist's own language code is zh-CN, and sentences come without spaces
+_ZH = f"""{MARKER} – 您的更改会保留。
+language: "zh-CN"
+settings:
+  ignore_whitespace: true
+intents:
+  {INTENT_STATUS}:
+    data:
+      - sentences:
+          - "[3D]打印机(状态|怎么样了|进度如何)"
+          - "[3D]打印机[现在](在做什么|在打印什么)"
+          - "打印[还](要|需要)多久[完成]"
+          - "打印(进度|进度如何|到哪了)"
+          - "[3D]打印机什么时候[打印](完成|结束)"
+  {INTENT_PAUSE}:
+    data:
+      - sentences:
+          - "暂停([3D]打印机|打印)"
+  {INTENT_RESUME}:
+    data:
+      - sentences:
+          - "(继续|恢复)([3D]打印机|打印)"
+  {INTENT_FILAMENT}:
+    data:
+      - sentences:
+          - "打印头{{head}}[里](是什么|有什么|装的什么)耗材"
+          - "[3D]打印机[里](有什么|有哪些|装了什么)(耗材|料盘)"
+  {INTENT_QUEUE}:
+    data:
+      - sentences:
+          - "[打印]队列[里](有什么|有哪些任务)"
+          - "(接下来|下一个)打印什么"
+  {INTENT_MAINTENANCE}:
+    data:
+      - sentences:
+          - "[3D]打印机[是否]需要维护[吗]"
+          - "[3D]打印机有什么需要维护"
+  {INTENT_TEMPERATURE}:
+    data:
+      - sentences:
+          - "[打印机][的]{{heater}}[的]温度[是多少]"
+          - "[打印机][的]{{heater}}(多少度|有多热)"
+lists:
+  head:
+    range:
+      from: 1
+      to: 4
+  heater:
+    values:
+      - in: "(热床|打印板)"
+        out: "bed"
+      - in: "(腔室|机箱)"
+        out: "chamber"
+      - in: "(喷嘴|打印头)"
+        out: "nozzle"
+"""
+
+SENTENCES = {"de": _DE, "en": _EN, "es": _ES, "fr": _FR, "it": _IT, "nl": _NL, "pt": _PT, "tr": _TR,
+             "zh-CN": _ZH}
 
 # ── Answers ─────────────────────────────────────────────────────────────────
 STATE_WORDS = {
@@ -535,6 +594,8 @@ STATE_WORDS = {
            "cancelled": "cancelada", "error": "em erro"},
     "tr": {"standby": "hazır", "printing": "yazdırıyor", "paused": "duraklatıldı", "complete": "bitti",
            "cancelled": "iptal edildi", "error": "hata durumunda"},
+    "zh": {"standby": "已就绪", "printing": "正在打印", "paused": "已暂停", "complete": "已完成",
+           "cancelled": "已取消", "error": "处于错误状态"},
 }
 
 T: dict[str, dict[str, str]] = {
@@ -714,13 +775,34 @@ T: dict[str, dict[str, str]] = {
         "no_chamber": "Hazne sıcaklığı yok.",
         "no_temp": "Sıcaklık bildirilmedi.",
     },
+    "zh": {
+        "none": "未设置 Snapmaker U1。", "off": "打印机已关闭或无法访问。",
+        "state": "打印机{word}。", "last": " 上次打印：{name}。", "the_print": "打印",
+        "at": "{name}已完成百分之{pct}", "paused_at": "{name}暂停在百分之{pct}",
+        "layer": "第 {layer} 层，共 {total} 层", "left_h": "还剩约 {h} 小时 {m} 分钟",
+        "left_m": "还剩约 {m} 分钟", "eta": "预计 {time} 完成",
+        "already_paused": "打印已经暂停。", "already_running": "打印已在进行中。",
+        "nothing": "当前没有打印。", "not_paused": "打印没有暂停。",
+        "no_reaction": "打印机没有响应。", "pausing": "正在暂停打印。",
+        "resuming": "正在继续打印。",
+        "head": "打印头 {n}", "empty": "{head}没有耗材。", "loaded": "{head}：{fil}",
+        "spool": "，料盘 {id} {name}，剩余 {rest} 克", "spool_norest": "，料盘 {id} {name}",
+        "no_heads": "没有打印头信息。",
+        "queue_empty": "队列为空。", "queue": "队列中有 {n} 个：{list}。",
+        "queue_at": "{name}，{time}", "queue_after": "{name}，紧接着",
+        "maint_none": "没有需要维护的项目。", "maint": "需要维护：{list}。",
+        "tool_changer": "换头装置",
+        "temp": "{what}为 {t} 度", "temp_target": "{what}为 {t} 度，目标 {g} 度",
+        "bed": "热床", "chamber": "腔室", "nozzle": "打印头 {n}",
+        "no_chamber": "没有腔室温度。",
+        "no_temp": "没有温度信息。",
+    },
 }
 
 
 def lang_of(language: str | None) -> str:
     """Our language for an Assist language code ("de-CH" -> de), English as fallback."""
-    code = (language or "en").lower()[:2]
-    return code if code in T else "en"
+    return lang_code(language or "en")
 
 
 def _t(lang: str, key: str, **kw: Any) -> str:
@@ -822,7 +904,7 @@ async def maintenance_speech(coord: Any, lang: str) -> str:
     due = [m for m in ((data.maintenance if data else None) or []) if m.get("due")]
     if not due:
         return _t(lang, "maint_none")
-    trans = await async_get_translations(coord.hass, lang, "selector", [DOMAIN])
+    trans = await async_get_translations(coord.hass, "zh-Hans" if lang == "zh" else lang, "selector", [DOMAIN])
     names = []
     for m in due:
         if m["key"] not in MAINTENANCE_ITEMS:
@@ -987,6 +1069,7 @@ SHIPPED_SENTENCES = {
     "nl": {"fb590c5eb08576880570dd68dc660926902c103517631ef1d1ec6c24d07ea6d2"},
     "pt": {"300f441c6ace7feb99a217b40e9a427eacc58fb371a91b2afedc37379dab5283"},
     "tr": {"2cc96631cbc0643eb4ada3cd4c70eddf94708134455c42e24b6a9f4528a3fe03"},
+    "zh-CN": {"507cccc53d95145350d8575364461dac364f4310d01b4003accf8b34144eb301"},  # 2.7.1
 }
 
 

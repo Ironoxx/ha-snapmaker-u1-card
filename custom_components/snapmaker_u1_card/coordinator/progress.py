@@ -5,7 +5,7 @@ The countdown runs on the phone (``chronometer`` + ``when``), so the remaining
 time needs no pushes. Updates are only sent when something the user would
 notice changes:
 
-- the progress crosses a 10 % step,
+- the progress crosses a 10 % step (and 95 %),
 - the expected end moves by more than max(5 min, 10 % of the remaining time),
 - the print is paused or resumed.
 
@@ -53,6 +53,7 @@ _LOGGER = logging.getLogger(__name__)
 MIN_GAP_S = 180
 MAX_PER_PRINT = 25
 STEP_PCT = 10
+LAST_STEP_PCT = 95  # 2.7.1: one more step shortly before the end
 DRIFT_MIN_S = 300
 DRIFT_SHARE = 0.10
 CHANNEL = "Snapmaker U1 Fortschritt"
@@ -218,10 +219,10 @@ class ProgressNotifyMixin:
                 self._save(30)
         if not remote or self.live_sent_today() >= self.live_budget:
             return
-        step = pct // STEP_PCT
+        step = pct // STEP_PCT + (0.5 if pct >= LAST_STEP_PCT and pct < 100 else 0)
         if not self._live_due(ln, print_state, step, eta, remaining, now, MIN_GAP_S, MAX_PER_PRINT):
             return
-        self._live_send(remote, active or {}, print_state, pct, eta, layer, total_layers)
+        self._live_send(remote, active or {}, print_state, pct, eta, layer, total_layers, relay=True)
         ln.update(sent=ln["sent"] + 1, step=step, eta=eta, state=print_state, at=now)
         self._ln_count += 1
         self._save(30)
@@ -255,21 +256,22 @@ class ProgressNotifyMixin:
         return f"{DOMAIN}_live_{self.config_entry.entry_id}"
 
     def _live_send(self, targets: list[str], active: dict[str, Any], print_state: str | None,
-                   pct: int, eta: float | None, layer: int | None, total_layers: int | None) -> None:
-        de = self.hass.config.language.lower().startswith("de")
+                   pct: int, eta: float | None, layer: int | None, total_layers: int | None,
+                   relay: bool = False) -> None:
+        hass = self.hass
         name = str(active.get("name") or active.get("file") or "Snapmaker U1")
         parts = [f"{pct} %"]
         if isinstance(layer, int) and isinstance(total_layers, int) and total_layers > 0:
-            parts.append(f"{'Schicht' if de else 'Layer'} {layer}/{total_layers}")
+            parts.append(f"{tr(hass, 'Schicht', 'Layer')} {layer}/{total_layers}")
         paused = print_state == "paused"
         if paused:
             # 2.7: with the reason, e.g. "Pausiert – Fremdkörper auf dem Bett"
-            reason = pause_reason(self.pause_msg, de)
-            word = "Pausiert" if de else "Paused"
+            reason = pause_reason(self.pause_msg, hass)
+            word = tr(hass, "Pausiert", "Paused")
             parts.append(f"{word} – {reason}" if reason else word)
         elif eta is not None:
             local = dt_util.as_local(dt_util.utc_from_timestamp(eta))  # 2.7: time zone of HA
-            parts.append(f"{'fertig ~' if de else 'done ~'}{local:%H:%M}")
+            parts.append(f"{tr(hass, 'fertig ~', 'done ~')}{local:%H:%M}")
         data: dict[str, Any] = {
             "tag": self._live_tag(),
             # 2.7: own group – Android 16 puts ungrouped notifications of an app into
@@ -286,6 +288,12 @@ class ProgressNotifyMixin:
             "live_update": True,
             "critical_text": f"{pct}%",
         }
+        if relay:
+            # 2.7.1: delivered at once like the event pushes. With normal priority Android held the
+            # updates back while the phone was idle (Thomas' Pixel 9: 70 % shown, 80 and 90 % sent
+            # long before). Still silent (importance low, alert_once) and only ~12 per print.
+            data["priority"] = "high"
+            data["ttl"] = 0
         # Larger view: camera image when the notification is expanded (refreshed
         # with every update, no extra push); tap opens the configured dashboard.
         image = self._live_image()

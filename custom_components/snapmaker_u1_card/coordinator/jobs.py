@@ -57,7 +57,7 @@ from ..const import (
     CONF_PV_SURPLUS,
     PV_NEED_DEFAULT_W,
 )
-from ..i18n import tr
+from ..i18n import tr, tr_error
 from ..jobs import (
     add_layer_pauses,
     is_pause_copy,
@@ -74,6 +74,16 @@ _LOGGER = logging.getLogger(__name__)
 
 # A start time up to this long ago (HA restarted just then) still counts as on time.
 SCHEDULE_GRACE_S = 300
+
+# Notification texts of scheduled jobs (German, English; other languages: texts.py)
+SCHED_TEXTS = {
+    "confirm": ("{head}: Druckbett frei?", "{head}: bed clear?"),
+    # 2.4.0b4: a print ended since planning – its part is still on the bed
+    "used": ("{head}: Vorheriger Druck fertig – Bett räumen", "{head}: previous print done – clear the bed"),
+    "busy": ("{name}: Druck läuft noch, ich frage danach", "{name}: still printing, I'll ask afterwards"),
+    "missed": ("{name}: {start} verpasst – in der Karte starten", "{name}: {start} missed – start it in the card"),
+    "error": ("{name}: {start} fehlgeschlagen – {err}", "{name}: {start} failed – {err}"),
+}
 
 
 class PrintJobMixin:
@@ -133,7 +143,7 @@ class PrintJobMixin:
             except MoonrakerError as err:
                 if target != filename:
                     await self._delete_copy(target)
-                raise HomeAssistantError(tr(self.hass, f"Druckstart abgelehnt: {err}", f"Print start refused: {err}")) from err
+                raise HomeAssistantError(tr(self.hass, "Druckstart abgelehnt: {err}", "Print start refused: {err}", err=err)) from err
             self.note_print_started(target)
             active = self._print_state.get("active")
             if active is not None:
@@ -159,26 +169,27 @@ class PrintJobMixin:
             try:
                 await self.client.download_to("gcodes", filename, src, self.hass)
             except MoonrakerError as err:
-                raise HomeAssistantError(tr(self.hass, f"Datei nicht lesbar: {err}", f"File not readable: {err}")) from err
+                raise HomeAssistantError(tr(self.hass, "Datei nicht lesbar: {err}", "File not readable: {err}", err=err)) from err
             try:
                 result = await self.hass.async_add_executor_job(add_layer_pauses, src, dst, layers)
             except ValueError as err:
                 raise HomeAssistantError(tr(
-                    self.hass, f"Pause vor Schicht nicht möglich: {err}", f"Pause at layer not possible: {err}"
+                    self.hass, "Pause vor Schicht nicht möglich: {err}", "Pause at layer not possible: {err}",
+                    err=tr_error(self.hass, err)
                 )) from err
             if result["missing"]:
                 raise HomeAssistantError(tr(
                     self.hass,
-                    f"Schicht {', '.join(map(str, result['missing']))} gibt es nicht "
-                    f"(Datei hat {result['total']} Schichten).",
-                    f"Layer {', '.join(map(str, result['missing']))} does not exist "
-                    f"(file has {result['total']} layers).",
+                    "Schicht {layers} gibt es nicht "
+                    "(Datei hat {total} Schichten).",
+                    "Layer {layers} does not exist "
+                    "(file has {total} layers).", layers=', '.join(map(str, result['missing'])), total=result['total'],
                 ))
             try:
                 await self.client.upload(dst, target)
             except MoonrakerError as err:
                 raise HomeAssistantError(tr(
-                    self.hass, f"Kopie mit Pause nicht hochgeladen: {err}", f"Pause copy not uploaded: {err}")) from err
+                    self.hass, "Kopie mit Pause nicht hochgeladen: {err}", "Pause copy not uploaded: {err}", err=err)) from err
         return target
 
     async def _delete_copy(self, path: str) -> None:
@@ -486,25 +497,15 @@ class PrintJobMixin:
         2.5.0b2: short enough for the lock screen – "{name} · {at}: …"; the name is in the
         text, so the notification leaves out its extra name line (``named`` in the info).
         """
-        de = self.hass.config.language.lower().startswith("de")
+        hass = self.hass
         at = (dt_util.as_local(dt_util.utc_from_timestamp(job["start_at"])).strftime("%H:%M") if job.get("start_at")
-              else ("direkt danach" if de else "right after") if job.get("after_prev") else "")
+              else tr(hass, "direkt danach", "right after") if job.get("after_prev") else "")
         # 2.5: started by its condition, not by the clock
         if job.get("cond_hit") == "cheap":
-            at = "Strom günstig" if de else "power cheap"
+            at = tr(hass, "Strom günstig", "power cheap")
         elif job.get("cond_hit") == "pv":
-            at = "PV-Überschuss" if de else "PV surplus"
+            at = tr(hass, "PV-Überschuss", "PV surplus")
         name = job.get("name") or job.get("file") or ""
         head = f"{name} · {at}" if at else name
-        start = (f"Start {at}" if at else "Start") if de else (f"start {at}" if at else "start")
-        texts = {
-            "confirm": ("{head}: Druckbett frei?", "{head}: bed clear?"),
-            # 2.4.0b4: a print ended since planning – its part is still on the bed
-            "used": ("{head}: Vorheriger Druck fertig – Bett räumen", "{head}: previous print done – clear the bed"),
-            "busy": ("{name}: Druck läuft noch, ich frage danach", "{name}: still printing, I'll ask afterwards"),
-            "missed": ("{name}: {start} verpasst – in der Karte starten", "{name}: {start} missed – start it in the card"),
-            "error": ("{name}: {start} fehlgeschlagen – {err}", "{name}: {start} failed – {err}"),
-        }
-        de_text, en_text = texts[kind]
-        return (de_text if de else en_text).format(head=head, name=name, start=start,
-                                                   err=job.get("sched_error") or "")
+        start = tr(hass, "Start", "start") + (f" {at}" if at else "")
+        return tr(hass, *SCHED_TEXTS[kind], head=head, name=name, start=start, err=job.get("sched_error") or "")

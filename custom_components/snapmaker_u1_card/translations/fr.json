@@ -78,7 +78,7 @@
               "notify_click_url": "Ouvrir au toucher"
             },
             "data_description": {
-              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles.",
+              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles. Aussi les messageries et services avec une entité notify : Discord et Telegram (avec image), ntfy, e-mail …",
               "camera": "L’application Companion joint une image actuelle. Également utilisée pour la photo du résultat dans l’historique.",
               "almost_done_minutes": "Minutes avant la fin estimée.",
               "last_layers": "Nombre de couches avant la fin (1 = la dernière couche). 0 = désactivé. Événement *Dernières couches* ; vers la fin plus fiable que le temps.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Ouvrir au toucher"
         },
         "data_description": {
-          "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles.",
+          "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles. Aussi les messageries et services avec une entité notify : Discord et Telegram (avec image), ntfy, e-mail …",
           "camera": "L’application Companion joint une image actuelle. Également utilisée pour la photo du résultat dans l’historique.",
           "almost_done_minutes": "Minutes avant la fin estimée.",
           "last_layers": "Nombre de couches avant la fin (1 = la dernière couche). 0 = désactivé. Événement *Dernières couches* ; vers la fin plus fiable que le temps.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Ouvrir au toucher"
             },
             "data_description": {
-              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles.",
+              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Plusieurs possibles. Aussi les messageries et services avec une entité notify : Discord et Telegram (avec image), ntfy, e-mail …",
               "camera": "L’application Companion joint une image actuelle. Également utilisée pour la photo du résultat dans l’historique.",
               "almost_done_minutes": "Minutes avant la fin estimée.",
               "last_layers": "Nombre de couches avant la fin (1 = la dernière couche). 0 = désactivé. Événement *Dernières couches* ; vers la fin plus fiable que le temps.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Langue",
-          "description": "de ou en ; vide = langue de Home Assistant."
+          "description": "p. ex. de, en ou fr ; vide = langue de Home Assistant."
         }
       }
     },

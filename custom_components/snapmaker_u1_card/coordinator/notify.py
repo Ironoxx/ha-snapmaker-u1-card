@@ -16,7 +16,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
-from .. import naming
+from .. import chat_push, naming
 from ..api import (
     MoonrakerError,
 )
@@ -41,6 +41,7 @@ from ..const import (
     maint_guide_url,
 )
 from ..errors import error_text
+from ..i18n import tr
 from ..images import signed
 from ..jobs import (
     is_pause_copy,
@@ -63,10 +64,10 @@ from .helpers import (
     PHOTO_WAIT_S,
     RESULT_EVENTS,
     RESULT_TEXT,
-    RESULT_TEXT_EN,
     _position,
     _prune_dir,
     _write,
+    event_title,
     notify_message,
     pause_reason,
     short_name,
@@ -236,28 +237,28 @@ class NotifyMixin:
 
     def _notify(self, event: str, info: dict[str, Any]) -> None:
         """Send a notification for ``event`` to the groups that have it enabled."""
-        de = self.hass.config.language.lower().startswith("de")
+        lang = self.hass.config.language
         # 2.4.2: with several printers the title says which one (its device name)
         who = naming.device_name(self.hass, self.config_entry) if naming.several_printers(self.hass) else "Snapmaker U1"
-        title = f"{who}: {(RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)}"
-        message = notify_message(info, de, currency_symbol(self.hass.config.currency))
+        title = f"{who}: {event_title(event, lang)}"
+        message = notify_message(info, lang, currency_symbol(self.hass.config.currency))
         # 2.4: event entity for own automations, whether or not notifications are set up
         attrs = {k: info[k] for k in ("name", "file", "result", "reason") if info.get(k) is not None}
-        reason = pause_reason(info.get("reason"), de) if event == "paused" else None
+        reason = pause_reason(info.get("reason"), lang) if event == "paused" else None
         if reason:
             # 2.7: why it paused – in the title, the name stays in the text
             attrs["reason_text"] = reason
-            result = (RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)
+            result = event_title(event, lang)
             title = f"{who}: {result} – {reason}" if naming.several_printers(self.hass) else f"{result}: {reason}"
         attrs["message"] = message
         if event in RESULT_EVENTS and (info.get("name") or info.get("file")):
             # 2.7 (#41, dshokouhi): with an image Android shows only two lines of text.
             # The name moves into the title (shortened), the text keeps the figures.
             # The event entity keeps the full message (automations may read it).
-            result = (RESULT_TEXT if de else RESULT_TEXT_EN).get(event, event)
+            result = event_title(event, lang)
             name = short_name(str(info.get("name") or info.get("file")))
             title = f"{who}: {result} – {name}" if naming.several_printers(self.hass) else f"{result}: {name}"
-            message = notify_message({**info, "name_in_title": True}, de, currency_symbol(self.hass.config.currency))
+            message = notify_message({**info, "name_in_title": True}, lang, currency_symbol(self.hass.config.currency))
         update = bool(info.get("update"))  # 2.7: same event again, only the text is better
         if not update:
             for listener in list(self.__dict__.get("_event_listeners", [])):
@@ -276,14 +277,14 @@ class NotifyMixin:
             data["image"] = f"/api/camera_proxy/{camera}"
             info_camera = camera
         data.update(self._click_data())
-        actions = self._actions(event, de, info)
+        actions = self._actions(event, lang, info)
         if actions:
             data["actions"] = actions
         if event in ("error", "paused") and self._errors:
             message = f"{error_text(self._errors[0], self.hass.config.language)}\n{message}"
         # 2.5.2: every event notification is delivered at once. Without priority high /
         # ttl 0, Android (FCM) holds normal messages back in Doze until the phone is
-        # picked up or HA is opened. Only the live progress (progress.py) stays normal.
+        # picked up or HA is opened. 2.7.1: the live progress (progress.py) does the same.
         data["priority"] = "high"
         data["ttl"] = 0
         # 2.7 (#41, dshokouhi): printer symbol in the Android status bar instead of the
@@ -314,6 +315,11 @@ class NotifyMixin:
             calls = [c for c in calls if c not in browsers]
             self.hass.async_create_task(self._send_browsers(browsers, camera, figures),
                                         f"{DOMAIN} browser notification")
+        # 2.7.1 (#47): Discord, Telegram and other notify entities
+        chats = [(s, p) for s, p in calls if chat_push.is_chat(self.hass, s)]
+        if chats:
+            calls = [c for c in calls if c not in chats]
+            self.hass.async_create_task(self._send_chats(chats, camera, figures), f"{DOMAIN} chat notification")
         if not calls:
             return
         if camera and self.options.get(CONF_PUSH_INFO, DEFAULT_PUSH_INFO):
@@ -364,6 +370,24 @@ class NotifyMixin:
             except (HomeAssistantError, ValueError, vol.Invalid) as err:
                 _LOGGER.warning("Browser notification to notify.%s failed: %s", service, err)
 
+    async def _send_chats(self, calls: list[tuple[str, dict[str, Any]]], camera: str | None,
+                          figures: dict[str, Any] | None) -> None:
+        """2.7.1 (#47): title and text to notify entities; Discord and Telegram with the picture."""
+        picture: bytes | None = None
+        if any(chat_push.wants_picture(self.hass, service) for service, _ in calls):
+            img = str((calls[0][1].get("data") or {}).get("image") or "").split("?")[0]
+            try:
+                if "/results/" in img:  # result photo, stored by the integration
+                    file = self._own_dir / "results" / Path(img).name
+                    picture = await self.hass.async_add_executor_job(file.read_bytes)
+                elif img and camera:
+                    url = await self._info_image(camera, figures, plain=True,
+                                                 overlay=bool(self.options.get(CONF_PUSH_INFO, DEFAULT_PUSH_INFO)))
+                    picture = self.__dict__.get("push_images", {}).get(Path(url).stem) if url else None
+            except OSError as err:
+                _LOGGER.debug("No picture for the chat notification: %s", err)
+        await chat_push.send(self.hass, calls, picture)
+
     @callback
     def _on_html5_callback(self, target: str, event_type: str, payload: dict[str, Any]) -> None:
         """2.7: a button in a browser notification (HTML5 integration's callback)."""
@@ -388,8 +412,8 @@ class NotifyMixin:
         2.7: ``plain`` – also without figures (or with ``overlay`` off) keep a snapshot:
         browsers cannot load the camera proxy themselves.
         """
-        de = self.hass.config.language.lower().startswith("de")
-        lines = overlay_lines(self._poll_status or {}, figures if figures is not None else self._push_figures(), de) \
+        lines = overlay_lines(self._poll_status or {}, figures if figures is not None else self._push_figures(),
+                              self.hass.config.language) \
             if overlay else []
         if not lines and not plain:
             return None
@@ -419,9 +443,11 @@ class NotifyMixin:
     def _action_id(self, name: str) -> str:
         return f"SU1_{name}_{self.config_entry.entry_id}"
 
-    def _actions(self, event: str, de: bool, info: dict[str, Any] | None = None) -> list[dict[str, str]]:
+    def _actions(self, event: str, lang: str, info: dict[str, Any] | None = None) -> list[dict[str, str]]:
         """Companion app action buttons for an event."""
-        t = (lambda a, b: a) if de else (lambda a, b: b)
+        def t(de: str, en: str) -> str:
+            return tr(lang, de, en)
+
         if event == "queue" and (info or {}).get("job_id"):
             # 2.4: scheduled job waiting for "bed is clear"
             return [{"action": self._action_id(f"QSTART:{info['job_id']}"), "title": t("Bett frei – starten", "Bed clear – start")}]

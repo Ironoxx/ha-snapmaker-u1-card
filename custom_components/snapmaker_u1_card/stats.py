@@ -18,6 +18,7 @@ from collections import Counter
 from datetime import UTC, datetime, tzinfo
 from typing import Any
 
+from .i18n import tr
 from .parsing import filament_price_for, parse_file_filaments
 
 MONTHS = 12
@@ -58,9 +59,9 @@ MAINTENANCE_LABELS: dict[str, tuple[str, str]] = {
 }
 
 
-def maintenance_label(key: str, de: bool = True) -> str:
+def maintenance_label(key: str, lang: Any = "de") -> str:
     label = MAINTENANCE_LABELS.get(key)
-    return (label[0] if de else label[1]) if label else key
+    return tr(lang, *label) if label else key
 
 
 def _month(ts: float, tz: tzinfo) -> str:

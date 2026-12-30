@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 from .errors_i18n import HEAD, TEXTS
+from .i18n import lang_code
 
 # Module IDs (exception_manager.ExceptionList)
 MODULES: dict[int, tuple[str, str]] = {
@@ -189,8 +190,7 @@ def collect_errors(status: dict[str, Any]) -> list[dict[str, Any]]:
 
 def error_text(info: dict[str, Any], lang: str) -> str:
     """Plain-language text and hint for a firmware exception in the given language."""
-    base = lang.lower().split("-")[0]
-    key = base if base in info["text"] else "en"
+    key = lang_code(lang)
     text = info["text"][key]
     if not info.get("known") and info.get("message"):
         text = f"{text}: {info['message']}"

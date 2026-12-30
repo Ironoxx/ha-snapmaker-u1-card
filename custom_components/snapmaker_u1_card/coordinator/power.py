@@ -111,9 +111,8 @@ class PowerMixin:
 
     def _notify_idle_off(self, idle_min: int, left_min: int) -> None:
         """Push notification before the idle shutdown."""
-        de = self.hass.config.language.lower().startswith("de")
-        text = (f"Seit {idle_min} min kein Druck – Ausschalten in {left_min} min." if de
-                else f"No print for {idle_min} min – switching off in {left_min} min.")
+        text = tr(self.hass, "Seit {idle} min kein Druck – Ausschalten in {left} min.",
+                  "No print for {idle} min – switching off in {left} min.", idle=idle_min, left=left_min)
         self._notify("idle_off", {"text": text, "named": True, "no_image": True})
 
     def _check_auto_off(self, data: U1Data) -> None:
@@ -212,9 +211,8 @@ class PowerMixin:
         if new:
             _LOGGER.warning("Smoke alarm from %s: switching the printer off", alarm)
             name = (st.name if (st := self.hass.states.get(alarm)) else alarm)
-            de = self.hass.config.language.lower().startswith("de")
-            self._notify("smoke", {"text": (f"Rauchmelder {name}: Drucker wurde sofort ausgeschaltet." if de
-                                            else f"Smoke detector {name}: the printer was switched off at once."),
+            self._notify("smoke", {"text": tr(self.hass, "Rauchmelder {name}: Drucker wurde sofort ausgeschaltet.",
+                                              "Smoke detector {name}: the printer was switched off at once.", name=name),
                                    "named": True, "no_image": True})
             self.hass.bus.async_fire(f"{DOMAIN}_smoke_off", {"entry_id": self.config_entry.entry_id, "sensor": alarm})
         if plug is None or plug.state != STATE_OFF:
@@ -252,8 +250,8 @@ class PowerMixin:
         except TimeoutError as err:
             raise HomeAssistantError(tr(
                 self.hass,
-                f"Drucker nach {POWER_ON_TIMEOUT_S // 60} min noch nicht bereit.",
-                f"Printer still not ready after {POWER_ON_TIMEOUT_S // 60} min.",
+                "Drucker nach {min} min noch nicht bereit.",
+                "Printer still not ready after {min} min.", min=POWER_ON_TIMEOUT_S // 60,
             )) from err
         finally:
             self.powering_on = False

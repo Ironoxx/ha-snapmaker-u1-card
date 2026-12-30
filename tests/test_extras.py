@@ -130,6 +130,16 @@ def test_sentences_parse() -> None:
         ("nl", "is er onderhoud nodig", voice.INTENT_MAINTENANCE),
         ("pt", "qual é a temperatura da base", voice.INTENT_TEMPERATURE),
         ("tr", "baskıyı duraklat", voice.INTENT_PAUSE),
+        # 2.7.1: Chinese
+        ("zh-CN", "打印机状态", voice.INTENT_STATUS),
+        ("zh-CN", "打印还要多久", voice.INTENT_STATUS),
+        ("zh-CN", "暂停打印", voice.INTENT_PAUSE),
+        ("zh-CN", "继续打印", voice.INTENT_RESUME),
+        ("zh-CN", "打印头2里是什么耗材", voice.INTENT_FILAMENT),
+        ("zh-CN", "队列里有什么", voice.INTENT_QUEUE),
+        ("zh-CN", "打印机需要维护吗", voice.INTENT_MAINTENANCE),
+        ("zh-CN", "打印机热床温度是多少", voice.INTENT_TEMPERATURE),
+        ("zh-CN", "腔室多少度", voice.INTENT_TEMPERATURE),
     ):
         intents = Intents.from_yaml(io.StringIO(voice.SENTENCES[lang]))
         result = recognize(sample, intents)

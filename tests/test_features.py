@@ -334,7 +334,8 @@ def test_error_texts_in_all_languages() -> None:
     info = describe_error({"id": 525, "index": 1, "code": 3, "level": 2, "message": ""})
     assert info["text"]["fr"] == "Pas de filament à l'alimentation (tête 2)"
     assert error_text(info, "es-ES") == "No hay filamento en el alimentador (cabezal 2). Introduce el filamento hasta el tope."
-    assert error_text(info, "zh-Hans").startswith("No filament at the feeder"), "others: English"
+    assert error_text(info, "zh-Hans").startswith("送料器处没有耗材"), "2.7.1: Chinese"
+    assert error_text(info, "sv").startswith("No filament at the feeder"), "others: English"
 
 
 def test_paxx_settings_read_only() -> None:

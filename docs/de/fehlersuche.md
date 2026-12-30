@@ -14,9 +14,17 @@
 - **„Druckstart abgelehnt“**: Den Text liefert der Drucker, z. B. „Printer is busy“ oder einen Düsenkonflikt.
 - **Kein Icon unter Geräte & Dienste**: Eigene Icons zeigt Home Assistant ab 2026.3. In der HACS-Liste zeigen derzeit alle eigenen Integrationen einen grauen Platzhalter; das ist ein bekannter HACS-Fehler ([hacs/integration#5171](https://github.com/hacs/integration/issues/5171)) und erledigt sich mit einem HACS-Update.
 - **Kamerabild bleibt nach einer Weile stehen (Stock-Firmware)**: Die eigene Kamera der Integration weckt die Stock-Kamera selbst, solange jemand zuschaut. Für Benachrichtigungsbilder außerhalb davon in den Optionen *Kamera wach halten* einschalten (`camera.start_monitor` alle 10 s, wie die Snapmaker-App).
-- **Keine Benachrichtigung**: Dienstname prüfen (Entwicklerwerkzeuge → Aktionen → `notify.mobile_app_…`). Das Kamerabild hängt nur die Companion-App an.
+- **Keine Benachrichtigung**: Dienstname prüfen (Entwicklerwerkzeuge → Aktionen → `notify.mobile_app_…`). Discord, Telegram und andere wählt man als Notify-Entität (z. B. `notify.drucker_kanal`), nicht als Aktion; das Kamerabild gibt es mit der Companion-App, im Browser, bei Discord und Telegram.
 - **Diagnose**: *Geräte & Dienste → Snapmaker U1 Card → ⋮ → Diagnose herunterladen*. Enthält Optionen, Zustand des Live-Abos, Rohstatus des Druckers, Fehler und Warteschlange; Adresse, API-Schlüssel, Spoolman-Adresse und Benachrichtigungsziele sind geschwärzt.
 - **Sprachbefehl wird nicht erkannt**: Unter *Entwicklerwerkzeuge → Assist* den Satz testen. Steht dort eine andere Absicht, kollidiert er mit einem eingebauten Satz; dann eigene Sätze in der Datei ergänzen (erste Zeile löschen, siehe oben).
 - **Spoolman nicht erreichbar**: IP-Adresse statt `homeassistant.local` eintragen (Home Assistant löst den eigenen mDNS-Namen oft nicht auf) und den Port, unter dem Spoolman erreichbar ist; beim Add-on unter *Einstellungen → Add-ons → Spoolman → Konfiguration → Netzwerk*. Prüfen im Browser: `http://<IP>:<Port>/api/v1/info` muss JSON mit `version` liefern. Der Selbsttest zeigt Adresse und genauen Fehler.
 - **Grünes, streifiges Kamerabild in Edge oder Chrome unter Windows** (unterwegs, RTSP über Home Assistant): Der Hardware-Decoder des Browsers verträgt das H.264 des Druckers nicht. In `edge://flags` (bzw. `chrome://flags`) *WebRTC hardware video decoding* auf *Disabled* stellen oder den Grafiktreiber aktualisieren. Handys sind nicht betroffen. Kartenoption `camera_ha_stream: off` schaltet zurück auf MJPEG.
 - **Keine Dateien**: Unter *Geräte & Dienste → Snapmaker U1 Card* prüfen, ob die Integration verbunden ist. Danach den Dienst `refresh` aufrufen.
+- **Datenbank wächst stark**: Der Sensor *Druckerwerte* ändert sich im Druck etwa jede Sekunde, weil die Karte daraus ihre Livewerte liest. Seinen Verlauf braucht sie nicht. In der `configuration.yaml` ausschließen (eigene Entitäts-ID einsetzen, sie steht unter *Entwicklerwerkzeuge → Zustände*) und Home Assistant neu starten:
+
+  ```yaml
+  recorder:
+    exclude:
+      entities:
+        - sensor.snapmaker_u1_card_printer_values
+  ```

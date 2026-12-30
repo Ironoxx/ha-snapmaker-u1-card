@@ -18,6 +18,8 @@ created.
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.todo import (
     TodoItem,
     TodoItemStatus,
@@ -71,27 +73,28 @@ class MaintenanceTodo(U1Entity, TodoListEntity):
     @property
     def todo_items(self) -> list[TodoItem]:
         data = self.coordinator.data
-        de = self.hass.config.language.lower().startswith("de")
+        hass = self.hass
         items = []
         for m in (data.maintenance if data else None) or []:
             if not m.get("due"):
                 continue
-            label = maintenance_label(m["key"], de) if m["key"] in MAINTENANCE_ITEMS else (
-                "Werkzeugwechsler (am Drucker zurücksetzen)" if de else "Tool changer (reset on the printer)")
+            label = maintenance_label(m["key"], hass) if m["key"] in MAINTENANCE_ITEMS else tr(
+                hass, "Werkzeugwechsler (am Drucker zurücksetzen)", "Tool changer (reset on the printer)")
             # 2.5.0b2: the how-to is Snapmaker's maintenance guide (linked, not copied)
-            guide = f"{'Anleitung' if de else 'Guide'}: {maint_guide_url(self.hass.config.language)}"
-            detail = self._detail(m, de)
+            guide = f"{tr(hass, 'Anleitung', 'Guide')}: {maint_guide_url(self.hass.config.language)}"
+            detail = self._detail(m, hass)
             items.append(TodoItem(summary=label, uid=m["key"], status=TodoItemStatus.NEEDS_ACTION,
                                   description=f"{detail}\n{guide}" if detail else guide))
         return items
 
     @staticmethod
-    def _detail(m: dict, de: bool) -> str | None:
+    def _detail(m: dict, lang: Any) -> str | None:
         """How far past the interval it is, in the unit that made it due."""
         if m.get("by") == "months" and m.get("interval_m"):
             late = -float(m.get("remaining_d") or 0)
-            every = f"{'alle' if de else 'every'} {m['interval_m']} {'Monate' if de else 'months'}"
-            return f"{every} · {round(late)} {'Tage überfällig' if de else 'days overdue'}" if late >= 1 else every
+            every = tr(lang, "alle {count} Monate", "every {count} months", count=m["interval_m"])
+            return (f"{every} · " + tr(lang, "{count} Tage überfällig", "{count} days overdue", count=round(late))
+                    if late >= 1 else every)
         if m.get("interval_h"):
             return f"{m.get('used_h')} / {m['interval_h']} h"
         if m.get("interval"):

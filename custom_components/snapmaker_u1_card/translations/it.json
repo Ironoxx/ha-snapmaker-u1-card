@@ -78,7 +78,7 @@
               "notify_click_url": "Apri al tocco"
             },
             "data_description": {
-              "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno.",
+              "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno. Anche chat e servizi con entità notify: Discord e Telegram (con immagine), ntfy, e-mail …",
               "camera": "L’app Companion allega un’immagine attuale. Usata anche per la foto del risultato nella cronologia.",
               "almost_done_minutes": "Minuti prima della fine stimata.",
               "last_layers": "Numero di strati prima della fine (1 = l'ultimo strato). 0 = disattivato. Evento *Ultimi strati*; verso la fine più affidabile del tempo.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Apri al tocco"
         },
         "data_description": {
-          "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno.",
+          "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno. Anche chat e servizi con entità notify: Discord e Telegram (con immagine), ntfy, e-mail …",
           "camera": "L’app Companion allega un’immagine attuale. Usata anche per la foto del risultato nella cronologia.",
           "almost_done_minutes": "Minuti prima della fine stimata.",
           "last_layers": "Numero di strati prima della fine (1 = l'ultimo strato). 0 = disattivato. Evento *Ultimi strati*; verso la fine più affidabile del tempo.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Apri al tocco"
             },
             "data_description": {
-              "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno.",
+              "notify_targets": "es. notify.mobile_app_pixel_8. Se ne possono indicare più di uno. Anche chat e servizi con entità notify: Discord e Telegram (con immagine), ntfy, e-mail …",
               "camera": "L’app Companion allega un’immagine attuale. Usata anche per la foto del risultato nella cronologia.",
               "almost_done_minutes": "Minuti prima della fine stimata.",
               "last_layers": "Numero di strati prima della fine (1 = l'ultimo strato). 0 = disattivato. Evento *Ultimi strati*; verso la fine più affidabile del tempo.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Lingua",
-          "description": "de o en; vuoto = lingua di Home Assistant."
+          "description": "es. de, en o it; vuoto = lingua di Home Assistant."
         }
       }
     },

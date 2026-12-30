@@ -89,7 +89,7 @@ class UploadView(HomeAssistantView):
                     await coordinator.client.upload(local, target)
                 except MoonrakerError as err:
                     _LOGGER.warning("Upload %s refused: %s", target, err)
-                    return self.json_message(tr(hass, f"Drucker lehnt ab: {err}", f"Printer refused: {err}"),
+                    return self.json_message(tr(hass, "Drucker lehnt ab: {err}", "Printer refused: {err}", err=err),
                                              HTTPStatus.BAD_GATEWAY)
                 result = {"file": target, "size": size}
                 _LOGGER.info("Uploaded: %s (%s bytes)", target, size)

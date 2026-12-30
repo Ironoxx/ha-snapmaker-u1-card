@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import U1ConfigEntry
 from .coordinator import paxx_version_tuple, version_tuple
+from .i18n import tr
 from .sensor import U1Entity
 
 
@@ -79,12 +80,11 @@ class FirmwareUpdate(U1Entity, UpdateEntity):
 
     @property
     def release_summary(self) -> str | None:
-        de = self.hass.config.language.lower().startswith("de")
         if self.coordinator.firmware.get("variant") == "paxx12":
-            return ("paxx12 Extended Firmware: Update über die paxx12-Anleitung bzw. /firmware-config/, nicht über das Stock-Update (das würde paxx12 ersetzen)."
-                    if de else "paxx12 Extended Firmware: update through paxx12's instructions or /firmware-config/, not the stock update (that would replace paxx12).")
-        return ("Installation am Drucker: Display → Einstellungen → Firmware, oder in der Snapmaker-App."
-                if de else "Install on the printer: display → settings → firmware, or in the Snapmaker app.")
+            return tr(self.hass, "paxx12 Extended Firmware: Update über die paxx12-Anleitung bzw. /firmware-config/, nicht über das Stock-Update (das würde paxx12 ersetzen).",
+                      "paxx12 Extended Firmware: update through paxx12's instructions or /firmware-config/, not the stock update (that would replace paxx12).")
+        return tr(self.hass, "Installation am Drucker: Display → Einstellungen → Firmware, oder in der Snapmaker-App.",
+                  "Install on the printer: display → settings → firmware, or in the Snapmaker app.")
 
     @property
     def extra_state_attributes(self) -> dict:

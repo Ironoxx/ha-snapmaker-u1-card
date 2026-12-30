@@ -20,6 +20,7 @@ from ..api import (
 from ..archive import ARCHIVE_DIR, media_root
 from ..backup import backup_config, list_snapshots
 from ..browser_push import is_browser
+from ..chat_push import is_chat
 from ..const import (
     BACKUP_DIR,
     CONF_ARCHIVE,
@@ -131,8 +132,7 @@ class UpkeepMixin:
         new = sorted(due - notified)
         if not new or printing:
             return
-        de = self.hass.config.language.lower().startswith("de")
-        labels = [maintenance_label(k, de) for k in new]
+        labels = [maintenance_label(k, self.hass.config.language) for k in new]
         self._notify("maintenance", {"name": "Snapmaker U1", "text": "\n".join(labels), "no_image": True})
         self._maint_notified = sorted(notified | set(new))
         self._save(30)
@@ -140,7 +140,7 @@ class UpkeepMixin:
     def mark_maintenance(self, key: str) -> None:
         """Service: mark a maintenance item as done now."""
         if key not in MAINTENANCE_ITEMS:
-            raise HomeAssistantError(tr(self.hass, f"Unbekannter Wartungspunkt: {key}", f"Unknown maintenance item: {key}"))
+            raise HomeAssistantError(tr(self.hass, "Unbekannter Wartungspunkt: {key}", "Unknown maintenance item: {key}", key=key))
         cover = (self.data or self._prev).purifier or {}
         self.maintenance.mark_done(key, self._print_hours, time.time(),
                                    cover.get("filter_hours") if cover.get("present") else None)
@@ -156,8 +156,11 @@ class UpkeepMixin:
 
         ok: True = fine, False = error, None = note (optional/missing).
         """
-        de = (language or self.hass.config.language).lower().startswith("de")
-        t = (lambda a, b: a) if de else (lambda a, b: b)
+        lang = language or self.hass.config.language
+
+        def t(de: str, en: str, **values: Any) -> str:
+            return tr(lang, de, en, **values)
+
         paxx = self.firmware.get("variant") == "paxx12"
         checks: list[dict[str, Any]] = []
 
@@ -201,12 +204,12 @@ class UpkeepMixin:
                 (t("Display", "screen"), self.screen.size), ("Spoolman", self.spools.helper),
                 (t("Kammerheizung", "chamber heater"), self.chamber_heater)) if there]
             add("bespok3d", True, t("Bespok3d erkannt", "Bespok3d detected")
-                + (t(f", genutzt: {', '.join(used)}", f", in use: {', '.join(used)}") if used else ""))
+                + (t(", genutzt: {used}", ", in use: {used}", used=', '.join(used)) if used else ""))
         try:
             space = await self.client.rpc("server.files.get_userdata_space", response_timeout=10)
             free = (space or {}).get("free_space")
             if isinstance(free, (int, float)):
-                add("storage", free >= 500, t(f"{free:.0f} MiB frei", f"{free:.0f} MiB free"))
+                add("storage", free >= 500, t("{free} MiB frei", "{free} MiB free", free=f"{free:.0f}"))
         except MoonrakerError:
             pass
         # Printer values come only from the integration (2.0). 2.5.0b3 (#23): the Moonraker
@@ -231,10 +234,10 @@ class UpkeepMixin:
         if foreign:
             names = ", ".join(foreign)
             add("card_conflict", False, t(
-                f"Kartennamen kollidieren mit {names}: beide heißen custom:snapmaker-u1-card. "
-                f"Für diese Karte type: {resource.OWN_CARD_TYPE} verwenden.",
-                f"Card names collide with {names}: both are called custom:snapmaker-u1-card. "
-                f"Use type: {resource.OWN_CARD_TYPE} for this card."))
+                "Kartennamen kollidieren mit {names}: beide heißen custom:snapmaker-u1-card. "
+                "Für diese Karte type: {card_type} verwenden.",
+                "Card names collide with {names}: both are called custom:snapmaker-u1-card. "
+                "Use type: {card_type} for this card.", names=names, card_type=resource.OWN_CARD_TYPE))
         # camera: detection of the own camera entity, then an image from the camera in use
         mode = self.webcam.mode
         mode_text = {
@@ -245,10 +248,10 @@ class UpkeepMixin:
         }.get(mode, t("noch nicht erkannt", "not detected yet"))
         why = f" – Stream: {self.webcam.stream_error}" if mode != "live" and self.webcam.stream_error else ""
         add("camera_detect", mode in ("live", "still", "wake") or (None if mode == "unknown" else False),
-            t(f"Kamera erkannt: {mode_text}{why}", f"Camera detected: {mode_text}{why}"))
+            t("Kamera erkannt: {mode_text}{why}", "Camera detected: {mode_text}{why}", mode_text=mode_text, why=why))
         rtsp = self.webcam.rtsp_url
         add("camera_rtsp", True if rtsp else None,
-            t(f"RTSP: {rtsp} (Home Assistant streamt H.264 selbst)", f"RTSP: {rtsp} (Home Assistant streams H.264 itself)")
+            t("RTSP: {rtsp} (Home Assistant streamt H.264 selbst)", "RTSP: {rtsp} (Home Assistant streams H.264 itself)", rtsp=rtsp)
             if rtsp else (t("RTSP aus (in /firmware-config/ einschaltbar)", "RTSP off (can be enabled in /firmware-config/)")
                           if paxx else t("RTSP aus (gibt es mit der paxx12 Extended Firmware)",
                                          "RTSP off (available with the paxx12 Extended Firmware)")))
@@ -264,7 +267,7 @@ class UpkeepMixin:
                 from homeassistant.components.camera import async_get_image
 
                 img = await async_get_image(self.hass, camera, timeout=10)
-                add("camera", True, t(f"{camera}: Bild {len(img.content) // 1024} kB", f"{camera}: image {len(img.content) // 1024} kB"))
+                add("camera", True, t("{camera}: Bild {kb} kB", "{camera}: image {kb} kB", camera=camera, kb=len(img.content) // 1024))
             except (HomeAssistantError, ImportError) as err:
                 add("camera", False, f"{camera}: {err}")
         # power
@@ -272,7 +275,7 @@ class UpkeepMixin:
                                  ("energy", CONF_ENERGY_SENSOR, t("Energiezähler", "Energy meter"))):
             entity = self.options.get(conf)
             if not entity:
-                add(key, None, t(f"{label}: nicht eingerichtet", f"{label}: not set up"))
+                add(key, None, t("{label}: nicht eingerichtet", "{label}: not set up", label=label))
                 continue
             st = self.hass.states.get(entity)
             good = st is not None and st.state not in ("unavailable", "unknown")
@@ -280,8 +283,8 @@ class UpkeepMixin:
         price, source = self.energy_price_source
         label = t("Strompreis", "Energy price")
         if source is None:
-            add("price", None, t(f"{label}: nicht eingerichtet (Entität, fester Preis oder Energie-Dashboard)",
-                                 f"{label}: not set up (entity, fixed price or energy dashboard)"))
+            add("price", None, t("{label}: nicht eingerichtet (Entität, fester Preis oder Energie-Dashboard)",
+                                 "{label}: not set up (entity, fixed price or energy dashboard)", label=label))
         else:
             fixed = t("fester Preis", "fixed price")
             if source.startswith("energy:"):
@@ -300,30 +303,30 @@ class UpkeepMixin:
             name = str(target).removeprefix("notify.")
             # 2.7: a browser (HTML5 notify entity) is no notify service of its own
             browser = is_browser(self.hass, name)
-            there = browser or self.hass.services.has_service("notify", name)
+            there = browser or is_chat(self.hass, name) or self.hass.services.has_service("notify", name)
             add("notify", there, f"notify.{name}" + (t(" (Browser)", " (browser)") if browser else "")
                 + ("" if there else t(" fehlt", " missing")))
         # Spoolman
         if self.spools.enabled:
             await self.spools.async_refresh()
             okay = self.spools.online  # async_refresh returns "state changed", not reachability
-            add("spoolman", okay, t(f"Spoolman: {len(self.spools.spools)} Spulen", f"Spoolman: {len(self.spools.spools)} spools")
-                if okay else t(f"Spoolman nicht erreichbar ({self.spools.client.url}): {self.spools.error or '?'}",
-                               f"Spoolman unreachable ({self.spools.client.url}): {self.spools.error or '?'}"))
+            add("spoolman", okay, t("Spoolman: {count} Spulen", "Spoolman: {count} spools", count=len(self.spools.spools))
+                if okay else t("Spoolman nicht erreichbar ({url}): {err}",
+                               "Spoolman unreachable ({url}): {err}", url=self.spools.client.url, err=self.spools.error or '?'))
             mgr = self.spools
             if mgr.external_booking and not mgr.printer_keeps:
                 detail = t("Moonraker hat Spoolman, aber ohne SpoolLink: Moonraker bucht nur seine aktive Spule ab, "
-                           "die übrigen Spulen bucht die Integration nach dem Druck"
-                           + ("" if mgr.deduct else " (Abbuchen ist in den Einstellungen aus)")
-                           + (". Für Live-Abbuchung aller Köpfe SpoolLink in /firmware-config/ einschalten" if paxx
-                              else ". Live-Abbuchung aller Köpfe gibt es mit SpoolLink der paxx12 Extended Firmware "
-                                   "oder dem Spoolman-Plugin von Bespok3d"),
+                           "die übrigen Spulen bucht die Integration nach dem Druck",
                            "Moonraker has Spoolman but no SpoolLink: it only books its active spool, the integration "
-                           "books the other spools after the print"
-                           + ("" if mgr.deduct else " (booking is off in the settings)")
-                           + (". For live booking of all heads enable SpoolLink in /firmware-config/" if paxx
-                              else ". Live booking of all heads comes with SpoolLink of the paxx12 Extended Firmware "
-                                   "or Bespok3d's Spoolman plugin"))
+                           "books the other spools after the print")
+                if not mgr.deduct:
+                    detail += t(" (Abbuchen ist in den Einstellungen aus)", " (booking is off in the settings)")
+                detail += (t(". Für Live-Abbuchung aller Köpfe SpoolLink in /firmware-config/ einschalten",
+                             ". For live booking of all heads enable SpoolLink in /firmware-config/") if paxx
+                           else t(". Live-Abbuchung aller Köpfe gibt es mit SpoolLink der paxx12 Extended Firmware "
+                                  "oder dem Spoolman-Plugin von Bespok3d",
+                                  ". Live booking of all heads comes with SpoolLink of the paxx12 Extended Firmware "
+                                  "or Bespok3d's Spoolman plugin"))
             elif mgr.external_booking:
                 detail = t("Verbrauch bucht Moonraker (Spoolman im Drucker aktiv), die Integration bucht nicht doppelt",
                            "Moonraker books usage (Spoolman on the printer), the integration does not book twice")
@@ -356,7 +359,7 @@ class UpkeepMixin:
 
             try:
                 await self.hass.async_add_executor_job(_writable)
-                add("media", True, t(f"Medienordner beschreibbar: {folder}", f"Media folder writable: {folder}"))
+                add("media", True, t("Medienordner beschreibbar: {folder}", "Media folder writable: {folder}", folder=folder))
             except OSError as err:
                 add("media", False, f"{folder}: {err}")
         await self._self_test_more(add, t, paxx)
@@ -375,12 +378,11 @@ class UpkeepMixin:
             except ValueError:
                 value = None
             add("power_meter", True if value is not None else None,
-                t(f"Leistungsmesser {meter}: {st.state} {st.attributes.get('unit_of_measurement', '')}".strip()
-                  if st else f"Leistungsmesser {meter} fehlt",
-                  f"Power meter {meter}: {st.state} {st.attributes.get('unit_of_measurement', '')}".strip()
-                  if st else f"Power meter {meter} missing") if value is not None or st is None
-                else t(f"Leistungsmesser {meter} liefert keinen Wert ({st.state})",
-                       f"Power meter {meter} has no value ({st.state})"))
+                t("Leistungsmesser {meter} fehlt", "Power meter {meter} missing", meter=meter) if st is None
+                else t("Leistungsmesser {meter}: {state}", "Power meter {meter}: {state}", meter=meter,
+                       state=f"{st.state} {st.attributes.get('unit_of_measurement', '')}".strip()) if value is not None
+                else t("Leistungsmesser {meter} liefert keinen Wert ({state})",
+                       "Power meter {meter} has no value ({state})", meter=meter, state=st.state))
         # Spoolman per head: a spool on every loaded head, material matching
         if self.spools.enabled and self.spools.online and self.data:
             missing, wrong = [], []
@@ -396,11 +398,13 @@ class UpkeepMixin:
                 if mat and typ and not (mat.startswith(typ) or typ.startswith(mat)):
                     wrong.append(f"{slot['index'] + 1} ({typ} ≠ {mat})")
             if missing or wrong:
-                add("spoolman_heads", None, t(
-                    (f"Ohne Spule: Kopf {', '.join(missing)}. " if missing else "")
-                    + (f"Material passt nicht: Kopf {', '.join(wrong)}" if wrong else ""),
-                    (f"No spool: head {', '.join(missing)}. " if missing else "")
-                    + (f"Material differs: head {', '.join(wrong)}" if wrong else "")).strip())
+                notes = []
+                if missing:
+                    notes.append(t("Ohne Spule: Kopf {heads}.", "No spool: head {heads}.", heads=", ".join(missing)))
+                if wrong:
+                    notes.append(t("Material passt nicht: Kopf {heads}", "Material differs: head {heads}",
+                                   heads=", ".join(wrong)))
+                add("spoolman_heads", None, " ".join(notes))
             else:
                 add("spoolman_heads", True, t("Jeder geladene Kopf hat eine passende Spule",
                                               "Every loaded head has a matching spool"))
@@ -413,10 +417,10 @@ class UpkeepMixin:
                 worn = eol in ("warning", "urgent") or (isinstance(wear, (int, float)) and wear >= 80)
                 parts = []
                 if wifi is not None:
-                    parts.append(t(f"WLAN {wifi} dBm" + (" (schwach)" if weak else ""), f"WLAN {wifi} dBm" + (" (weak)" if weak else "")))
+                    parts.append(f"WLAN {wifi} dBm" + (t(" (schwach)", " (weak)") if weak else ""))
                 if wear is not None:
-                    parts.append(t(f"eMMC {wear} % verbraucht" + (" – Speicher altert" if worn else ""),
-                                   f"eMMC {wear} % used" + (" – storage is wearing out" if worn else "")))
+                    parts.append(t("eMMC {wear} % verbraucht", "eMMC {wear} % used", wear=wear)
+                                 + (t(" – Speicher altert", " – storage is wearing out") if worn else ""))
                 add("paxx12_health", False if eol == "urgent" else (None if weak or worn else True), " · ".join(parts))
         # printer clock against Home Assistant (end times, history)
         try:
@@ -426,13 +430,13 @@ class UpkeepMixin:
         if when is not None:
             diff = abs((dt_util.utcnow() - when).total_seconds())
             add("clock", True if diff < 120 else None,
-                t(f"Uhr des Druckers weicht {round(diff)} s von Home Assistant ab", f"Printer clock differs by {round(diff)} s from Home Assistant")
+                t("Uhr des Druckers weicht {s} s von Home Assistant ab", "Printer clock differs by {s} s from Home Assistant", s=round(diff))
                 if diff >= 120 else t("Uhr des Druckers stimmt mit Home Assistant überein", "Printer clock matches Home Assistant"))
         # maintenance due
         due = [i for i in (self.data.maintenance if self.data else None) or [] if i.get("due")]
         if due:
-            add("maintenance", None, t(f"Wartung fällig: {', '.join(str(i.get('label') or i.get('key')) for i in due)}",
-                                       f"Maintenance due: {', '.join(str(i.get('label') or i.get('key')) for i in due)}"))
+            add("maintenance", None, t("Wartung fällig: {items}",
+                                       "Maintenance due: {items}", items=', '.join(str(i.get('label') or i.get('key')) for i in due)))
         # status light blueprint: installed, used?
         from homeassistant.components.automation import automations_with_blueprint
 
@@ -441,7 +445,7 @@ class UpkeepMixin:
             Path(self.hass.config.path("blueprints", "automation", path)).exists)
         used = automations_with_blueprint(self.hass, path) if installed else []
         add("blueprint", True if used else None,
-            t(f"Status-Licht-Blueprint in {len(used)} Automation(en) genutzt", f"Status light blueprint used in {len(used)} automation(s)")
+            t("Status-Licht-Blueprint in {count} Automation(en) genutzt", "Status light blueprint used in {count} automation(s)", count=len(used))
             if used else t("Status-Licht-Blueprint installiert, noch keine Automation daraus", "Status light blueprint installed, no automation from it yet")
             if installed else t("Status-Licht-Blueprint nicht installiert", "Status light blueprint not installed"))
         await self._self_test_disk(add, t)
@@ -471,10 +475,11 @@ class UpkeepMixin:
                 du = await self.hass.async_add_executor_job(usage)
                 bad = low(du.free, du.total)
                 add("disk_media", not bad,
-                    t(f"Medienordner: {gb(du.free)} frei von {gb(du.total)}" + (" – knapp für Zeitraffer-Sicherungen" if bad else ""),
-                      f"Media folder: {gb(du.free)} free of {gb(du.total)}" + (" – low for timelapse backups" if bad else "")))
+                    t("Medienordner: {free} frei von {total}", "Media folder: {free} free of {total}",
+                      free=gb(du.free), total=gb(du.total))
+                    + (t(" – knapp für Zeitraffer-Sicherungen", " – low for timelapse backups") if bad else ""))
             except OSError as err:
-                add("disk_media", None, t(f"Medienordner nicht prüfbar: {err}", f"Media folder not checkable: {err}"))
+                add("disk_media", None, t("Medienordner nicht prüfbar: {err}", "Media folder not checkable: {err}", err=err))
         if self.data is not None and self.data.online:
             try:
                 du = await self.client.disk_usage("gcodes")
@@ -484,8 +489,9 @@ class UpkeepMixin:
             if isinstance(free, (int, float)) and isinstance(total, (int, float)):
                 bad = low(free, total)
                 add("disk_printer", not bad,
-                    t(f"Speicher im Drucker: {gb(free)} frei von {gb(total)}" + (" – bitte alte Dateien/Zeitraffer löschen" if bad else ""),
-                      f"Printer storage: {gb(free)} free of {gb(total)}" + (" – please delete old files/timelapses" if bad else "")))
+                    t("Speicher im Drucker: {free} frei von {total}", "Printer storage: {free} free of {total}",
+                      free=gb(free), total=gb(total))
+                    + (t(" – bitte alte Dateien/Zeitraffer löschen", " – please delete old files/timelapses") if bad else ""))
 
 
     # ── paxx12 Extended Firmware (2.2) ─────────────────────────────────────
@@ -625,7 +631,7 @@ class UpkeepMixin:
         except MoonrakerError as err:
             _LOGGER.debug("Config backup failed: %s", err)
             self._backup = {**self._backup, "checked_at": time.time() - 86400 + 3600, "status": "error"}
-            raise HomeAssistantError(tr(self.hass, f"Konfig-Sicherung fehlgeschlagen: {err}", f"Config backup failed: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Konfig-Sicherung fehlgeschlagen: {err}", "Config backup failed: {err}", err=err)) from err
         now = time.time()
         self._backup = {**self._backup, "digest": result.get("digest"), "checked_at": now,
                         "status": result["status"], "files": result.get("files")}

@@ -24,6 +24,7 @@ from .api import (
     SpoolmanClient,
 )
 from .browser_push import browser_entities, is_browser
+from .chat_push import chat_entities, is_chat
 from .const import (
     AUTO_OFF_TEMP_MIN,
     CAMERA_WAKE_MODES,
@@ -364,7 +365,8 @@ def _notify_services(hass: Any) -> list[str]:
     services = {f"notify.{name}" for name in hass.services.async_services_for_domain("notify")
                 if name not in ("notify", "send_message", "persistent_notification")}
     # 2.7: browsers of the HTML5 integration (notify entities, Web Push)
-    return sorted(services | set(browser_entities(hass)))
+    # 2.7.1: Discord, Telegram … (notify entities)
+    return sorted(services | set(browser_entities(hass)) | set(chat_entities(hass)))
 
 
 async def _validate_options(hass: Any, flat: dict[str, Any]) -> str | None:
@@ -373,7 +375,8 @@ async def _validate_options(hass: Any, flat: dict[str, Any]) -> str | None:
         return "auto_needs_switch"
     for key in (CONF_NOTIFY, CONF_NOTIFY2):
         if flat.get(key) and not all(
-            hass.services.has_service("notify", t.removeprefix("notify.")) or is_browser(hass, t) for t in flat[key]
+            hass.services.has_service("notify", t.removeprefix("notify.")) or is_browser(hass, t) or is_chat(hass, t)
+            for t in flat[key]
         ):
             return "unknown_notify"
     if flat.get(CONF_SPOOLMAN_URL):

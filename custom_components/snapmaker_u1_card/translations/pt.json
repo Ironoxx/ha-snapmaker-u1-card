@@ -78,7 +78,7 @@
               "notify_click_url": "Abrir ao tocar"
             },
             "data_description": {
-              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários.",
+              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários. Também chats e serviços com entidade notify: Discord e Telegram (com imagem), ntfy, e-mail …",
               "camera": "A app Companion anexa uma imagem atual. Também é usada para a foto do resultado no histórico.",
               "almost_done_minutes": "Minutos antes do fim estimado.",
               "last_layers": "Número de camadas antes do fim (1 = a última camada). 0 = desligado. Evento *Últimas camadas*; perto do fim é mais fiável do que o tempo.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Abrir ao tocar"
         },
         "data_description": {
-          "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários.",
+          "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários. Também chats e serviços com entidade notify: Discord e Telegram (com imagem), ntfy, e-mail …",
           "camera": "A app Companion anexa uma imagem atual. Também é usada para a foto do resultado no histórico.",
           "almost_done_minutes": "Minutos antes do fim estimado.",
           "last_layers": "Número de camadas antes do fim (1 = a última camada). 0 = desligado. Evento *Últimas camadas*; perto do fim é mais fiável do que o tempo.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Abrir ao tocar"
             },
             "data_description": {
-              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários.",
+              "notify_targets": "p. ex. notify.mobile_app_pixel_8. Podem ser vários. Também chats e serviços com entidade notify: Discord e Telegram (com imagem), ntfy, e-mail …",
               "camera": "A app Companion anexa uma imagem atual. Também é usada para a foto do resultado no histórico.",
               "almost_done_minutes": "Minutos antes do fim estimado.",
               "last_layers": "Número de camadas antes do fim (1 = a última camada). 0 = desligado. Evento *Últimas camadas*; perto do fim é mais fiável do que o tempo.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Idioma",
-          "description": "de ou en; vazio = idioma do Home Assistant."
+          "description": "p. ex. de, en ou pt; vazio = idioma do Home Assistant."
         }
       }
     },

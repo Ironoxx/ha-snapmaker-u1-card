@@ -153,6 +153,8 @@ async def test_progress_notification_budget(hass: HomeAssistant, mock_client, no
         d = first[0].data["data"]
         assert d["progress"] == 5 and d["chronometer"] is True and d["alert_once"] is True
         assert d["importance"] == "low" and d["when"] > time.time()
+        # 2.7.1: delivered at once, with normal priority Android held the updates back
+        assert d["priority"] == "high" and d["ttl"] == 0
         assert d["group"] == d["tag"], "own group (Android 16 clear bug)"
         # 2.7: removes itself 2 h after the expected end if the clear never arrives
         assert 3600 + prog.LIVE_TIMEOUT_EXTRA_S - 5 <= d["timeout"] <= 3600 + prog.LIVE_TIMEOUT_EXTRA_S
@@ -255,6 +257,24 @@ async def test_progress_notification_local_push(hass: HomeAssistant, mock_client
     # option off (default): the phone is treated like the others
     with patch.object(type(coord), "_live_local_on", lambda self: False):
         assert coord.live_status()["local"] == []
+
+
+async def test_progress_notification_last_step(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7.1: one more update at 95 %, also right after the one at 90 %."""
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"])
+    coord = entry.runtime_data
+    coord.live_notify_on = True
+    _status(mock_client, "printing", "a.gcode", print_duration=100)
+    await _refresh(hass, entry)
+    active = {**coord._print_state["active"], "begin_s": 100, "name": "Teil"}
+    clock = [5000.0]
+    notifications.clear()
+    with patch.object(prog.time, "monotonic", lambda: clock[0]):
+        for pct in (85, 89, 90, 93, 95, 97, 99):
+            clock[0] += prog.MIN_GAP_S + 1
+            coord._live_tick("printing", active, pct / 100, (100 - pct) * 20, pct, 100)
+            await hass.async_block_till_done()
+    assert [c.data["data"]["progress"] for c in _live(notifications)] == [85, 90, 95]
 
 
 async def test_progress_notification_waits_for_start_sequence(hass: HomeAssistant, mock_client, notifications) -> None:

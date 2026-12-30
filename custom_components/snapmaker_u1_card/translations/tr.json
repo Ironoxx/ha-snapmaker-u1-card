@@ -78,7 +78,7 @@
               "notify_click_url": "Dokununca aç"
             },
             "data_description": {
-              "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir.",
+              "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir. Notify varlığı olan sohbet ve servisler de: Discord ve Telegram (görüntülü), ntfy, e-posta …",
               "camera": "Companion uygulaması güncel bir görüntü ekler. Geçmişteki sonuç fotoğrafı için de kullanılır.",
               "almost_done_minutes": "Tahmini bitişten önceki dakika.",
               "last_layers": "Bitişten önceki katman sayısı (1 = son katman). 0 = kapalı. *Son katmanlar* olayı; sona doğru süreden daha güvenilir.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Dokununca aç"
         },
         "data_description": {
-          "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir.",
+          "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir. Notify varlığı olan sohbet ve servisler de: Discord ve Telegram (görüntülü), ntfy, e-posta …",
           "camera": "Companion uygulaması güncel bir görüntü ekler. Geçmişteki sonuç fotoğrafı için de kullanılır.",
           "almost_done_minutes": "Tahmini bitişten önceki dakika.",
           "last_layers": "Bitişten önceki katman sayısı (1 = son katman). 0 = kapalı. *Son katmanlar* olayı; sona doğru süreden daha güvenilir.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Dokununca aç"
             },
             "data_description": {
-              "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir.",
+              "notify_targets": "örn. notify.mobile_app_pixel_8. Birden fazla seçilebilir. Notify varlığı olan sohbet ve servisler de: Discord ve Telegram (görüntülü), ntfy, e-posta …",
               "camera": "Companion uygulaması güncel bir görüntü ekler. Geçmişteki sonuç fotoğrafı için de kullanılır.",
               "almost_done_minutes": "Tahmini bitişten önceki dakika.",
               "last_layers": "Bitişten önceki katman sayısı (1 = son katman). 0 = kapalı. *Son katmanlar* olayı; sona doğru süreden daha güvenilir.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Dil",
-          "description": "de veya en; boş = Home Assistant dili."
+          "description": "örn. de, en veya tr; boş = Home Assistant dili."
         }
       }
     },

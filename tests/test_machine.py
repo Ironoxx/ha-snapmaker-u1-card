@@ -689,3 +689,52 @@ async def test_move_service(hass: HomeAssistant, mock_client, notifications) -> 
         coord.data.machine = {**coord.data.machine, "machine_state": "bed_leveling"}
         with pytest.raises(ServiceValidationError, match="busy|beschäftigt"):
             await hass.services.async_call(DOMAIN, "move", {"axis": "y", "distance": 1}, blocking=True)
+
+
+async def test_temperature_entities_stay_calm(hass: HomeAssistant, mock_client) -> None:
+    """2.7.1 (#49): the control wobble is not written every second; the card's values stay exact."""
+    from custom_components.snapmaker_u1_card import machine_entities as me
+
+    entry = await _setup(hass)
+    coord = entry.runtime_data
+    writes: list = []
+    clock = [1000.0]
+
+    def show(value, target=220):
+        coord.data.machine = {**coord.data.machine, "extruder_temperature": value, "extruder_target": target}
+        coord.data.active_head = 0
+        coord.async_update_listeners()
+
+    entity = me.TemperatureSensor(coord, "extruder")
+    active = me.ActiveNozzleSensor(coord)
+    entity.async_write_ha_state = lambda: writes.append(entity.native_value)
+    active_writes: list = []
+    active.async_write_ha_state = lambda: active_writes.append((active.native_value, active.extra_state_attributes["target"]))
+    coord.async_add_listener(entity._handle_coordinator_update)
+    coord.async_add_listener(active._handle_coordinator_update)
+    with patch.object(me.time, "monotonic", lambda: clock[0]):
+        for value in (220.0, 220.1, 219.8, 220.3, 220.4):  # wobble within 30 s: one write
+            show(value)
+            clock[0] += 1
+        assert writes == [220.0]
+        assert coord.data.machine["extruder_temperature"] == 220.4, "the card's source is exact"
+        show(220.5)  # half a degree: at once
+        assert writes == [220.0, 220.5]
+        show(220.7)
+        clock[0] += me.TEMP_REST_S
+        show(220.7)  # smaller, but 30 s later
+        assert writes == [220.0, 220.5, 220.7]
+        for value in (230, 240, 250):  # heating: every step
+            clock[0] += 1
+            show(value)
+        assert writes[-3:] == [230, 240, 250]
+        show(None)
+        assert writes[-1] is None, "unknown at once"
+        show(250.0)
+        before = len(active_writes)
+        show(250.0, target=0)  # new target: at once, the temperature entity itself has none
+        assert len(active_writes) == before + 1 and active_writes[-1] == (250.0, 0)
+        coord.data.online = False
+        n = len(writes)
+        coord.async_update_listeners()
+        assert len(writes) == n + 1, "unavailable at once"

@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from ..api import MoonrakerError
-from ..i18n import tr
+from ..i18n import tr, tr_error
 from ..machine import (
     BATCH_END,
     BATCH_MACRO,
@@ -167,7 +167,7 @@ class MachineMixin:
         try:
             script = chamber_gcode(self.chamber_heater, target)
         except ValueError as err:
-            raise ServiceValidationError(str(err)) from err
+            raise ServiceValidationError(tr_error(self.hass, err)) from err
         await self._run_gcode(script)
 
     async def async_set_chamber_filter(self, on: bool) -> None:
@@ -176,7 +176,7 @@ class MachineMixin:
         try:
             script = chamber_filter_gcode(self.chamber_heater, on)
         except ValueError as err:
-            raise ServiceValidationError(str(err)) from err
+            raise ServiceValidationError(tr_error(self.hass, err)) from err
         await self._run_gcode(script)
 
     async def async_tool_change(self, head: int, action: str) -> None:
@@ -208,9 +208,10 @@ class MachineMixin:
         want = "active" if action == "pick" else "parked"
         state = await self._head_state(head)
         if state is not None and state != want:
-            raise HomeAssistantError(tr(
-                self.hass, f"Kopf {head + 1} wurde nicht {'aufgenommen' if action == 'pick' else 'abgelegt'}.",
-                f"Head {head + 1} was not {'picked' if action == 'pick' else 'parked'}."))
+            raise HomeAssistantError(
+                tr(self.hass, "Kopf {head} wurde nicht aufgenommen.", "Head {head} was not picked.", head=head + 1)
+                if action == "pick" else
+                tr(self.hass, "Kopf {head} wurde nicht abgelegt.", "Head {head} was not parked.", head=head + 1))
 
     async def _head_state(self, head: int) -> str | None:
         """active / parked / unknown of physical head 0-3, straight from the printer; None if unknown."""
@@ -245,8 +246,8 @@ class MachineMixin:
         # 2.2: only when it can work (filament waiting at the feeder / in the head)
         reason = self._filament_reason(head, action)
         if reason:
-            de, en = FILAMENT_REASONS[reason]
-            raise ServiceValidationError(tr(self.hass, f"Kopf {head + 1}: {de}", f"Head {head + 1}: {en}"))
+            raise ServiceValidationError(
+                f"{tr(self.hass, 'Kopf', 'Head')} {head + 1}: {tr(self.hass, *FILAMENT_REASONS[reason])}")
         _LOGGER.info("Head %s: filament %s", head + 1, action)
         for script in steps:
             # heating to the filament temperature alone can take minutes
@@ -278,11 +279,11 @@ class MachineMixin:
         feed = await self._feed_now(head)
         inside = feed.get("in_head") if feed else None
         if action == "unload" and inside is True and not filament_unloaded(feed):
-            raise HomeAssistantError(tr(self.hass, f"Kopf {head + 1}: Entladen hat nicht geklappt, Filament steckt noch im Kopf.",
-                                        f"Head {head + 1}: unloading did not work, the filament is still in the head."))
+            raise HomeAssistantError(tr(self.hass, "Kopf {head}: Entladen hat nicht geklappt, Filament steckt noch im Kopf.",
+                                        "Head {head}: unloading did not work, the filament is still in the head.", head=head + 1))
         if action == "load" and inside is False:
-            raise HomeAssistantError(tr(self.hass, f"Kopf {head + 1}: Laden hat nicht geklappt, kein Filament im Kopf.",
-                                        f"Head {head + 1}: loading did not work, no filament in the head."))
+            raise HomeAssistantError(tr(self.hass, "Kopf {head}: Laden hat nicht geklappt, kein Filament im Kopf.",
+                                        "Head {head}: loading did not work, no filament in the head.", head=head + 1))
 
     # ── 2.7: several heads in one go ───────────────────────────────────────
     @property
@@ -443,8 +444,8 @@ class MachineMixin:
             blocked = blocked_while_printing(lines)
             if blocked:
                 raise ServiceValidationError(tr(
-                    self.hass, f"Während des Drucks gesperrt: {', '.join(blocked)}",
-                    f"Locked during a print: {', '.join(blocked)}"))
+                    self.hass, "Während des Drucks gesperrt: {keys}",
+                    "Locked during a print: {keys}", keys=', '.join(blocked)))
         if self.power_is_off():
             raise HomeAssistantError(tr(self.hass, "Der Drucker ist ausgeschaltet.", "The printer is switched off."))
         text = "\n".join(lines)
@@ -502,7 +503,7 @@ class MachineMixin:
         except CommandError as err:
             raise ServiceValidationError(str(err)) from err
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Drucker lehnt ab: {err}", f"Printer refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Drucker lehnt ab: {err}", "Printer refused: {err}", err=err)) from err
         await self._run_gcode(script)
 
     # ── Bed mesh history (2.7) ─────────────────────────────────────────────

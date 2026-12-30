@@ -78,7 +78,7 @@
               "notify_click_url": "Abrir al tocar"
             },
             "data_description": {
-              "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios.",
+              "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios. También chats y servicios con entidad notify: Discord y Telegram (con imagen), ntfy, correo …",
               "camera": "La app Companion adjunta una imagen actual. También se usa para la foto del resultado en el historial.",
               "almost_done_minutes": "Minutos antes del final estimado.",
               "last_layers": "Número de capas antes del final (1 = la última capa). 0 = desactivado. Evento *Últimas capas*; al final es más fiable que el tiempo.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Abrir al tocar"
         },
         "data_description": {
-          "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios.",
+          "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios. También chats y servicios con entidad notify: Discord y Telegram (con imagen), ntfy, correo …",
           "camera": "La app Companion adjunta una imagen actual. También se usa para la foto del resultado en el historial.",
           "almost_done_minutes": "Minutos antes del final estimado.",
           "last_layers": "Número de capas antes del final (1 = la última capa). 0 = desactivado. Evento *Últimas capas*; al final es más fiable que el tiempo.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Abrir al tocar"
             },
             "data_description": {
-              "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios.",
+              "notify_targets": "p. ej. notify.mobile_app_pixel_8. Se pueden indicar varios. También chats y servicios con entidad notify: Discord y Telegram (con imagen), ntfy, correo …",
               "camera": "La app Companion adjunta una imagen actual. También se usa para la foto del resultado en el historial.",
               "almost_done_minutes": "Minutos antes del final estimado.",
               "last_layers": "Número de capas antes del final (1 = la última capa). 0 = desactivado. Evento *Últimas capas*; al final es más fiable que el tiempo.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Idioma",
-          "description": "de o en; vacío = idioma de Home Assistant."
+          "description": "p. ej. de, en o es; vacío = idioma de Home Assistant."
         }
       }
     },

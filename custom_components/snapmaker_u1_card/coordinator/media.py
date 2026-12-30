@@ -280,7 +280,7 @@ class MediaMixin:
         """Metadata of a (possibly older) file, e.g. from the card's search."""
         entry = next((e for e in self._all_files if e["path"] == path), None)
         if entry is None:
-            raise HomeAssistantError(tr(self.hass, f"Datei {path} gibt es auf dem Drucker nicht.", f"File {path} does not exist on the printer."))
+            raise HomeAssistantError(tr(self.hass, "Datei {path} gibt es auf dem Drucker nicht.", "File {path} does not exist on the printer.", path=path))
         info = await self._file_info(entry, asyncio.Semaphore(1))
         self._pinned.add(path)
         return info
@@ -292,7 +292,7 @@ class MediaMixin:
         """
         entry = next((e for e in self._all_files if e["path"] == path), None)
         if entry is None:
-            raise HomeAssistantError(tr(self.hass, f"Datei {path} gibt es auf dem Drucker nicht.", f"File {path} does not exist on the printer."))
+            raise HomeAssistantError(tr(self.hass, "Datei {path} gibt es auf dem Drucker nicht.", "File {path} does not exist on the printer.", path=path))
         key = (path, float(entry.get("modified") or 0))
         cache = self.__dict__.setdefault("_settings_cache", {})
         if key in cache:

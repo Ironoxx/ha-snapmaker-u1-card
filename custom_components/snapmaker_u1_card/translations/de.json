@@ -78,7 +78,7 @@
               "notify_click_url": "Beim Antippen öffnen"
             },
             "data_description": {
-              "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich.",
+              "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich. Auch Chats und Dienste mit Notify-Entität: Discord und Telegram (mit Bild), ntfy, E-Mail …",
               "camera": "Die Companion-App hängt ein aktuelles Bild an. Wird auch für das Ergebnisfoto in der Historie genutzt.",
               "almost_done_minutes": "Minuten vor dem geschätzten Ende.",
               "last_layers": "Anzahl Schichten vor dem Ende (1 = letzte Schicht). 0 = aus. Ereignis *Letzte Schichten*; zum Ende hin verlässlicher als die Zeit.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Beim Antippen öffnen"
         },
         "data_description": {
-          "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich.",
+          "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich. Auch Chats und Dienste mit Notify-Entität: Discord und Telegram (mit Bild), ntfy, E-Mail …",
           "camera": "Die Companion-App hängt ein aktuelles Bild an. Wird auch für das Ergebnisfoto in der Historie genutzt.",
           "almost_done_minutes": "Minuten vor dem geschätzten Ende.",
           "last_layers": "Anzahl Schichten vor dem Ende (1 = letzte Schicht). 0 = aus. Ereignis *Letzte Schichten*; zum Ende hin verlässlicher als die Zeit.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Beim Antippen öffnen"
             },
             "data_description": {
-              "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich.",
+              "notify_targets": "z. B. notify.mobile_app_pixel_8. Mehrere möglich. Auch Chats und Dienste mit Notify-Entität: Discord und Telegram (mit Bild), ntfy, E-Mail …",
               "camera": "Die Companion-App hängt ein aktuelles Bild an. Wird auch für das Ergebnisfoto in der Historie genutzt.",
               "almost_done_minutes": "Minuten vor dem geschätzten Ende.",
               "last_layers": "Anzahl Schichten vor dem Ende (1 = letzte Schicht). 0 = aus. Ereignis *Letzte Schichten*; zum Ende hin verlässlicher als die Zeit.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Sprache",
-          "description": "de oder en; leer = Sprache von Home Assistant."
+          "description": "z. B. de, en oder fr; leer = Sprache von Home Assistant."
         }
       }
     },

@@ -78,7 +78,7 @@
               "notify_click_url": "Openen bij tikken"
             },
             "data_description": {
-              "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk.",
+              "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk. Ook chats en diensten met een notify-entiteit: Discord en Telegram (met beeld), ntfy, e-mail …",
               "camera": "De Companion-app voegt een actueel beeld toe. Ook gebruikt voor de resultaatfoto in de geschiedenis.",
               "almost_done_minutes": "Minuten voor het geschatte einde.",
               "last_layers": "Aantal lagen voor het einde (1 = de laatste laag). 0 = uit. Gebeurtenis *Laatste lagen*; tegen het einde betrouwbaarder dan de tijd.",
@@ -244,7 +244,7 @@
           "notify_click_url": "Openen bij tikken"
         },
         "data_description": {
-          "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk.",
+          "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk. Ook chats en diensten met een notify-entiteit: Discord en Telegram (met beeld), ntfy, e-mail …",
           "camera": "De Companion-app voegt een actueel beeld toe. Ook gebruikt voor de resultaatfoto in de geschiedenis.",
           "almost_done_minutes": "Minuten voor het geschatte einde.",
           "last_layers": "Aantal lagen voor het einde (1 = de laatste laag). 0 = uit. Gebeurtenis *Laatste lagen*; tegen het einde betrouwbaarder dan de tijd.",
@@ -355,7 +355,7 @@
               "notify_click_url": "Openen bij tikken"
             },
             "data_description": {
-              "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk.",
+              "notify_targets": "bijv. notify.mobile_app_pixel_8. Meerdere mogelijk. Ook chats en diensten met een notify-entiteit: Discord en Telegram (met beeld), ntfy, e-mail …",
               "camera": "De Companion-app voegt een actueel beeld toe. Ook gebruikt voor de resultaatfoto in de geschiedenis.",
               "almost_done_minutes": "Minuten voor het geschatte einde.",
               "last_layers": "Aantal lagen voor het einde (1 = de laatste laag). 0 = uit. Gebeurtenis *Laatste lagen*; tegen het einde betrouwbaarder dan de tijd.",
@@ -1154,7 +1154,7 @@
         },
         "language": {
           "name": "Taal",
-          "description": "de of en; leeg = taal van Home Assistant."
+          "description": "bijv. de, en of nl; leeg = taal van Home Assistant."
         }
       }
     },

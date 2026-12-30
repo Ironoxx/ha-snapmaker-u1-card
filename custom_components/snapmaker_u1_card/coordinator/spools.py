@@ -304,13 +304,13 @@ class SpoolMixin:
         slots = (self.data or self._prev).slots
         slot = next((s for s in slots if s["index"] == slot_index), None)
         if slot is None:
-            raise HomeAssistantError(tr(self.hass, f"Kopf {slot_index + 1} unbekannt.", f"Unknown head {slot_index + 1}."))
+            raise HomeAssistantError(tr(self.hass, "Kopf {head} unbekannt.", "Unknown head {head}.", head=slot_index + 1))
         if spool_id and self.spools.spool(spool_id) is None:
             await self.spools.async_refresh()
             if self.spools.spool(spool_id) is None:
                 raise HomeAssistantError(tr(
-                    self.hass, f"Spule {spool_id} gibt es in Spoolman nicht (oder sie ist archiviert).",
-                    f"Spool {spool_id} does not exist in Spoolman (or is archived)."))
+                    self.hass, "Spule {spool_id} gibt es in Spoolman nicht (oder sie ist archiviert).",
+                    "Spool {spool_id} does not exist in Spoolman (or is archived).", spool_id=spool_id))
         if spool_id and not automatic:
             # A spool sits in only one head: set elsewhere -> release it there
             for key, entry in list(self.spools.mapping.items()):
@@ -399,19 +399,19 @@ class SpoolMixin:
         if mgr.spool(spool_id) is None:
             await mgr.async_refresh()
         if mgr.spool(spool_id) is None:
-            raise HomeAssistantError(tr(self.hass, f"Spule {spool_id} gibt es in Spoolman nicht.",
-                                        f"Spool {spool_id} does not exist in Spoolman."))
+            raise HomeAssistantError(tr(self.hass, "Spule {spool_id} gibt es in Spoolman nicht.",
+                                        "Spool {spool_id} does not exist in Spoolman.", spool_id=spool_id))
         try:
             rest = mgr.gross_to_remaining(spool_id, weight) if gross else max(0.0, round(float(weight), 1))
         except ValueError as err:
             raise HomeAssistantError(tr(
-                self.hass, f"Spule {spool_id}: Leergewicht der Spule fehlt in Spoolman – Nettogewicht eingeben oder dort ergänzen.",
-                f"Spool {spool_id}: empty spool weight missing in Spoolman – enter the net weight or add it there.")) from err
+                self.hass, "Spule {spool_id}: Leergewicht der Spule fehlt in Spoolman – Nettogewicht eingeben oder dort ergänzen.",
+                "Spool {spool_id}: empty spool weight missing in Spoolman – enter the net weight or add it there.", spool_id=spool_id)) from err
         before = mgr.remaining(spool_id)
         try:
             await mgr.client.set_remaining(spool_id, rest)
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Spoolman lehnt ab: {err}", f"Spoolman refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Spoolman lehnt ab: {err}", "Spoolman refused: {err}", err=err)) from err
         mgr.force()
         await mgr.async_refresh()
         if self.data is not None:
@@ -443,12 +443,12 @@ class SpoolMixin:
             raise HomeAssistantError(tr(self.hass, "Spoolman ist nicht eingerichtet.", "Spoolman is not set up."))
         if archived and (head := self._spool_head(spool_id)) is not None:
             raise HomeAssistantError(tr(
-                self.hass, f"Spule {spool_id} steckt in Kopf {head + 1} – erst die Zuordnung lösen.",
-                f"Spool {spool_id} is in head {head + 1} – release it there first."))
+                self.hass, "Spule {spool_id} steckt in Kopf {head} – erst die Zuordnung lösen.",
+                "Spool {spool_id} is in head {head} – release it there first.", spool_id=spool_id, head=head + 1))
         try:
             await mgr.client.set_archived(spool_id, archived)
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Spoolman lehnt ab: {err}", f"Spoolman refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Spoolman lehnt ab: {err}", "Spoolman refused: {err}", err=err)) from err
         _LOGGER.info("Spoolman: spool %s %s", spool_id, "archived" if archived else "restored")
         await self._spools_changed()
         return {"spool_id": spool_id, "archived": archived}
@@ -464,12 +464,12 @@ class SpoolMixin:
             raise HomeAssistantError(tr(self.hass, "Spoolman ist nicht eingerichtet.", "Spoolman is not set up."))
         if (head := self._spool_head(spool_id)) is not None:
             raise HomeAssistantError(tr(
-                self.hass, f"Spule {spool_id} steckt in Kopf {head + 1} – erst die Zuordnung lösen.",
-                f"Spool {spool_id} is in head {head + 1} – release it there first."))
+                self.hass, "Spule {spool_id} steckt in Kopf {head} – erst die Zuordnung lösen.",
+                "Spool {spool_id} is in head {head} – release it there first.", spool_id=spool_id, head=head + 1))
         try:
             await mgr.client.delete_spool(spool_id)
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Spoolman lehnt ab: {err}", f"Spoolman refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Spoolman lehnt ab: {err}", "Spoolman refused: {err}", err=err)) from err
         dropped = [q for q in mgr.queue if q.get("spool_id") == spool_id]
         for item in dropped:
             mgr.queue.remove(item)
@@ -527,7 +527,7 @@ class SpoolMixin:
             if body:
                 await client.update("spool", spool_id, body)
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Spoolman lehnt ab: {err}", f"Spoolman refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Spoolman lehnt ab: {err}", "Spoolman refused: {err}", err=err)) from err
         _LOGGER.info("Spoolman: spool %s updated (%s), filament %s (%s)", spool_id, sorted(body), fil.get("id"),
                      sorted(fil_body))
         await self._spools_changed()
@@ -585,8 +585,8 @@ class SpoolMixin:
             if filament_id is not None:
                 fil = next((f for f in filaments if f.get("id") == filament_id), None)
                 if fil is None:
-                    raise HomeAssistantError(tr(self.hass, f"Filament {filament_id} gibt es in Spoolman nicht.",
-                                                f"Filament {filament_id} does not exist in Spoolman."))
+                    raise HomeAssistantError(tr(self.hass, "Filament {filament_id} gibt es in Spoolman nicht.",
+                                                "Filament {filament_id} does not exist in Spoolman.", filament_id=filament_id))
                 fil_id, vendor_id = filament_id, (fil.get("vendor") or {}).get("id")
             elif external_id:
                 await mgr.catalog.external(client)
@@ -639,7 +639,7 @@ class SpoolMixin:
                 spool_body["extra"] = encode_extra(extra["extra"])
             spool = await client.create("spool", spool_body)
         except MoonrakerError as err:
-            raise HomeAssistantError(tr(self.hass, f"Spoolman lehnt ab: {err}", f"Spoolman refused: {err}")) from err
+            raise HomeAssistantError(tr(self.hass, "Spoolman lehnt ab: {err}", "Spoolman refused: {err}", err=err)) from err
         _LOGGER.info("Spoolman: spool %s created (%s %s %s, filament %s%s)", spool["id"], vendor, material,
                      name, fil_id, " new" if new_filament else "")
         mgr.force()
