@@ -10,7 +10,9 @@ import { LANG, tr } from "../i18n.js";
  */
 const PAUSE_REASONS = [
   [["dirty bed", "clean_bed", "clean bed", "foreign"], "Fremdkörper auf dem Bett"],
-  [["spaghetti"], "Spaghetti erkannt"],
+  [["spaghetti", "noodle"], "Spaghetti erkannt"],
+  [["dirty nozzle"], "Verschmutzte Düse erkannt"],
+  [["wraphead"], "Filament um den Druckkopf gewickelt"],
   [["residue"], "Rückstände im Druck"],
   [["runout", "run out"], "Filament leer"],
   [["tangle"], "Filament verheddert"],

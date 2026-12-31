@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "De slicertijd is aangepast met ×{f} (hoe nauwkeurig deze printer tot nu toe was).",
   "Endzeit (Warteschlange)": "Eindtijd (wachtrij)",
   "Spaghetti erkannt": "Spaghetti gedetecteerd",
+  "Verschmutzte Düse erkannt": "Vuile nozzle gedetecteerd",
+  "Filament um den Druckkopf gewickelt": "Filament om de printkop gewikkeld",
   "Filament leer": "Filament op",
   "Filament verheddert": "Filament in de knoop",
   "Druckplatte prüfen": "Controleer de printplaat",

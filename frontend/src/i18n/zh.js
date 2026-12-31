@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "切片时间已按 ×{f} 调整（该打印机迄今的准确度）。",
   "Endzeit (Warteschlange)": "结束时间（队列）",
   "Spaghetti erkannt": "检测到炒面",
+  "Verschmutzte Düse erkannt": "检测到喷嘴脏污",
+  "Filament um den Druckkopf gewickelt": "耗材缠绕在打印头上",
   "Filament leer": "耗材用完",
   "Filament verheddert": "耗材缠绕",
   "Druckplatte prüfen": "检查打印板",

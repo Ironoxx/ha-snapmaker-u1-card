@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "El tiempo del slicer se ajusta ×{f} (lo preciso que ha sido esta impresora hasta ahora).",
   "Endzeit (Warteschlange)": "Hora de fin (cola)",
   "Spaghetti erkannt": "Spaghetti detectado",
+  "Verschmutzte Düse erkannt": "Boquilla sucia detectada",
+  "Filament um den Druckkopf gewickelt": "Filamento enrollado en el cabezal",
   "Filament leer": "Se acabó el filamento",
   "Filament verheddert": "Filamento enredado",
   "Druckplatte prüfen": "Revisa la placa de impresión",

@@ -41,7 +41,7 @@ from ..const import (
     maint_guide_url,
 )
 from ..errors import error_text
-from ..i18n import tr
+from ..i18n import lang_code, tr
 from ..images import signed
 from ..jobs import (
     is_pause_copy,
@@ -281,7 +281,11 @@ class NotifyMixin:
         if actions:
             data["actions"] = actions
         if event in ("error", "paused") and self._errors:
-            message = f"{error_text(self._errors[0], self.hass.config.language)}\n{message}"
+            err = self._errors[0]
+            text = error_text(err, lang)
+            if reason and err["text"][lang_code(lang)] == reason:
+                text = err["hint"].get(lang_code(lang), "")  # 2.7.2: the title already says it
+            message = f"{text}\n{message}" if text else message
         # 2.5.2: every event notification is delivered at once. Without priority high /
         # ttl 0, Android (FCM) holds normal messages back in Doze until the phone is
         # picked up or HA is opened. 2.7.1: the live progress (progress.py) does the same.

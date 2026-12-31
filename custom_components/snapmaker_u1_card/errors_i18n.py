@@ -95,6 +95,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Restos en la cama detectados",
         "Clear the bed.": "Despeja la cama.",
         "Dirty nozzle detected": "Boquilla sucia detectada",
+        "Filament wrapped around the print head": "Filamento enrollado en el cabezal",
+        "Check and clean the print head.": "Revisa y limpia el cabezal.",
         "Clean the nozzle.": "Limpia la boquilla.",
     },
     "fr": {
@@ -181,6 +183,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Résidus sur le plateau détectés",
         "Clear the bed.": "Dégagez le plateau.",
         "Dirty nozzle detected": "Buse sale détectée",
+        "Filament wrapped around the print head": "Filament enroulé autour de la tête",
+        "Check and clean the print head.": "Vérifiez et nettoyez la tête.",
         "Clean the nozzle.": "Nettoyez la buse.",
     },
     "it": {
@@ -267,6 +271,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Residui sul piano rilevati",
         "Clear the bed.": "Libera il piano.",
         "Dirty nozzle detected": "Ugello sporco rilevato",
+        "Filament wrapped around the print head": "Filamento avvolto attorno alla testina",
+        "Check and clean the print head.": "Controlla e pulisci la testina.",
         "Clean the nozzle.": "Pulisci l'ugello.",
     },
     "nl": {
@@ -353,6 +359,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Resten op het bed gedetecteerd",
         "Clear the bed.": "Maak het bed vrij.",
         "Dirty nozzle detected": "Vuile nozzle gedetecteerd",
+        "Filament wrapped around the print head": "Filament om de printkop gewikkeld",
+        "Check and clean the print head.": "Controleer en reinig de printkop.",
         "Clean the nozzle.": "Reinig de nozzle.",
     },
     "pt": {
@@ -439,6 +447,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Resíduos na mesa detetados",
         "Clear the bed.": "Limpe a mesa.",
         "Dirty nozzle detected": "Bico sujo detetado",
+        "Filament wrapped around the print head": "Filamento enrolado na cabeça de impressão",
+        "Check and clean the print head.": "Verifica e limpa a cabeça de impressão.",
         "Clean the nozzle.": "Limpe o bico.",
     },
     "tr": {
@@ -525,6 +535,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "Tablada kalıntı algılandı",
         "Clear the bed.": "Tablayı boşaltın.",
         "Dirty nozzle detected": "Kirli nozul algılandı",
+        "Filament wrapped around the print head": "Filament baskı kafasına dolandı",
+        "Check and clean the print head.": "Baskı kafasını kontrol edip temizleyin.",
         "Clean the nozzle.": "Nozulu temizleyin.",
     },
     "zh": {
@@ -609,6 +621,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "Residue on the bed detected": "检测到热床上有残留物",
         "Clear the bed.": "清理热床。",
         "Dirty nozzle detected": "检测到喷嘴脏污",
+        "Filament wrapped around the print head": "耗材缠绕在打印头上",
+        "Check and clean the print head.": "检查并清洁打印头。",
         "Clean the nozzle.": "清洁喷嘴。",
     },
 }

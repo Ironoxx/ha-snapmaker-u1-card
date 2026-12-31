@@ -119,6 +119,9 @@ CATALOG: dict[tuple[int, int], tuple[str, str, str, str]] = {
                "Druckbett räumen.", "Clear the bed."),
     (532, 4): ("Verschmutzte Düse erkannt", "Dirty nozzle detected",
                "Düse reinigen.", "Clean the nozzle."),
+    # 2.7.2: "detected wraphead" – the print came loose and wound itself around the head
+    (532, 5): ("Filament um den Druckkopf gewickelt", "Filament wrapped around the print head",
+               "Druckkopf prüfen und reinigen.", "Check and clean the print head."),
 }
 
 
@@ -164,15 +167,21 @@ def describe_error(raw: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def collect_errors(status: dict[str, Any]) -> list[dict[str, Any]]:
-    """Open exceptions from exception_manager plus the print exception, without duplicates."""
+def collect_errors(status: dict[str, Any], stale: bool = False) -> list[dict[str, Any]]:
+    """Open exceptions from exception_manager plus the print exception, without duplicates.
+
+    2.7.2 (#51): the print exception counts while paused too. When the camera, the filament
+    sensor or the tangle detection pauses a print, the firmware names the reason only there
+    (exception_manager reports it once and is empty again). ``stale``: it was already there
+    long before the pause, so it does not explain it.
+    """
     raw: list[dict[str, Any]] = []
     em = status.get("exception_manager") or {}
     if isinstance(em.get("exceptions"), list):
         raw += [e for e in em["exceptions"] if isinstance(e, dict)]
     stats = status.get("print_stats") or {}
     exc = stats.get("exception")
-    if isinstance(exc, dict) and stats.get("state") == "error":
+    if isinstance(exc, dict) and (stats.get("state") == "error" or (stats.get("state") == "paused" and not stale)):
         raw.append(exc)
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -181,7 +190,7 @@ def collect_errors(status: dict[str, Any]) -> list[dict[str, Any]]:
         if info is None or info["key"] in seen:
             continue
         # Firmware placeholder for "no exception" (code 0 without text)
-        if info["id"] == 522 and info["code"] == 0 and not info["message"]:
+        if info["id"] == 522 and info["code"] == 0 and (not info["message"] or stats.get("state") == "paused"):
             continue
         seen.add(info["key"])
         out.append(info)

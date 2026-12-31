@@ -48,6 +48,10 @@ from .helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# 2.7.2: an exception this much older than the pause is not its reason (finishing the running
+# moves and parking the head takes a while after the firmware has set it)
+PAUSE_EXCEPTION_S = 120
 PREVIEW_KEEP = 3
 
 # 2.7: phases of the start sequence (machine_state.action) the planner counts separately
@@ -175,6 +179,34 @@ class PrintMonitorMixin:
         return {"file": fils, "map_table": list(active.get("map_table") or data.map_table or [])}
 
     # ── Printer messages in plain language ─────────────────────────────────
+    def _stale_exception(self, stats: dict[str, Any]) -> bool:
+        """2.7.2 (#51): is print_stats.exception older than the pause, i.e. not its reason?
+
+        The firmware sets it a moment before it pauses and clears it on resume. One that was
+        there long before (a warning while printing) says nothing about a pause by hand.
+        """
+        now = time.monotonic()
+        exc = stats.get("exception")
+        key = (exc.get("id"), exc.get("index"), exc.get("code")) if isinstance(exc, dict) and exc else None
+        if key != self._exc_seen[0]:
+            self._exc_seen = (key, now)
+        if stats.get("state") != "paused":
+            self._paused_at = None
+            return False
+        if self._paused_at is None:
+            self._paused_at = now
+        return key is not None and self._paused_at - self._exc_seen[1] > PAUSE_EXCEPTION_S
+
+    def _pause_message(self, stats: dict[str, Any], print_state: str | None) -> str | None:
+        """print_stats.message; while paused without one, the text of the exception (#51)."""
+        message = str(stats.get("message") or "").strip()
+        if message or print_state != "paused" or self._stale_exception(stats):
+            return message or None
+        exc = stats.get("exception")
+        if not isinstance(exc, dict) or (exc.get("id") == 522 and not exc.get("code")):
+            return None  # 522/0: the firmware's "no exception"
+        return str(exc.get("message") or "").strip() or None
+
     def _update_errors(self, errors: list[dict[str, Any]]) -> None:
         """Translate open firmware exceptions and remember them for the card."""
         keys = {e["key"] for e in errors}
@@ -184,8 +216,13 @@ class PrintMonitorMixin:
         if self._new_errors:
             # 2.3: history for the system tab (texts without hints, kept small)
             now = dt_util.utcnow().isoformat(timespec="seconds")
+            # 2.7.2: once per event – exception_manager reports it, a moment later print_stats has it
+            mono = time.monotonic()
+            fresh = [e for e in self._new_errors
+                     if mono - self._error_logged.get(e["key"], -PAUSE_EXCEPTION_S) >= PAUSE_EXCEPTION_S]
+            self._error_logged.update({e["key"]: mono for e in self._new_errors})
             self.error_log = [{"time": now, "key": e["key"], "level": e["level"], "message": e["message"],
-                               "known": e["known"], "text": e["text"]} for e in self._new_errors] + self.error_log
+                               "known": e["known"], "text": e["text"]} for e in fresh] + self.error_log
             self.error_log = self.error_log[:ERROR_LOG_MAX]
             self._save()
         self._errors, self._error_keys = errors, keys

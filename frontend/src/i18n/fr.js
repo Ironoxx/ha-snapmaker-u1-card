@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "La durée du slicer est ajustée ×{f} (la précision de cette imprimante jusqu'ici).",
   "Endzeit (Warteschlange)": "Heure de fin (file d'attente)",
   "Spaghetti erkannt": "Spaghetti détecté",
+  "Verschmutzte Düse erkannt": "Buse sale détectée",
+  "Filament um den Druckkopf gewickelt": "Filament enroulé autour de la tête",
   "Filament leer": "Plus de filament",
   "Filament verheddert": "Filament emmêlé",
   "Druckplatte prüfen": "Vérifiez le plateau",

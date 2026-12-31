@@ -149,6 +149,10 @@ assert.ok(R().querySelector(".overlay"), "Pausen-Overlay");
   states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message = "e0_filament runout";
   card.hass = hass();
   assert.strictEqual(reason(), "Filament leer", "Grund der Integration");
+  // 2.7.2 (#51): the firmware's word for spaghetti
+  states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message = "detected noodle";
+  card.hass = hass();
+  assert.strictEqual(reason(), "Spaghetti erkannt", "noodle");
   delete states["sensor.snapmaker_u1_card_filaments"].attributes.pause_message;
   states[`sensor.${P}_current_print_message`].state = "";
   card.hass = hass();

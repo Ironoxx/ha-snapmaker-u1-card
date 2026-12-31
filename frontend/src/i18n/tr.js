@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "Dilimleyici süresi ×{f} ile düzeltildi (bu yazıcının şimdiye kadarki doğruluğu).",
   "Endzeit (Warteschlange)": "Bitiş zamanı (kuyruk)",
   "Spaghetti erkannt": "Spagetti algılandı",
+  "Verschmutzte Düse erkannt": "Kirli nozul algılandı",
+  "Filament um den Druckkopf gewickelt": "Filament baskı kafasına dolandı",
   "Filament leer": "Filament bitti",
   "Filament verheddert": "Filament dolaştı",
   "Druckplatte prüfen": "Baskı plakasını kontrol edin",

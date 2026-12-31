@@ -180,6 +180,10 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
         self._force_stats = True
         self._print_hours: float | None = None
         self._errors: list[dict[str, Any]] = []
+        # 2.7.2 (#51): print_stats.exception and when it (and the pause) was first seen
+        self._exc_seen: tuple[Any, float] = (None, 0.0)
+        self._paused_at: float | None = None
+        self._error_logged: dict[str, float] = {}
         self._error_keys: set[str] = set()
         self._starting = False
         self._cpu_count: int | None = None
@@ -776,9 +780,10 @@ class U1Coordinator(MachineMixin, ProgressNotifyMixin, SpoolMixin, PrintMonitorM
             self._save()
         elif active:
             self._save_periodic()
-        errors = collect_errors(status)
+        errors = collect_errors(status, stale=self._stale_exception(stats))
         self._update_errors(errors)
-        paused = self._notify_transition(print_state, stats.get("filename"), stats.get("message"))
+        paused = self._notify_transition(print_state, stats.get("filename"),
+                                         self._pause_message(stats, print_state))
         self._alert_new(errors, print_state, skip=paused)
         vsd = status.get("virtual_sdcard") or {}
         self._print_events(stats, vsd)

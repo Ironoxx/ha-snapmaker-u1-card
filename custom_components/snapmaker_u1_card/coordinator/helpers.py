@@ -156,7 +156,10 @@ NAME_MAX = 40
 # Snapmaker writes e.g. "detected dirty bed" after the bed check at the print start.
 PAUSE_REASONS = (
     (("dirty bed", "clean_bed", "clean bed", "foreign"), "Fremdkörper auf dem Bett", "Foreign object on the bed"),
-    (("spaghetti",), "Spaghetti erkannt", "Spaghetti detected"),
+    # 2.7.2 (#51): the firmware calls it "noodle"
+    (("spaghetti", "noodle"), "Spaghetti erkannt", "Spaghetti detected"),
+    (("dirty nozzle",), "Verschmutzte Düse erkannt", "Dirty nozzle detected"),
+    (("wraphead",), "Filament um den Druckkopf gewickelt", "Filament wrapped around the print head"),
     (("residue",), "Rückstände im Druck", "Residue in the print"),
     (("runout", "run out"), "Filament leer", "Filament ran out"),
     (("tangle",), "Filament verheddert", "Filament tangled"),

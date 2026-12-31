@@ -629,6 +629,8 @@ export default {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "Il tempo dello slicer è corretto ×{f} (quanto è stata precisa finora questa stampante).",
   "Endzeit (Warteschlange)": "Ora di fine (coda)",
   "Spaghetti erkannt": "Spaghetti rilevato",
+  "Verschmutzte Düse erkannt": "Ugello sporco rilevato",
+  "Filament um den Druckkopf gewickelt": "Filamento avvolto attorno alla testina",
   "Filament leer": "Filamento esaurito",
   "Filament verheddert": "Filamento aggrovigliato",
   "Druckplatte prüfen": "Controlla il piatto di stampa",

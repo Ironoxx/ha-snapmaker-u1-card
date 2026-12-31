@@ -848,3 +848,72 @@ async def test_pause_reason_stale_and_late(hass: HomeAssistant, mock_client, not
     _status(mock_client, "printing", "a.gcode", message="e0_filament runout")
     await _refresh(hass, entry)
     assert coord.pause_msg is None
+
+
+NOODLE = {"id": 532, "index": 0, "code": 2, "message": "detected noodle", "level": 2}
+
+
+async def test_pause_reason_from_exception(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7.2 (#51): AI detection, runout and tangle name the reason only in print_stats.exception."""
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"], notify_events=["paused", "alert"])
+    hass.config.language = "de"
+    coord = entry.runtime_data
+    st = _status(mock_client, "printing", "a.gcode", message="", exception={})
+    await _refresh(hass, entry)
+    logged = len(coord.error_log)
+    # seen shortly before the pause (still "printing"), reported once by exception_manager
+    st["exception_manager"] = {"exceptions": [NOODLE]}
+    _status(mock_client, "printing", "a.gcode", message="", exception=NOODLE)
+    await _refresh(hass, entry)
+    st["exception_manager"] = {"exceptions": []}
+    await _refresh(hass, entry)
+    notifications.clear()
+    _status(mock_client, "paused", "a.gcode", message="", exception=NOODLE)
+    await _refresh(hass, entry)
+    sent = [n.data for n in notifications]
+    assert [n["title"] for n in sent] == ["Druck pausiert: Spaghetti erkannt"]
+    assert sent[0]["message"].startswith("Druck prüfen."), "hint only, the title has the reason"
+    assert [e["text"]["en"] for e in coord.data.errors] == ["Spaghetti detected"]
+    assert coord.pause_msg == "detected noodle"
+    assert len(coord.error_log) == logged + 1, "one event, one entry"
+    # resumed: the firmware clears it
+    _status(mock_client, "printing", "a.gcode", message="", exception={})
+    await _refresh(hass, entry)
+    assert coord.pause_msg is None and coord.data.errors == []
+    for exc, title in (
+        ({"id": 523, "index": 1, "code": 38, "message": "detect filament tangled!", "level": 2}, "Filament verheddert"),
+        ({"id": 523, "index": 0, "code": 0, "message": "e0_filament runout", "level": 2}, "Filament leer"),
+        ({**NOODLE, "code": 5, "message": "detected wraphead"}, "Filament um den Druckkopf gewickelt"),
+    ):
+        _status(mock_client, "printing", "a.gcode", message="", exception={})
+        await _refresh(hass, entry)
+        notifications.clear()
+        _status(mock_client, "paused", "a.gcode", message="", exception=exc)
+        await _refresh(hass, entry)
+        assert [n.data["title"] for n in notifications] == [f"Druck pausiert: {title}"]
+
+
+async def test_old_exception_is_no_pause_reason(hass: HomeAssistant, mock_client, notifications) -> None:
+    """2.7.2: a warning from long before, or the firmware's placeholder, does not explain a pause by hand."""
+    from custom_components.snapmaker_u1_card.coordinator import monitor
+    entry = await _setup(hass, notify_targets=["notify.mobile_app_handy"], notify_events=["paused"])
+    hass.config.language = "de"
+    coord = entry.runtime_data
+    clock = [1000.0]
+    with patch.object(monitor.time, "monotonic", lambda: clock[0]):
+        _status(mock_client, "printing", "a.gcode", exception={**NOODLE, "code": 3, "message": "detected residue"})
+        await _refresh(hass, entry)
+        clock[0] += monitor.PAUSE_EXCEPTION_S + 1
+        _status(mock_client, "paused", "a.gcode", exception={**NOODLE, "code": 3, "message": "detected residue"})
+        for _ in range(2):
+            await _refresh(hass, entry)
+            assert coord.pause_msg is None and coord.data.errors == []
+            clock[0] += 500
+        _status(mock_client, "printing", "a.gcode", exception={})
+        await _refresh(hass, entry)
+        _status(mock_client, "paused", "a.gcode",
+                exception={"id": 522, "index": 0, "code": 0, "message": "class CodedException", "level": 3})
+        await _refresh(hass, entry)
+        assert coord.pause_msg is None and coord.data.errors == []
+    titles = [n.data["title"] for n in notifications if "pausiert" in n.data.get("title", "")]
+    assert titles == ["Snapmaker U1: Druck pausiert"] * 2

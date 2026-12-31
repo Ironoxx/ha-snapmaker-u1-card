@@ -671,6 +671,8 @@ export const EN = {
   "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "The slicer time is adjusted by ×{f} (how accurate this printer has been so far).",
   "Endzeit (Warteschlange)": "End time (queue)",
   "Spaghetti erkannt": "Spaghetti detected",
+  "Verschmutzte Düse erkannt": "Dirty nozzle detected",
+  "Filament um den Druckkopf gewickelt": "Filament wrapped around the print head",
   "Filament leer": "Filament ran out",
   "Filament verheddert": "Filament tangled",
   "Druckplatte prüfen": "Check the build plate",

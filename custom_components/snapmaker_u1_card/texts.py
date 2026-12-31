@@ -49,6 +49,10 @@ TEXTS: dict[str, tuple[str, str, str, str, str, str, str]] = {
                                   "Vreemd voorwerp op het bed", "Objeto estranho na mesa", "Tablada yabancı cisim", "热床上有异物"),
     "Spaghetti detected": ("Espagueti detectado", "Spaghettis détectés", "Spaghetti rilevati", "Spaghetti gedetecteerd",
                            "Esparguete detetado", "Spagetti algılandı", "检测到炒面"),
+    "Dirty nozzle detected": (
+        "Boquilla sucia detectada", "Buse sale détectée", "Ugello sporco rilevato", "Vuile nozzle gedetecteerd", "Bico sujo detetado", "Kirli nozul algılandı", "检测到喷嘴脏污"),
+    "Filament wrapped around the print head": (
+        "Filamento enrollado en el cabezal", "Filament enroulé autour de la tête", "Filamento avvolto attorno alla testina", "Filament om de printkop gewikkeld", "Filamento enrolado na cabeça de impressão", "Filament baskı kafasına dolandı", "耗材缠绕在打印头上"),
     "Residue in the print": ("Residuos en la impresión", "Résidus dans l'impression", "Residui nella stampa",
                              "Resten in de print", "Resíduos na impressão", "Baskıda kalıntı", "打印件上有残留物"),
     "Filament ran out": ("Se acabó el filamento", "Plus de filament", "Filamento esaurito", "Filament op",

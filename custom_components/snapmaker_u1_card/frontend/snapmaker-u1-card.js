@@ -3,7 +3,7 @@
   // frontend/src/const.js
   var DOMAIN = "snapmaker_u1_card";
   var CARD_URL_BASE = `/${DOMAIN}/card`;
-  var CARD_VERSION = "2.7.1";
+  var CARD_VERSION = "2.7.2";
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var SUFFIX = ["", "1", "2", "3"];
   var SECTIONS = [
@@ -73,13 +73,13 @@
 
   // frontend/src/i18n-files.gen.js
   var LANG_FILES = {
-    "es": "es.acbdc227.json",
-    "fr": "fr.bcda49c2.json",
-    "it": "it.b6d8e303.json",
-    "nl": "nl.ca4e1f60.json",
-    "pt": "pt.477a629a.json",
-    "tr": "tr.64900434.json",
-    "zh": "zh.2e8db4d3.json"
+    "es": "es.24046160.json",
+    "fr": "fr.d320c6e4.json",
+    "it": "it.37f22917.json",
+    "nl": "nl.e7675a76.json",
+    "pt": "pt.deaf7a23.json",
+    "tr": "tr.a7e96d50.json",
+    "zh": "zh.9c39d839.json"
   };
 
   // frontend/src/i18n.js
@@ -761,6 +761,8 @@
     "Die Slicer-Zeit ist mit ×{f} angepasst (wie genau dieser Drucker bisher war).": "The slicer time is adjusted by ×{f} (how accurate this printer has been so far).",
     "Endzeit (Warteschlange)": "End time (queue)",
     "Spaghetti erkannt": "Spaghetti detected",
+    "Verschmutzte Düse erkannt": "Dirty nozzle detected",
+    "Filament um den Druckkopf gewickelt": "Filament wrapped around the print head",
     "Filament leer": "Filament ran out",
     "Filament verheddert": "Filament tangled",
     "Druckplatte prüfen": "Check the build plate",
@@ -1570,7 +1572,9 @@
   // frontend/src/card/state.js
   var PAUSE_REASONS = [
     [["dirty bed", "clean_bed", "clean bed", "foreign"], "Fremdkörper auf dem Bett"],
-    [["spaghetti"], "Spaghetti erkannt"],
+    [["spaghetti", "noodle"], "Spaghetti erkannt"],
+    [["dirty nozzle"], "Verschmutzte Düse erkannt"],
+    [["wraphead"], "Filament um den Druckkopf gewickelt"],
     [["residue"], "Rückstände im Druck"],
     [["runout", "run out"], "Filament leer"],
     [["tangle"], "Filament verheddert"],
