@@ -229,6 +229,13 @@ async def test_energy_price_sources(hass: HomeAssistant, mock_client, notificati
     assert energy_dashboard_price(prefs, hass.states) == (0.25, "fixed")
     assert energy_dashboard_price({"energy_sources": []}, hass.states) == (None, None)
     assert energy_dashboard_price(None, hass.states) == (None, None)
+    # Home Assistant 2027.1: "sources", the grid is an electricity meter; a gas meter is not
+    prefs_2027 = {"sources": [
+        {"resource": "gas", "type": "meter", "stat_energy_from": "g", "number_energy_price": 1.5},
+        {"resource": "electricity", "type": "meter", "stat_energy_from": "a",
+         "entity_energy_price": "sensor.tarif", "number_energy_price": None},
+    ]}
+    assert energy_dashboard_price(prefs_2027, hass.states) == (0.315, "sensor.tarif")
 
     class Manager:
         data = prefs

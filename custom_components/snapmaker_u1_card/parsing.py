@@ -853,12 +853,15 @@ def energy_dashboard_price(prefs: Any, states: Any) -> tuple[float | None, str |
 
     The first grid import (flow_from) with a price entity or a fixed price is
     used; ``states`` is ``hass.states``. Newer schemas without flow_from are
-    read the same way from the grid source itself.
+    read the same way from the grid source itself. Since Home Assistant 2027.1
+    the sources are under ``sources`` and a grid is an electricity meter.
     """
     if not isinstance(prefs, dict):
         return None, None
-    for src in prefs.get("energy_sources") or []:
-        if not isinstance(src, dict) or src.get("type") != "grid":
+    for src in prefs.get("sources") or prefs.get("energy_sources") or []:
+        if not isinstance(src, dict):
+            continue
+        if src.get("type") != "grid" and (src.get("resource"), src.get("type")) != ("electricity", "meter"):
             continue
         for flow in src.get("flow_from") or [src]:
             entity = flow.get("entity_energy_price")
