@@ -230,6 +230,20 @@ async def test_energy_price_sources(hass: HomeAssistant, mock_client, notificati
     assert energy_dashboard_price({"energy_sources": []}, hass.states) == (None, None)
     assert energy_dashboard_price(None, hass.states) == (None, None)
 
+    # 2.7.3 (#52): Home Assistant 2027.1 – other keys, and not every meter is the grid
+    def new(entity, number) -> dict:
+        return {"devices": [], "sources": [
+            {"resource": "gas", "type": "meter", "stat_energy_from": "g", "number_energy_price": 1.5},
+            {"resource": "electricity", "type": "production", "stat_energy_from": "x"},
+            {"resource": "electricity", "type": "home", "stat_energy_to": "h"},
+            {"resource": "electricity", "type": "meter", "stat_energy_from": "a",
+             "entity_energy_price": entity, "number_energy_price": number},
+        ]}
+    assert energy_dashboard_price(new("sensor.tarif", None), hass.states) == (0.315, "sensor.tarif")
+    assert energy_dashboard_price(new(None, 0.25), hass.states) == (0.25, "fixed")
+    assert energy_dashboard_price({"sources": new(None, 0.25)["sources"][:3]}, hass.states) == (None, None)
+    assert energy_dashboard_price({"sources": []}, hass.states) == (None, None)
+
     class Manager:
         data = prefs
     hass.config_entries.async_update_entry(entry, options={**entry.options, "energy_price_fixed": None})
@@ -237,3 +251,17 @@ async def test_energy_price_sources(hass: HomeAssistant, mock_client, notificati
     coord = entry.runtime_data
     coord._energy_manager = Manager()
     assert coord.energy_price_source == (0.25, "energy:fixed")
+
+
+def test_energy_price_after_real_migration(hass: HomeAssistant) -> None:
+    """2.7.3 (#52): the settings as Home Assistant 2027.1 itself converts them."""
+    data = pytest.importorskip("homeassistant.components.energy.data")
+    if not hasattr(data, "source_from_legacy"):
+        pytest.skip("before Home Assistant 2027.1")
+    from custom_components.snapmaker_u1_card.parsing import energy_dashboard_price
+
+    old = [{"type": "gas", "stat_energy_from": "g", "entity_energy_price": None, "number_energy_price": 1.5},
+           {"type": "solar", "stat_energy_from": "x"},
+           {"type": "grid", "stat_energy_from": "a", "entity_energy_price": None, "number_energy_price": 0.25}]
+    assert energy_dashboard_price({"energy_sources": old}, hass.states) == (0.25, "fixed")
+    assert energy_dashboard_price({"sources": [data.source_from_legacy(s) for s in old]}, hass.states) == (0.25, "fixed")

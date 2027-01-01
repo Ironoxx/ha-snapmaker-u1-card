@@ -4,6 +4,146 @@ Each `## x.y.z` section becomes the text of the GitHub release, which HACS shows
 in the update dialog. Newest first. After updating: restart Home Assistant and
 reload the dashboard (the card shows a hint if the browser still has the old one).
 
+## 2.7.3
+
+Bugfix release for 2.7 – everything from 2.7.2, 2.7.1 and 2.7.0 is below.
+
+**Fixed in 2.7.3**
+- **Electricity price with Home Assistant 2027.1** (#52, thanks Rustam751 for finding it): Home Assistant 2027.1 stores the settings of the energy dashboard in a new form, so the card no longer found the price in them and the energy cost of a print stayed empty. Both forms are read now. Only affected if neither a price entity nor a fixed price is set in the card's settings.
+- All tests also pass on the beta of Home Assistant 2027.1.
+
+**Fixed in 2.7.2**
+- **Reason for a pause was missing** (#51, thanks dodgepong): when the AI detection paused a print for spaghetti, Home Assistant only said "paused". The firmware names the reason in a place that was only read for errors. It now shows in the card, the notification and the printer messages. Filament runout and tangle pauses use the same way and are covered too.
+- **New printer message**: "Filament wrapped around the print head", which the camera can detect as well, in all nine languages.
+
+**New and fixed in 2.7.1**
+- **Progress notification lagged behind** (Android): the updates at 80 and 90 % were sent on time, but the phone could hold them back while idle. They now go out with high priority, still silent, plus one more at 95 %.
+- **Discord, Telegram and other services as notification targets** (#47, thanks Arighaii): everything with a notify entity can be picked in the settings (Discord: Home Assistant 2026.12 or newer). Discord and Telegram also get the picture. No buttons there. Built from Home Assistant's source code and not tried with real accounts yet – feedback is welcome.
+- **All texts in all nine languages**: notifications, self test, calendar, to-do lists and error messages now also come in Spanish, French, Italian, Dutch, Portuguese, Turkish and Simplified Chinese instead of English. Chinese is new for settings, entities, actions, printer messages and Assist. Corrections from native speakers are welcome.
+- **Fewer database entries** (#49, thanks dr-apple): the nozzle, bed, chamber and CPU temperature sensors no longer write every wobble. From 0.5 °C on at once, smaller changes at most every 30 s. The card stays exact and live. How to exclude the *Printer values* sensor from the recorder is in the troubleshooting guide.
+
+**2.7.0**
+
+Load or unload several heads in one go, scan spool labels, plan a print by its end time, notifications in the browser and with the reason for a pause, bed mesh measurements to download, and support for Bespok3d next to paxx12. New options are off by default and nothing polls the printer more often. Includes the security fix of 2.6.2. Tested with Home Assistant 2026.2, 2026.10 and 2026.12.
+
+🎉 **Thank you for 2026!** To everyone who uses the card, tests, reports bugs, sends ideas, translates, contributes or buys a coffee. Here's to many successful prints in 2027! For 2.7 special thanks to bggsolar (#43), svenvdmeer (#44) and dshokouhi (#41).
+
+**Note when updating**
+- **G-code only for administrators**: the action `send_gcode` needs an administrator, and the console in the card is hidden for other users. Automations keep working.
+- **TPU is no longer offered for unloading**: the printer cannot unload soft filament (TPU, PVA, PEBA) automatically. Loading works as before.
+- Coming from 2.6.1 or older: image addresses copied from an attribute into your own cards stop working within two days at the latest – read them from the attribute with a template instead (see 2.6.2).
+
+**Loading and unloading**
+- **Several heads in one go**: *Load* and *Unload* above the heads open a list of all four heads, like on the printer's display. What works now is preselected, the rest is greyed with the reason. The next head already heats up while the current one is done. Progress per head, *Stop after this head*, and it goes on if you close the dialog. If something goes wrong at a head, the remaining ones are not touched. Not during a print. Service `filament`: `heads: [1, 3]` and `action: stop`.
+- **"Unloading did not work" although it did**: the end of the filament stays at the sensor in the head until you pull it out. Now the printer's own result counts.
+- **Loading was greyed** although the filament was only inserted, or unloaded and not pulled out yet.
+
+**Spoolman**
+- **Scan a spool label** (#43, idea and concept by bggsolar): *Scan spool* on each head and in the *Spoolman* tab opens the scanner of the Home Assistant app and puts the spool in the head. The card asks first if the head already has a spool, the spool is in another head, a print is running, the head is empty or its RFID tag reports another material. Cards have no official access to the scanner; choosing from the list always works.
+- **Spool chosen during a print** (#43): the printer gets its material and colour after the print, if the spool is still assigned to that head. With SpoolLink nothing changes.
+
+**Planning**
+- **By end time** (print dialog, queue): *Done at approx.* – the start is the end minus the slicer time × this printer's speed factor plus the start sequence (bed leveling, flow calibration per head used), learned from your last prints. The time is approximate.
+
+**Notifications**
+- **In the browser** (Home Assistant 2026.12 or newer): browsers registered with the **HTML5** integration can be picked as targets, with camera image and buttons, also with the dashboard closed.
+- **Why it paused**: e.g. *Print paused: Foreign object on the bed*, spaghetti, filament ran out. Also in the pause overlay of the camera image and in the event entity (`reason`, `reason_text`).
+- **Figures in the camera image** (option): progress, layer, remaining time and end, active head, bed and next pause in a band at the bottom.
+- **Progress more often at home** (option): every percent, at most once a minute, outside the daily budget – for phones connected to Home Assistant directly.
+- **Printer symbol** in the Android status bar and the print's name in the title (thanks to dshokouhi, #41).
+- **Progress notification that stayed after the print and counted up**: at the end it is now replaced by a plain one that disappears after a few seconds.
+
+**Bed mesh**
+- **With date and time**: every new measurement is noted (the last 20) with its spread, download as **CSV** (one row per point) or **JSON**. New attributes `measured_at`, `history`.
+
+**Bespok3d**
+- **Touchscreen in the card** (#44) with the plugin *Remote Screen*.
+- **Spoolman plugin**: the spool per head comes from the printer, as with SpoolLink, and the usage is not booked on a second spool as well.
+- **Chamber heater**: the limits come from the printer's configuration (Panda Breath: 60 °C with Bespok3d, 80 °C with paxx12).
+- Shown under *System → Firmware* and in the self test; the documentation has an overview of what works with which firmware. The touchscreen is confirmed on a printer; the Spoolman plugin and the chamber heater are built from the plugins' source code and not tested on one yet – feedback is welcome.
+
+**Camera**
+- **Back on WebRTC sooner** after a short drop (10 s, 30 s, 2 min instead of 10 minutes on MJPEG). *System → Camera picture* shows how the picture arrives.
+- **No black bars on the phone** with a fixed camera height (`camera_height`).
+
+**Fixed**
+- **File search** works like a file explorer: every word must appear somewhere in the name or folder; case, accents and `_ - .` do not matter.
+- **Timelapse and G-code download on Android** ("download failed").
+- **Print dialog stuck at the end of the card** after *Print again* on the phone.
+- **paxx12**: if `/firmware-config/` answers 502 after a boot, the known version stays and the check runs again later.
+- Queries that run once after switching on are repeated if they fail; before, machine values or the chamber heater could be missing until the printer had been off again.
+
+### Deutsch
+
+Fehlerbehebungen für 2.7 – alles aus 2.7.2, 2.7.1 und 2.7.0 steht darunter.
+
+**Behoben in 2.7.3**
+- **Strompreis mit Home Assistant 2027.1** (#52, danke Rustam751 fürs Finden): Home Assistant 2027.1 speichert die Einstellungen des Energie-Dashboards in neuer Form. Die Karte fand den Preis darin nicht mehr, und die Stromkosten eines Drucks blieben leer. Jetzt werden beide Formen gelesen. Betroffen ist nur, wer in den Einstellungen der Karte weder eine Preis-Entität noch einen Festpreis eingetragen hat.
+- Alle Tests laufen auch auf der Beta von Home Assistant 2027.1.
+
+**Behoben in 2.7.2**
+- **Pausengrund fehlte** (#51, danke dodgepong): Hat die KI-Erkennung den Druck wegen Spaghetti pausiert, stand in Home Assistant nur „pausiert“. Die Firmware nennt den Grund an einer Stelle, die wir nur bei Fehlern gelesen haben. Er steht jetzt in der Karte, in der Benachrichtigung und in den Druckermeldungen. „Filament leer“ und „Filament verheddert“ laufen über denselben Weg und sind mit abgedeckt.
+- **Neue Druckermeldung**: „Filament um den Druckkopf gewickelt“, das erkennt die Kamera ebenfalls, in allen neun Sprachen.
+
+**Neu und behoben in 2.7.1**
+- **Fortschritts-Benachrichtigung hinkte nach** (Android): Die Updates bei 80 und 90 % wurden pünktlich gesendet, das Handy konnte sie im Ruhezustand aber zurückhalten. Sie gehen jetzt mit hoher Priorität raus, weiterhin lautlos, dazu eins bei 95 %.
+- **Discord, Telegram und andere Dienste als Benachrichtigungsziel** (#47, danke Arighaii): Alles mit einer Notify-Entität lässt sich in den Einstellungen auswählen (Discord: ab Home Assistant 2026.12). Discord und Telegram bekommen auch das Bild. Knöpfe gibt es dort nicht. Nach dem Quelltext von Home Assistant gebaut und noch nicht mit echten Konten ausprobiert – Rückmeldungen sind willkommen.
+- **Alle Texte in allen neun Sprachen**: Benachrichtigungen, Selbsttest, Kalender, Aufgabenlisten und Fehlermeldungen kommen jetzt auch auf Spanisch, Französisch, Italienisch, Niederländisch, Portugiesisch, Türkisch und vereinfachtem Chinesisch statt auf Englisch. Chinesisch ist neu bei Einstellungen, Entitäten, Aktionen, Druckermeldungen und Assist. Korrekturen von Muttersprachlern sind willkommen.
+- **Weniger Datenbank-Einträge** (#49, danke dr-apple): Die Temperatur-Sensoren für Düsen, Bett, Kammer und CPU schreiben nicht mehr jedes Zittern. Ab 0,5 °C sofort, kleinere Änderungen höchstens alle 30 s. Die Karte bleibt genau und live. Wie man den Sensor *Druckerwerte* vom Recorder ausschließt, steht in der Fehlersuche.
+
+**2.7.0**
+
+Mehrere Köpfe auf einmal laden oder entladen, Spulenetiketten scannen, einen Druck nach der Endzeit planen, Benachrichtigungen im Browser und mit Pausengrund, Bettmessungen zum Herunterladen und Unterstützung für Bespok3d neben paxx12. Neue Optionen sind standardmäßig aus, und nichts fragt den Drucker öfter ab. Enthält die Sicherheits-Korrektur aus 2.6.2. Getestet mit Home Assistant 2026.2, 2026.10 und 2026.12.
+
+🎉 **Danke für 2026!** An alle, die die Karte nutzen, testen, Fehler melden, Ideen schicken, übersetzen, mitbauen oder einen Kaffee ausgeben. Auf viele erfolgreiche Drucke 2027! Für 2.7 besonderer Dank an bggsolar (#43), svenvdmeer (#44) und dshokouhi (#41).
+
+**Hinweise zum Update**
+- **G-Code nur für Administratoren**: Die Aktion `send_gcode` braucht einen Administrator, und die Konsole der Karte ist für andere Benutzer ausgeblendet. Automationen laufen weiter.
+- **TPU wird beim Entladen nicht mehr angeboten**: Weiches Filament (TPU, PVA, PEBA) kann der Drucker nicht automatisch entladen. Laden geht wie bisher.
+- Beim Update von 2.6.1 oder älter: Aus einem Attribut kopierte Bildadressen in eigenen Karten funktionieren nach spätestens zwei Tagen nicht mehr – stattdessen per Template aus dem Attribut lesen (siehe 2.6.2).
+
+**Laden und Entladen**
+- **Mehrere Köpfe auf einmal**: *Laden* und *Entladen* über den Köpfen öffnen eine Liste mit allen vier Köpfen, wie am Display des Druckers. Was gerade geht, ist vorausgewählt, der Rest ist grau mit dem Grund. Der nächste Kopf heizt schon vor, während der aktuelle dran ist. Fortschritt je Kopf, *Nach diesem Kopf aufhören*, und es läuft weiter, wenn du den Dialog schließt. Klappt es an einem Kopf nicht, werden die übrigen nicht mehr angefasst. Nicht während eines Drucks. Dienst `filament`: `heads: [1, 3]` und `action: stop`.
+- **„Entladen hat nicht geklappt“, obwohl es geklappt hat**: Das Ende des Filaments bleibt am Sensor im Kopf, bis du es herausziehst. Jetzt zählt das Ergebnis, das der Drucker selbst meldet.
+- **Laden war grau**, obwohl das Filament nur eingesteckt oder schon entladen und noch nicht herausgezogen war.
+
+**Spoolman**
+- **Spulenetikett scannen** (#43, Idee und Konzept von bggsolar): *Spule scannen* an jedem Kopf und im Reiter *Spoolman* öffnet den Scanner der Home-Assistant-App und ordnet die Spule dem Kopf zu. Die Karte fragt vorher nach, wenn der Kopf schon eine Spule hat, die Spule in einem anderen Kopf steckt, ein Druck läuft, der Kopf leer ist oder sein RFID-Tag ein anderes Material meldet. Karten haben keinen offiziellen Zugriff auf den Scanner; die Auswahl aus der Liste geht immer.
+- **Spule während des Drucks gewählt** (#43): Der Drucker bekommt Material und Farbe nach dem Druck, wenn die Spule dann noch diesem Kopf zugeordnet ist. Mit SpoolLink ändert sich nichts.
+
+**Planen**
+- **Nach Endzeit** (Druckdialog, Warteschlange): *Fertig um ca.* – der Start ist das Ende minus Slicer-Zeit × Geschwindigkeitsfaktor dieses Druckers plus Startablauf (Bettnivellierung, Flusskalibrierung je benutztem Kopf), gelernt aus deinen letzten Drucken. Die Zeit ist ungefähr.
+
+**Benachrichtigungen**
+- **Im Browser** (ab Home Assistant 2026.12): Browser, die bei der **HTML5**-Integration angemeldet sind, lassen sich als Ziel wählen, mit Kamerabild und Knöpfen, auch bei geschlossenem Dashboard.
+- **Warum pausiert**: z. B. *Druck pausiert: Fremdkörper auf dem Bett*, Spaghetti, Filament leer. Auch im Pausen-Overlay des Kamerabilds und in der Ereignis-Entität (`reason`, `reason_text`).
+- **Infos im Kamerabild** (Option): Fortschritt, Schicht, Restzeit und Ende, aktiver Kopf, Bett und nächste Pause in einem Streifen unten.
+- **Fortschritt im Heimnetz öfter** (Option): jedes Prozent, höchstens einmal pro Minute, außerhalb des Tageslimits – für Handys, die direkt mit Home Assistant verbunden sind.
+- **Drucker-Symbol** in der Android-Statusleiste und der Name des Drucks im Titel (danke an dshokouhi, #41).
+- **Fortschritts-Benachrichtigung, die nach dem Druck stehen blieb und hochzählte**: Am Ende wird sie jetzt durch eine einfache ersetzt, die nach wenigen Sekunden verschwindet.
+
+**Bettnivellierung**
+- **Mit Datum und Uhrzeit**: Jede neue Messung wird mit ihrer Spanne vermerkt (die letzten 20), Download als **CSV** (eine Zeile je Punkt) oder **JSON**. Neue Attribute `measured_at`, `history`.
+
+**Bespok3d**
+- **Touchscreen in der Karte** (#44) mit dem Plugin *Remote Screen*.
+- **Spoolman-Plugin**: Die Spule je Kopf kommt vom Drucker, wie bei SpoolLink, und der Verbrauch wird nicht zusätzlich auf eine zweite Spule gebucht.
+- **Kammerheizung**: Die Grenzen kommen aus der Konfiguration des Druckers (Panda Breath: 60 °C mit Bespok3d, 80 °C mit paxx12).
+- Wird unter *System → Firmware* und im Selbsttest angezeigt; in der Dokumentation steht eine Übersicht, was mit welcher Firmware geht. Der Touchscreen ist an einem Drucker bestätigt; Spoolman-Plugin und Kammerheizung sind nach dem Quelltext der Plugins gebaut und noch nicht an einem getestet – Rückmeldungen sind willkommen.
+
+**Kamera**
+- **Schneller zurück auf WebRTC** nach einem kurzen Abriss (10 s, 30 s, 2 min statt 10 Minuten auf MJPEG). *System → Kamerabild* zeigt, wie das Bild ankommt.
+- **Keine schwarzen Balken am Handy** bei fester Kamerahöhe (`camera_height`).
+
+**Behoben**
+- **Dateisuche** funktioniert wie im Explorer: Jedes Wort muss irgendwo im Namen oder Ordner vorkommen; Groß-/Kleinschreibung, Akzente und `_ - .` spielen keine Rolle.
+- **Download von Zeitraffer und G-Code unter Android** („Fehler bei Download“).
+- **Druckdialog hing am Ende der Karte** nach *Nochmal drucken* am Handy.
+- **paxx12**: Antwortet `/firmware-config/` nach dem Start mit 502, bleibt die bekannte Version, und die Prüfung läuft später erneut.
+- Abfragen, die einmal nach dem Einschalten laufen, werden bei einem Fehler wiederholt; vorher konnten Maschinenwerte oder Kammerheizung fehlen, bis der Drucker wieder aus war.
+
+⭐ [GitHub](https://github.com/Ironoxx/ha-snapmaker-u1-card) · ☕ [Ko-fi](https://ko-fi.com/ironoxx)
+
 ## 2.7.2
 
 Bugfix release for 2.7 – everything from 2.7.1 and 2.7.0 is below.

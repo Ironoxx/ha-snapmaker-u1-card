@@ -848,6 +848,19 @@ def summarize_print(record: dict[str, Any], prices: dict[str, float | None],
     return out
 
 
+def _grid_connections(prefs: dict[str, Any]) -> list[dict[str, Any]]:
+    """Grid connections in the energy dashboard's settings, in the form of any Home Assistant version.
+
+    Up to 2026.12: ``energy_sources`` with ``type: grid``. From 2027.1 (2.7.3, #52):
+    ``sources``, each with a ``resource``; the grid is the electricity meter. Gas, water
+    and heat are meters too, solar is ``production`` and the whole home ``home``.
+    """
+    if "sources" in prefs:
+        return [s for s in prefs["sources"] or []
+                if isinstance(s, dict) and s.get("resource") == "electricity" and s.get("type") == "meter"]
+    return [s for s in prefs.get("energy_sources") or [] if isinstance(s, dict) and s.get("type") == "grid"]
+
+
 def energy_dashboard_price(prefs: Any, states: Any) -> tuple[float | None, str | None]:
     """Grid price from Home Assistant's energy dashboard: (price per kWh, source).
 
@@ -857,9 +870,7 @@ def energy_dashboard_price(prefs: Any, states: Any) -> tuple[float | None, str |
     """
     if not isinstance(prefs, dict):
         return None, None
-    for src in prefs.get("energy_sources") or []:
-        if not isinstance(src, dict) or src.get("type") != "grid":
-            continue
+    for src in _grid_connections(prefs):
         for flow in src.get("flow_from") or [src]:
             entity = flow.get("entity_energy_price")
             if entity:
